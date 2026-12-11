@@ -63,7 +63,12 @@ The **full view** is for people who trade every day. It adds live boards of new 
 
 ## Architecture
 
-GitHub draws the diagram below (zoom and drag it with the controls in its corner). The same diagram as an editable file is [`docs/architecture.drawio`](docs/architecture.drawio): **[open it in diagrams.net](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)** to move any box or arrow.
+The diagram is an editable diagrams.net file, [`docs/architecture.drawio`](docs/architecture.drawio). Click it, or **[open it in diagrams.net](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)**, to move any box or arrow. A Mermaid version that GitHub draws, with zoom and drag, is under it.
+
+[![The same architecture drawn in diagrams.net: the browser with the app, the wallet and the extension; Zolvy's server with the API routes, the checks engine, the Ask Zolvy agent and the steady fetch layer; and CoinGecko, Solana RPC, Jupiter, Groq and alternative.me](docs/screens/architecture.png)](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)
+
+<details>
+<summary>The same diagram in Mermaid, drawn by GitHub (zoom and drag it)</summary>
 
 ```mermaid
 flowchart LR
@@ -104,6 +109,8 @@ flowchart LR
   Net --> JUP
   Keys -.- Net
 ```
+
+</details>
 
 - **One source of truth for the answer.** The app, Ask Zolvy, the extension and the Solana Action all call the same checks engine (`src/lib/checks.ts`), so a token gets the same answer everywhere.
 - **Keys never leave the server.** CoinGecko, Groq and RPC keys are server environment variables. The browser and the extension only ever call Zolvy's own API.
