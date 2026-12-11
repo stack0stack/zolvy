@@ -5,7 +5,8 @@ const { api, esc, usd, pct, tone, money, MARK, ICON } = UI;
 document.head.insertAdjacentHTML("beforeend", `<style>${UI.CSS}</style>`);
 
 const main = document.getElementById("main");
-let settings = { server: "https://zolvy-production.up.railway.app", everywhere: true, auto: true, openIn: "side", off: {} };
+const LIVE = "https://zolvy-production.up.railway.app";
+let settings = { server: LIVE, everywhere: true, auto: true, openIn: "side", off: {} };
 let tab = "check";
 let view = null;
 let windowId = null;
@@ -195,14 +196,13 @@ function drawAsk() {
 
 // ---------------------------------------------------------------- Settings
 async function drawSet() {
-  const host = hostOf(activeTab?.url || "");
+  // Only real web pages get a switch of their own, not the new tab page or the browser's own pages.
+  const host = /^https?:/.test(activeTab?.url || "") ? hostOf(activeTab.url) : null;
   const sw = (id, label, on, sub = "") => `<div class="sw"><span><span id="l-${id}">${label}</span>${sub ? `<span class="sub" style="display:block">${sub}</span>` : ""}</span><button class="switch" type="button" role="switch" aria-labelledby="l-${id}" aria-checked="${on}" data-sw="${id}"><i></i></button></div>`;
+  // Developer mode is for people running their own Zolvy. Everyone else never sees an address to set.
+  const dev = Boolean(settings.dev) || settings.server !== LIVE;
   main.innerHTML = `<div class="pane">
-    <h3 class="sec" style="margin-top:0">Zolvy address</h3>
-    <form id="sf" class="row"><input id="server" class="in mono" autocomplete="off" spellcheck="false" value="${esc(settings.server)}"><button class="btn alt" type="submit">Save</button></form>
-    <div class="pills"><button class="pp" type="button" data-server="https://zolvy-production.up.railway.app">Zolvy online</button><button class="pp" type="button" data-server="http://localhost:3000">This computer</button></div>
-    <p id="snote" class="note">Where the answers come from: Zolvy online, Zolvy running on this computer, or the address of another Zolvy (an up.railway.app, vercel.app or trycloudflare.com address works without asking).</p>
-    <h3 class="sec">Your wallet</h3>
+    <h3 class="sec" style="margin-top:0">Your wallet</h3>
     <form id="wf" class="row"><input id="wallet" class="in mono" autocomplete="off" spellcheck="false" placeholder="Your Solana wallet address" aria-label="Your Solana wallet address" value="${esc(settings.wallet || "")}"><button class="btn alt" type="submit">Save</button></form>
     <p id="wnote" class="note">Only the public address, to show your SOL and token balance in Trade. Opening Zolvy with your wallet connected fills it in by itself.</p>
     <h3 class="sec">Where the Zolvy button shows</h3>
@@ -211,6 +211,14 @@ async function drawSet() {
     ${sw("auto", "Check addresses as they come into view", settings.auto !== false, "Off: the button says Check until you tap it")}
     ${edge ? "" : `<h3 class="sec">Open Zolvy pages in</h3>
     <div class="pills" role="group" aria-label="Open Zolvy pages in"><button class="pp" type="button" data-open-in="side" aria-pressed="${settings.openIn !== "tab"}">The side panel</button><button class="pp" type="button" data-open-in="tab" aria-pressed="${settings.openIn === "tab"}">A new tab</button></div>`}
+    <h3 class="sec">Developer mode</h3>
+    ${sw("dev", "Use my own Zolvy", dev, "For people running Zolvy themselves. Off: answers come from Zolvy online, nothing to set up")}
+    <div id="devbox" ${dev ? "" : "hidden"}>
+      <label class="lab" for="server">Zolvy address</label>
+      <form id="sf" class="row"><input id="server" class="in mono" autocomplete="off" spellcheck="false" value="${esc(settings.server)}"><button class="btn alt" type="submit">Save</button></form>
+      <div class="pills"><button class="pp" type="button" data-server="${LIVE}">Zolvy online</button><button class="pp" type="button" data-server="http://localhost:3000">This computer</button></div>
+      <p id="snote" class="note">An up.railway.app, vercel.app or trycloudflare.com address works without asking; any other asks the browser's permission once.</p>
+    </div>
     <p class="foot">Zolvy Check ${esc(chrome.runtime.getManifest().version)}. It never asks for a wallet, a recovery phrase or a password, and it cannot sign or send anything. Answers come from Zolvy, <a href="https://www.coingecko.com/en/api/?utm_source=zolvy&utm_medium=referral" target="_blank" rel="noopener">powered by CoinGecko API</a>. Not advice.</p>
   </div>`;
   const save = async (patch) => {
@@ -270,6 +278,13 @@ async function drawSet() {
     t.setAttribute("aria-checked", String(next));
     if (id === "everywhere") await save({ everywhere: next });
     if (id === "auto") await save({ auto: next });
+    if (id === "dev") {
+      // Turning it off always goes back to Zolvy online, so no hidden address is left behind.
+      await save(next ? { dev: true } : { dev: false, server: LIVE });
+      document.getElementById("devbox").hidden = !next;
+      document.getElementById("server").value = settings.server;
+      void status();
+    }
     if (id === "site" && host) {
       const off = { ...(settings.off || {}) };
       if (next) delete off[host];
@@ -283,7 +298,10 @@ async function drawSet() {
 async function status() {
   const el = document.getElementById("status");
   const r = await api("ping");
-  el.innerHTML = r.ok ? `<span class="dotx on"></span>Connected to ${esc(r.server.replace(/^https?:\/\//, ""))}` : `<span class="dotx off"></span>Zolvy is not answering. See Settings.`;
+  const own = r.ok && r.server !== LIVE;
+  el.innerHTML = r.ok
+    ? `<span class="dotx on"></span>${own ? `Connected to ${esc(r.server.replace(/^https?:\/\//, ""))}` : "Connected to Zolvy"}`
+    : `<span class="dotx off"></span>Zolvy is not answering right now. Try again in a moment.`;
 }
 
 function draw() {

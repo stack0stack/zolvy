@@ -18,6 +18,7 @@ One answer in plain words, **Clear**, **Slow down** or **Walk away**, worked out
 [![Virus scan](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml)
 [![Data: CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
 [![Built on Solana](https://img.shields.io/badge/Built_on-Solana-9945FF?logo=solana&logoColor=white)](https://solana.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5A5F7A)](LICENSE)
 
 Entry for the Superteam track **Long Tail: Consumer Apps with CoinGecko Data**.
 
@@ -155,7 +156,7 @@ The `extension` folder is a Chrome extension (Manifest V3, no build step). `npm 
 
 1. Open `chrome://extensions` (`brave://extensions`, `edge://extensions`), switch on Developer mode, press **Load unpacked** and pick the `extension` folder.
 2. With the app running on `localhost:3000`, open any page with a Solana address: a post on X, a pump.fun or DEX Screener token, a blog. Each address gets the Zolvy button; selecting one or right clicking it ("Check on Zolvy") works too. On X, Telegram Web and Discord tickers like $NIO get it as well, matched to a Solana token by their exact symbol (`/api/symbols`). On token pages (GeckoTerminal, Birdeye, CoinGecko and others) the token's name in the heading gets the button as well.
-3. It asks Zolvy online (`zolvy-production.up.railway.app`) by default and falls back to Zolvy on this computer. To use another Zolvy, open its Browser extension page and press **Use this site for answers**, or paste the address in the popup under Settings (`*.up.railway.app`, `*.vercel.app` and `*.trycloudflare.com` work without asking; any other asks the browser's permission once).
+3. Nothing to set up: it asks Zolvy online (`zolvy-production.up.railway.app`) from the first second. To use your own Zolvy, switch on **Developer mode** in the popup's Settings and pick This computer or paste an address (`*.up.railway.app`, `*.vercel.app` and `*.trycloudflare.com` work without asking; any other asks the browser's permission once), or press **Use this site for answers** on that Zolvy's Browser extension page. Switching Developer mode off goes back to Zolvy online.
 
 What the panel holds: Check (the answer, the risk meter, six numbers and every check, each opening to why it matters), Chart (5 minutes to a day), Trade (buy or sell, in SOL or US dollars with SOL first, the wallet's available SOL or token with Min, 25%, 50%, 75% and Max, and a live Jupiter quote; the trade opens in Zolvy filled in and is signed there with your own wallet), Ask (Ask Zolvy with the token in context) and Alerts (price alerts and a notice when the answer changes, kept in the extension's watchlist). A wallet address opens its report instead. Panels stay open until closed with ×, move by their top bar and minimize to a bar with the answer, so several tokens can sit side by side. The popup adds a search by name, the addresses found on the open page, the watchlist, trending tokens with their answers and the settings. In Chrome and Brave the whole app also opens in the side panel; Edge opens it in a tab.
 
@@ -237,6 +238,10 @@ extension          Zolvy Check, the browser extension
 DESIGN.md          the design rules the interface follows
 SECURITY.md        what is protected and how to report a problem
 ```
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it; keep the copyright notice.
 
 ## Credits
 

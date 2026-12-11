@@ -550,7 +550,7 @@
       if (it.error) {
         el.innerHTML = `${plainHead("Zolvy check", short(address))}<div class="bd"><p class="err" style="font-weight:700">Zolvy did not answer.</p><p class="note" style="margin-top:4px">${esc(it.error)}</p>
           <div class="acts"><button class="btn main" type="button" data-act="retry">Try again</button></div>
-          <p class="note">Zolvy Check asks the Zolvy server set in its popup. If Zolvy runs on your computer, start it and try again.</p></div><div class="ft">${FOOT}</div>`;
+          <p class="note">Check that you are online and try again in a moment.</p></div><div class="ft">${FOOT}</div>`;
         return;
       }
       if (!it.found && it.kind === "wallet") return renderWallet();

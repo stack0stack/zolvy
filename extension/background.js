@@ -7,7 +7,7 @@
 const EDGE = /\bEdg\//.test(navigator.userAgent);
 const LIVE = "https://zolvy-production.up.railway.app";
 const LOCAL = "http://localhost:3000";
-const DEFAULTS = { server: LIVE, everywhere: true, auto: true, openIn: EDGE ? "tab" : "side", off: {}, wallet: "" };
+const DEFAULTS = { server: LIVE, everywhere: true, auto: true, openIn: EDGE ? "tab" : "side", off: {}, wallet: "", dev: false };
 const FRESH_MS = 3 * 60_000;
 const STALE_MS = 30 * 60_000;
 const SOL = "So11111111111111111111111111111111111111112";
@@ -312,7 +312,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
           const origin = String(message.origin || "");
           const allowed = ALLOWED.some((re) => re.test(origin)) || (await chrome.permissions.contains({ origins: [`${origin}/*`] }).catch(() => false));
           if (!allowed) return reply({ ok: false, error: "This address needs the browser's permission first. Paste it in the Zolvy Check popup under Settings." });
-          await chrome.storage.sync.set({ server: origin });
+          // Any Zolvy other than the online one is a developer's own, so developer mode turns on with it.
+          await chrome.storage.sync.set({ server: origin, dev: origin !== LIVE });
           live = null;
           return reply({ ok: true, server: origin });
         }

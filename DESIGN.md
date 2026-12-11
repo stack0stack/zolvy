@@ -161,8 +161,10 @@ a key or a password, and it only reads Zolvy's own API.
   It follows the system's light or dark theme with the same colour roles as the app.
 - The whole Zolvy app opens in the browser's side panel (or a new tab, by choice), so every feature is next to any page.
 - The popup has Check (an address or a name, the addresses found on this page, recent checks), Watchlist, Trending (with
-  answers, and an "Only Clear" filter), Ask and Settings (Zolvy address with a live status, every site on or off, this site
-  on or off, checking by itself on or off, side panel or tab). The Extension page on a Zolvy site can point the extension
+  answers, and an "Only Clear" filter), Ask and Settings (the wallet's public address, every site on or off,
+  this site on or off, checking by itself on or off, side panel or tab, and Developer mode). A new reader has nothing to
+  set up: answers come from Zolvy online and the header says "Connected to Zolvy". Only Developer mode, off by default,
+  shows the Zolvy address with Zolvy online and This computer; switching it off goes back to Zolvy online. The Extension page on a Zolvy site can point the extension
   at itself with one button, which is how it follows Zolvy to a new address.
 
 ## Risk meter
