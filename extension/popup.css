@@ -1,0 +1,21 @@
+/* The popup uses the shared look from shared.js (added at start) plus its own frame. */
+html, body { margin: 0; }
+body { width: 400px; height: 590px; display: flex; flex-direction: column; overflow: hidden; background: var(--card); }
+h1 { margin: 0; font-size: 16px; line-height: 1.2; }
+.top { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 14px; }
+.top img { border-radius: 9px; }
+.top .grow { flex: 1; min-width: 0; }
+.top .btn { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.dotx { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 999px; background: var(--muted); vertical-align: 1px; }
+.dotx.on { background: var(--up); }
+.dotx.off { background: var(--down); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+main > .pane { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 16px; overscroll-behavior: contain; }
+main > .view { flex: 1; min-height: 0; }
+.results { margin-top: 6px; }
+.hint { margin-top: 6px; }
+.empty { padding: 18px 4px; text-align: center; color: var(--muted); font-size: 13px; }
+.lr .tag { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.lr .bellx { margin-left: 4px; color: var(--caution); }
+.seg { display: flex; gap: 6px; margin-bottom: 8px; }
+.foot { margin-top: 16px; font-size: 11px; color: var(--muted); }

@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f4f5fb;
+  --card: #ffffff;
+  --raised: #e9ebf5;
+  --line: #e1e3ef;
+  --text: #14162b;
+  --muted: #5a5f7a;
+  --brand: #2b3fe0;
+  --brand-text: #2b3fe0;
+  --up: #0b7a4b;
+  --down: #c4283a;
+  --caution: #8a5a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0f1020;
+    --card: #191b30;
+    --raised: #24273f;
+    --line: #2a2d47;
+    --text: #f1f2fa;
+    --muted: #9ea3bf;
+    --brand: #4f62ff;
+    --brand-text: #97a3ff;
+    --up: #3dcb8a;
+    --down: #f0616d;
+    --caution: #f2c14b;
+  }
+}
+
+/* A theme the user picked in Settings wins over the device setting. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f4f5fb;
+  --card: #ffffff;
+  --raised: #e9ebf5;
+  --line: #e1e3ef;
+  --text: #14162b;
+  --muted: #5a5f7a;
+  --brand: #2b3fe0;
+  --brand-text: #2b3fe0;
+  --up: #0b7a4b;
+  --down: #c4283a;
+  --caution: #8a5a00;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0f1020;
+  --card: #191b30;
+  --raised: #24273f;
+  --line: #2a2d47;
+  --text: #f1f2fa;
+  --muted: #9ea3bf;
+  --brand: #4f62ff;
+  --brand-text: #97a3ff;
+  --up: #3dcb8a;
+  --down: #f0616d;
+  --caution: #f2c14b;
+}
+
+/* The order flow card on the token page can be switched off from the page or in Settings. */
+:root[data-tape="off"] .tape-col { display: none; }
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-caution: var(--caution);
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-figtree), sans-serif;
+  --radius-card: 14px;
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Jump links land below the sticky top bar and the "On this page" row. */
+[id] {
+  scroll-margin-top: 124px;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Older Android browsers drop Tailwind's color-mix placeholder, so set it plainly. */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+/* The Ask box shows focus on its whole frame instead, so the ring is not drawn twice. */
+#ask-box:focus-visible { outline: none; }
+
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--raised) 25%, var(--line) 37%, var(--raised) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* A grey ring with an arc in the text colour: it shows on a card in both themes and on a Brand button. */
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(128 130 150 / 0.35);
+  border-top-color: currentColor;
+  animation: spin 0.8s linear infinite;
+}
+
+.press {
+  transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton, .spinner { animation: none; }
+  .press { transition: none; }
+  .press:active { transform: none; }
+}
+
+/* ---- Choices from Settings ---- */
+/* Tighter rows. Touch targets inside a row keep their own size, only the padding around them shrinks. */
+:root[data-dense="on"] main table td,
+:root[data-dense="on"] main table th { padding-top: 3px; padding-bottom: 3px; }
+:root[data-dense="on"] main li.border-b { padding-top: 2px; padding-bottom: 2px; }
+
+/* Blue for up and orange for down, for readers who cannot tell red from green. Arrows and signs stay as they are. */
+:root[data-colors="safe"] { --up: #0b5fb8; --down: #a34a00; }
+:root[data-colors="safe"][data-theme="dark"] { --up: #62a9ff; --down: #ff9f4a; }
+@media (prefers-color-scheme: dark) {
+  :root[data-colors="safe"]:not([data-theme="light"]) { --up: #62a9ff; --down: #ff9f4a; }
+}
+
+/* ---- Motion. Every animation is CSS only, so content never waits on a script to become visible. ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+/* Rows and cards settle in, one after another. Set --i on each item for the stagger. */
+.anim-in {
+  animation: fade-up 260ms var(--ease-soft) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 28ms);
+}
+
+@keyframes flash-up {
+  from { background-color: rgb(61 203 138 / 0.28); }
+  to { background-color: transparent; }
+}
+@keyframes flash-down {
+  from { background-color: rgb(240 97 109 / 0.28); }
+  to { background-color: transparent; }
+}
+/* A price that just changed glows in its direction for a moment. */
+.flash-up { animation: flash-up 700ms ease-out; }
+.flash-down { animation: flash-down 700ms ease-out; }
+
+@keyframes live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--up);
+  animation: live 1.6s ease-in-out infinite;
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.sheet-in { animation: sheet-in 200ms var(--ease-soft) both; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in { animation: pop-in 150ms var(--ease-soft) both; transform-origin: top; }
+
+/* Two views. Simple is the default: a short menu and short pages. Full adds the live boards and trader tools.
+   The view is set on the root element before the first paint, so neither one flashes. */
+:root:not([data-mode="full"]) .full-only { display: none !important; }
+:root[data-mode="full"] .simple-only { display: none !important; }
+
+/* The pressed side of the view switch follows the root element, so it is right from the first paint. */
+:root:not([data-mode="full"]) .view-btn[data-view="simple"],
+:root[data-mode="full"] .view-btn[data-view="full"] { background: var(--card); color: var(--text); }
+
+/* The first visit dialog. The head script sets data-choose for a visitor who has not picked a view yet. */
+.view-chooser { display: none; }
+:root[data-choose="1"] .view-chooser { display: flex; }
+:root[data-choose="1"] body { overflow: hidden; }
+
+/* The bar along the top of the screen while the page for the other view is on its way. */
+@keyframes view-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.view-progress { animation: view-progress 1s var(--ease-soft) infinite; }
+
+/* A row that scrolls sideways fades out at its right edge, so it is clear there is more. */
+.fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  scrollbar-width: none;
+}
+.fade-right::-webkit-scrollbar { display: none; }
+
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* Bars and meters fill from the left. */
+.grow-x { animation: grow-x 500ms var(--ease-soft) both; transform-origin: left; }
+
+.lift { transition: transform 150ms var(--ease-soft), background-color 150ms var(--ease-soft); }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-2px); background-color: var(--raised); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 40s linear infinite; }
+.marquee-wrap:hover .marquee, .marquee-wrap:focus-within .marquee { animation-play-state: paused; }
+
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+/* Chart columns rise from their baseline, one after another. Set --i for the stagger. */
+.grow-y {
+  animation: grow-y 520ms var(--ease-soft) both;
+  animation-delay: calc(min(var(--i, 0), 24) * 18ms);
+  transform-origin: bottom;
+  transform-box: fill-box;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* A chart line draws itself from left to right. The path needs pathLength="1". */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 900ms var(--ease-soft) 80ms forwards;
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* The fill under a line arrives after the line has been drawn. */
+.fade-late { animation: fade 500ms ease-out 500ms both; }
+
+@keyframes ring {
+  from { stroke-dashoffset: var(--ring-from, 100); }
+}
+/* A ring meter sweeps to its value. */
+.ring { animation: ring 800ms var(--ease-soft) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-in, .flash-up, .flash-down, .live-dot, .sheet-in, .pop-in, .grow-x, .marquee, .grow-y, .fade-late, .ring { animation: none; }
+  .view-progress { animation: none; width: 100%; opacity: 0.6; }
+  .draw { animation: none; stroke-dashoffset: 0; }
+  .lift { transition: none; }
+  .lift:hover { transform: none; }
+}
