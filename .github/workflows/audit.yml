@@ -1,0 +1,36 @@
+name: Security audit
+
+# Known vulnerable packages, type errors, lint findings and the extension's permissions, on every push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Packages, types, lint and the extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Known vulnerable packages
+        run: |
+          npm audit --audit-level=moderate
+          echo "### npm audit" >> "$GITHUB_STEP_SUMMARY"
+          npm audit --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=JSON.parse(s).metadata.vulnerabilities;console.log('Vulnerabilities: '+Object.entries(m).map(([k,v])=>k+' '+v).join(', '))})" >> "$GITHUB_STEP_SUMMARY"
+      - name: Types
+        run: npx next typegen && npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Extension permissions and code
+        run: node scripts/audit-extension.mjs

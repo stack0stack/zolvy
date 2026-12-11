@@ -1,14 +1,47 @@
+<div align="center">
+
+<img src="src/app/icon.svg" width="72" height="72" alt="Zolvy">
+
 # Zolvy
 
-**Check a Solana token before you buy it.** Paste the address someone sent you and get one answer in plain words: Clear, Slow down or Walk away. Behind the answer is a risk score from 0 to 100 and 19 checks, each with a sentence on why it matters. Then buy with your own wallet, watch the token, or set an alert.
+**Check a Solana token before you buy it.**<br>
+One answer in plain words, **Clear**, **Slow down** or **Walk away**, worked out from CoinGecko data.
 
-The answer comes three ways: the app, **Ask Zolvy** (ask in your own words, an AI agent answers from the same checks), and **Zolvy Check**, a browser extension that puts a small Zolvy button next to every Solana token address on any site (X, pump.fun, GMGN, DEX Screener, Telegram Web and the rest). A tap opens the answer, the chart, a buy quote, alerts and Ask Zolvy on the spot.
+[![Open the app](https://img.shields.io/badge/Open_the_app-zolvy--production.up.railway.app-4F62FF?style=for-the-badge&logo=solana&logoColor=white)](https://zolvy-production.up.railway.app)
+[![Get Zolvy Check](https://img.shields.io/badge/Zolvy_Check-browser_extension-2B3FE0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/extension)
+[![Download the extension](https://img.shields.io/badge/Download-zolvy--check.zip-0B7A4B?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/zolvy-check.zip)
+[![Architecture in diagrams.net](https://img.shields.io/badge/Architecture-open_in_diagrams.net-F08705?style=for-the-badge&logo=diagramsdotnet&logoColor=white)](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)
+
+[![CodeQL](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml)
+[![Security audit](https://github.com/stack0stack/zolvy/actions/workflows/audit.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/audit.yml)
+[![Secret scan](https://github.com/stack0stack/zolvy/actions/workflows/secrets.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/secrets.yml)
+[![Virus scan](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml)
+[![Data: CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
+[![Built on Solana](https://img.shields.io/badge/Built_on-Solana-9945FF?logo=solana&logoColor=white)](https://solana.com)
 
 Entry for the Superteam track **Long Tail: Consumer Apps with CoinGecko Data**.
 
-**Try it:** [zolvy-production.up.railway.app](https://zolvy-production.up.railway.app) · [Get the browser extension](https://zolvy-production.up.railway.app/extension)
+</div>
+
+Paste the address someone sent you and get one answer in plain words. Behind it is a risk score from 0 to 100 and 19 checks, each with a sentence on why it matters. Then buy with your own wallet, watch the token, or set an alert.
+
+The answer comes three ways: the **app**, **Ask Zolvy** (ask in your own words; an AI agent answers from the same checks), and **Zolvy Check**, a browser extension that puts a small Zolvy button next to every Solana token address and ticker on any site (X, pump.fun, GMGN, DEX Screener, Telegram Web and the rest). A tap opens the answer, the reasons, a quote, alerts and Ask Zolvy on the spot.
 
 ![Home in the simple view: one box to check a token, and live examples of the answer](docs/screens/home.png)
+
+## See it
+
+| A token that gets a warning | Ask Zolvy, in plain words |
+| --- | --- |
+| ![The token page: the answer Slow down with its risk score, the chart and the checks](docs/screens/token-check.png) | ![Ask Zolvy shows the step it took, a short answer and the token's card with Buy and Watch](docs/screens/ask.png) |
+| **Zolvy Check on a real CoinGecko page** | **The extension's own page** |
+| ![On CoinGecko, the Zolvy button next to dogwifhat and its panel open on the Check tab](docs/screens/extension.png) | ![The Extension page: Download Zolvy Check, with a GIF of the button and its panel](docs/screens/extension-page.png) |
+
+| A button next to every address and ticker | Buy or sell with your own wallet | On a phone |
+| --- | --- | --- |
+| ![Zolvy buttons next to a contract address and the tickers BONK, WIF and JUP fill in with their answers, then panels open](public/extension/post.gif) | ![The Trade tab: an amount in SOL from the wallet's balance, a live quote, then Sell 25% with the SOL you get](public/extension/trade.gif) | <img src="docs/screens/phone.png" width="260" alt="Zolvy on a phone in the simple view: the box to check a token and the bottom tabs"> |
+
+More GIFs of the extension are on its page in the app: [zolvy-production.up.railway.app/extension](https://zolvy-production.up.railway.app/extension).
 
 ## Who it is for
 
@@ -19,20 +52,73 @@ Someone who was sent a token address in a chat and wants to know, before putting
 1. Open the app. The first visit asks one question: Simple or Full. Simple is marked as the one for people new to crypto, so pick it (Escape or a tap outside picks it too). Home has one box. Type a letter or paste a token address.
 2. Read the answer: **Clear**, **Slow down** or **Walk away**, with one sentence that says why, a risk score, and how easy the token is to sell again.
 3. Scroll to the checks. Open one to read why it matters, how it is judged and what you can do.
-4. Add a wallet (connect Phantom, Solflare or Backpack, or make one in the app) and buy. The swap is run on the network as a dry run first. One that would fail stops there and nothing is sent.
+4. Add a wallet (connect Phantom, Solflare or Backpack, or make one in the app) and buy. Amounts are in SOL or dollars, with Min and Max from your balance. The swap is run on the network as a dry run first. One that would fail stops there and nothing is sent.
 5. Tap Watch or Alert. Zolvy checks a watched token again while it is open and tells you when its answer changes.
 6. Open **Ask Zolvy** and ask "Is BONK safe to buy?", "How much SOL is 50 euros?" or "How did my wallet do this week?". Each step it takes shows as it happens, then a short answer with the token's card and Buy, Watch and Open the full check under it.
-7. Add **Zolvy Check** to Chrome, Edge or Brave (the Browser extension page in the app, or the `extension` folder). Every token address on a page gets a small Zolvy button with the answer; tap it for the full panel. On token pages of pump.fun and similar sites a pill sits at the bottom right.
+7. Tap **Get the extension** at the top, download **Zolvy Check** and add it to Chrome, Edge or Brave. Every token address and ticker on a page gets a small Zolvy button with the answer; tap it for the full panel.
 
 That is the whole product for a newcomer. It is called the **simple view**: nine menu entries and short pages.
 
 The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, limit orders and about 24 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
 
-| A token that gets a warning | Ask Zolvy, answering in plain words |
-| --- | --- |
-| ![The answer for a token, with risk score, chart and swap](docs/screens/token-check.png) | ![Ask Zolvy shows the step it took, a short answer and the token's card with Buy and Watch](docs/screens/ask.png) |
+## Architecture
 
-![Zolvy Check, the browser extension, on a real CoinGecko page: the Zolvy button next to the token's name says Clear 7, and its panel is open on the Check tab](docs/screens/extension.png)
+GitHub draws the diagram below (zoom and drag it with the controls in its corner). The same diagram as an editable file is [`docs/architecture.drawio`](docs/architecture.drawio): **[open it in diagrams.net](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)** to move any box or arrow.
+
+```mermaid
+flowchart LR
+  subgraph Browser["Reader's browser"]
+    Web["Zolvy web app<br/>Next.js 16 and React"]
+    Wallet["Wallet<br/>Phantom, Solflare, Backpack<br/>or one made in Zolvy"]
+    subgraph Ext["Zolvy Check, Manifest V3"]
+      Page["Page script<br/>buttons, pill, panels<br/>isolated world, shadow DOM"]
+      Popup["Popup and side panel"]
+      Worker["Background worker<br/>the only part that calls Zolvy<br/>no key, never signs"]
+    end
+  end
+  subgraph Server["Zolvy server, Next.js on Railway"]
+    API["API routes<br/>checks, token, symbols, quote,<br/>swap, simulate, send, ask"]
+    Checks["Checks engine<br/>19 checks, risk 0 to 100<br/>Clear, Slow down, Walk away"]
+    Agent["Ask Zolvy agent<br/>7 tools, numbers only from tools"]
+    Net["Steady fetch and cache<br/>rate limits, retries, 30 s to 10 min"]
+    Keys[("Keys in server env only")]
+  end
+  CG["CoinGecko API<br/>pools, token info, holders,<br/>trades, OHLCV, wallet PnL"]
+  RPC["Solana RPC<br/>accounts, dry runs, sending"]
+  JUP["Jupiter<br/>quotes and swaps"]
+  GROQ["Groq<br/>gpt-oss-120b"]
+  Page --> Worker
+  Popup --> Worker
+  Worker -->|"HTTPS, addresses only"| API
+  Web --> API
+  Web <-->|"asks to sign"| Wallet
+  Wallet -.->|"signed transactions"| RPC
+  API --> Checks
+  API --> Agent
+  Agent --> Checks
+  Agent --> GROQ
+  Checks --> Net
+  Agent --> Net
+  Net --> CG
+  Net --> RPC
+  Net --> JUP
+  Keys -.- Net
+```
+
+- **One source of truth for the answer.** The app, Ask Zolvy, the extension and the Solana Action all call the same checks engine (`src/lib/checks.ts`), so a token gets the same answer everywhere.
+- **Keys never leave the server.** CoinGecko, Groq and RPC keys are server environment variables. The browser and the extension only ever call Zolvy's own API.
+- **The wallet signs, Zolvy never does.** Swaps are built with Jupiter and dry run on Solana before the wallet is asked; the extension hands trades to the app instead of signing.
+
+## Security and audits
+
+| Check | Result | What it covers |
+| --- | --- | --- |
+| CodeQL | [![CodeQL](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml) | GitHub's code scanner with the extended security queries, over the app and the extension. Findings land on the [Security tab](https://github.com/stack0stack/zolvy/security). |
+| Security audit | [![Security audit](https://github.com/stack0stack/zolvy/actions/workflows/audit.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/audit.yml) | `npm audit` (0 known vulnerabilities), a full type check, lint, and the [extension audit](scripts/audit-extension.mjs): only six permissions, host access only to Zolvy, no remote code, no code from strings, no keys, no signing. |
+| Secret scan | [![Secret scan](https://github.com/stack0stack/zolvy/actions/workflows/secrets.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/secrets.yml) | Gitleaks over the whole git history for API keys, tokens and private keys. |
+| Virus scan | [![Virus scan](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/virus-scan.yml) | ClamAV with fresh signatures over every file, including inside the extension zip people download. |
+
+All four run on every push and every week. Dependabot alerts and GitHub secret scanning with push protection are on too. How keys, wallets, swaps and the extension are protected, and how to report a problem, is in [SECURITY.md](SECURITY.md).
 
 ## Run it
 
@@ -52,7 +138,7 @@ npm run start                  # http://localhost:3000
 | `COINGECKO_API_KEY` | yes | Your CoinGecko key. It is read on the server only and never sent to the browser. |
 | `SOLANA_RPC_URL` | no | A Solana RPC endpoint. Without it the public mainnet endpoint is used, which is slower and turns callers away when busy. |
 | `GROQ_API_KEY` | for Ask Zolvy | A key from [console.groq.com](https://console.groq.com) (free tier works). Ask Zolvy's agent runs `openai/gpt-oss-120b` there, with `gpt-oss-20b` as a fallback. Without it, everything else works and Ask Zolvy says it is switched off. Read on the server only. |
-| `SITE_URL` | no | The address the app is served from, used in the sitemap and share previews. On Vercel the production address is picked up by itself. |
+| `SITE_URL` | no | The address the app is served from, used in the sitemap and share previews. On Vercel the production address is picked up by itself; on Railway set it to the service's address. |
 
 No other account or key is needed. Swaps use Jupiter's public API and the market mood card uses alternative.me, both without a key.
 
@@ -119,7 +205,7 @@ Stated plainly, so nothing here reads as more than it is:
 - Swaps, limit orders and closing empty accounts were verified with network dry runs against real wallets. No transaction has been sent with real funds from this build yet.
 - The Blink answers to the Actions spec. It has not been registered or seen unfurled on X, which needs a deployed domain.
 - Alerts and the re-check of watched tokens run while Zolvy is open in a tab. They do not reach you when it is closed.
-- Tested in desktop Chromium at desktop and phone sizes. Not yet tested on a physical phone or in Safari.
+- Tested in Brave (Chromium) at desktop and phone sizes, with a full run of browser tests before each release: the simple and full views, the first visit, every page loading without errors at 1440 and 390 wide, Ask Zolvy, swaps up to the dry run, and the extension. Not yet tested on a physical phone or in Safari.
 - The extension was tested in Brave with stand-in pages that carry the markup of X, pump.fun, CoinGecko and DEX Screener plus a plain blog, and on the real GeckoTerminal, Birdeye, CoinGecko, pump.fun, DEX Screener and Solscan pages (75 checks: buttons, the panel's five tabs, trading with a real wallet's balance read by its public address, a wallet report, selection, right click, the popup, the side panel page and switching a site off). An earlier version was tested on the real pump.fun and GeckoTerminal pages; X needs a login and CoinGecko, Solscan and GMGN show a bot check to automated browsers, so those were not driven for real.
 - Ask Zolvy runs on Groq's free tier, which allows about 8,000 tokens a minute per model, roughly three questions a minute. When the first model is out of allowance the second answers; when both are, the reader is told to wait a few seconds.
 - The answer describes what the data shows. It is not advice, and a token that reads Clear can still lose its value.
@@ -127,6 +213,9 @@ Stated plainly, so nothing here reads as more than it is:
 ## Where things are
 
 ```
+.github/workflows  CodeQL, the security audit, the secret scan and the virus scan
+docs               the architecture diagram (diagrams.net) and the README screenshots
+scripts            packing the extension zip, and the extension audit
 src/app            pages and API routes (the key never leaves the routes)
 src/app/t/[address]  the token page: answer, checks, chart, swap
 src/lib/checks.ts  the 19 checks and the risk score
@@ -139,6 +228,7 @@ src/app/api/ask    Ask Zolvy's endpoint, answers as a stream of steps
 src/components     the interface
 extension          Zolvy Check, the browser extension
 DESIGN.md          the design rules the interface follows
+SECURITY.md        what is protected and how to report a problem
 ```
 
 ## Credits

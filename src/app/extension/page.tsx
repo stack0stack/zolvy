@@ -27,7 +27,6 @@ function Clip({ name, width, height, alt, eager = false }: { name: string; width
   return (
     <picture>
       <source srcSet={`/extension/${name}.png`} media="(prefers-reduced-motion: reduce)" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- an animated GIF, shown as it was recorded */}
       <img src={`/extension/${name}.gif`} width={width} height={height} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="block h-auto w-full" />
     </picture>
   );

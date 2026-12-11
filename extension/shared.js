@@ -456,7 +456,10 @@
       const t = e.target.closest("[data-ask],[data-token],[data-open]");
       if (!t || !el.contains(t)) return;
       if (t.dataset.ask) ask(t.dataset.ask);
-      else if (t.dataset.token) onToken ? onToken(t.dataset.token) : open(`/t/${t.dataset.token}`);
+      else if (t.dataset.token) {
+        if (onToken) onToken(t.dataset.token);
+        else open(`/t/${t.dataset.token}`);
+      }
       else if (t.dataset.open) open(t.dataset.open);
     });
     draw();
@@ -1013,7 +1016,8 @@
         return tradeRefresh(true);
       }
       if (d.ck) {
-        s.open.has(d.ck) ? s.open.delete(d.ck) : s.open.add(d.ck);
+        if (s.open.has(d.ck)) s.open.delete(d.ck);
+        else s.open.add(d.ck);
         const y = el.querySelector(".bd").scrollTop;
         body();
         el.querySelector(".bd").scrollTop = y;

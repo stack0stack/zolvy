@@ -1,0 +1,48 @@
+name: Virus scan
+
+# ClamAV, with its signatures fetched fresh, scans every file in the repository and the extension zip
+# that people download from the app. The result is written to the job summary.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  clamav:
+    name: ClamAV over the code and the extension zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack the extension zip the app offers
+        run: node scripts/pack-extension.mjs
+      - name: Install ClamAV and fetch today's signatures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet
+      - name: Scan
+        run: |
+          set -o pipefail
+          clamscan --recursive --infected --exclude-dir='^\./\.git$' . | tee clamscan.txt
+          {
+            echo "### Virus scan (ClamAV)"
+            echo '```'
+            grep -E "Known viruses|Engine version|Scanned files|Infected files|Data scanned" clamscan.txt
+            echo '```'
+            echo "Includes public/zolvy-check.zip, the extension people download, scanned inside the archive."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clamscan-report
+          path: clamscan.txt
