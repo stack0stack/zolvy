@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { attrsOf, cg, listOf, num, orElse, plain, rowsOf, type MarketRow } from "./coingecko";
 
 const NET = "/onchain/networks/solana";
+const SOL_MINT = "So11111111111111111111111111111111111111112";
 
 export type TokenDetail = {
   address: string;
@@ -10,6 +11,8 @@ export type TokenDetail = {
   symbol: string;
   image: string | null;
   decimals: number;
+  /** CoinGecko's id when the token is also listed as a coin there (bonk, dogwifcoin), else null */
+  coinId: string | null;
   price: number | null;
   marketCap: number | null;
   fdv: number | null;
@@ -64,6 +67,7 @@ type TokenAttrs = {
   address: string; name: string; symbol: string; decimals: number; image_url: string | null; price_usd: string | null;
   fdv_usd: string | null; market_cap_usd: string | null; total_reserve_in_usd: string | null; volume_usd?: { h24: string | null };
   normalized_total_supply?: string | null;
+  coingecko_coin_id?: string | null;
   launchpad_details?: { graduation_percentage: number | null; completed: boolean | null } | null;
 };
 type InfoAttrs = {
@@ -98,6 +102,8 @@ export async function getToken(address: string): Promise<TokenDetail | null> {
     : null;
   return {
     address: a.address, name: plain(a.name), symbol: plain(a.symbol), image: img(a.image_url), decimals: a.decimals,
+    // Wrapped SOL is listed apart from SOL itself, whose record is the longer one.
+    coinId: a.address === SOL_MINT ? "solana" : a.coingecko_coin_id || null,
     price: num(a.price_usd), marketCap: num(a.market_cap_usd), fdv: num(a.fdv_usd),
     volume24h: num(a.volume_usd?.h24), liquidity: num(a.total_reserve_in_usd), totalSupply: num(a.normalized_total_supply),
     launchpad: a.launchpad_details ? { pct: a.launchpad_details.graduation_percentage, completed: Boolean(a.launchpad_details.completed) } : null,
@@ -144,27 +150,63 @@ export async function getTopHolders(address: string): Promise<Holder[]> {
 }
 
 export const TIMEFRAMES = {
-  "1m": { unit: "minute", aggregate: 1 },
-  "5m": { unit: "minute", aggregate: 5 },
-  "15m": { unit: "minute", aggregate: 15 },
-  "1h": { unit: "hour", aggregate: 1 },
-  "4h": { unit: "hour", aggregate: 4 },
-  "1d": { unit: "day", aggregate: 1 },
+  "1m": { unit: "minute", aggregate: 1, secs: 60 },
+  "5m": { unit: "minute", aggregate: 5, secs: 300 },
+  "15m": { unit: "minute", aggregate: 15, secs: 900 },
+  "1h": { unit: "hour", aggregate: 1, secs: 3_600 },
+  "4h": { unit: "hour", aggregate: 4, secs: 14_400 },
+  "12h": { unit: "hour", aggregate: 12, secs: 43_200 },
+  "1d": { unit: "day", aggregate: 1, secs: 86_400 },
 } as const;
 export type Timeframe = keyof typeof TIMEFRAMES;
 
 export type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 
-export async function getCandles(pool: string, token: string, tf: Timeframe): Promise<Candle[]> {
+/** CoinGecko keeps pool candles from September 2021 on. */
+export const POOL_HISTORY_START = Date.UTC(2021, 8, 1) / 1000;
+/** One call returns at most 1,000 candles and at most about six months. */
+const PAGE_CANDLES = 1000;
+const HALF_YEAR = 180 * 86_400;
+
+/** Up to 1,000 candles of a pool, the latest ones, or the ones before a unix time when before is set. */
+export async function getCandles(pool: string, token: string, tf: Timeframe, before?: number): Promise<Candle[]> {
   "use cache";
-  cacheLife("market");
+  // Candles before a fixed time never change, so they keep for longer. The latest ones move.
+  if (before) cacheLife("mood");
+  else cacheLife("market");
   const { unit, aggregate } = TIMEFRAMES[tf];
+  const until = before ? `&before_timestamp=${before}` : "";
   const data = await cg<{ data: { attributes: { ohlcv_list: number[][] } } }>(
-    `${NET}/pools/${pool}/ohlcv/${unit}?aggregate=${aggregate}&limit=300&currency=usd&token=${token}`,
+    `${NET}/pools/${pool}/ohlcv/${unit}?aggregate=${aggregate}&limit=${PAGE_CANDLES}&currency=usd&token=${token}${until}`,
   );
   return (attrsOf<{ ohlcv_list?: number[][] }>(data)?.ohlcv_list ?? [])
     .map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume: volume ?? 0 }))
     .sort((a, b) => a.time - b.time);
+}
+
+/**
+ * Every candle of a pool from its first trade to now, in the smallest candle size that draws its whole life in
+ * about 1,000 candles (a pool a few hours old gets 1 minute candles, one older than 500 days daily ones).
+ */
+export async function getPoolHistory(pool: string, token: string): Promise<{ size: Timeframe; candles: Candle[] }> {
+  const { createdAt } = await getPoolInfo(pool);
+  const now = Math.floor(Date.now() / 1000);
+  const start = Math.max(createdAt ?? POOL_HISTORY_START, POOL_HISTORY_START);
+  const life = Math.max(now - start, 60);
+  const sizes: Timeframe[] = ["1m", "5m", "15m", "1h", "4h", "12h", "1d"];
+  const size = sizes.find((f) => life / TIMEFRAMES[f].secs <= PAGE_CANDLES) ?? "1d";
+  // Each call reaches back 1,000 candles or six months, whichever is shorter. The older pages end on fixed
+  // boundaries, so the next visit finds them in the cache and only the latest page is asked for again.
+  const step = Math.min(PAGE_CANDLES * TIMEFRAMES[size].secs, HALF_YEAR);
+  const base = Math.floor(now / step) * step;
+  const pages = Math.max(0, Math.min(14, Math.ceil((base - start) / step)));
+  const parts = await Promise.all([
+    getCandles(pool, token, size),
+    ...Array.from({ length: pages }, (_, i) => getCandles(pool, token, size, base - i * step)),
+  ]);
+  const byTime = new Map<number, Candle>();
+  for (const part of parts) for (const k of part) byTime.set(k.time, k);
+  return { size, candles: [...byTime.values()].sort((a, b) => a.time - b.time) };
 }
 
 export type Trade = { id: string; at: string; side: "buy" | "sell"; usd: number | null; wallet: string; tx: string };
@@ -278,15 +320,22 @@ export async function getTokenCards(addresses: string[]): Promise<Record<string,
   );
 }
 
-/** Number of holders per day, oldest first. */
+/**
+ * Number of holders over the token's whole life, oldest first: weekly counts, or daily counts for the last 30 days when
+ * the token is too young for the weekly record to draw a line.
+ */
 export async function getHoldersHistory(address: string): Promise<{ date: string; count: number }[]> {
   "use cache";
   cacheLife("mood");
-  const data = await cg<{ data: { attributes: { token_holders_list: [string, number][] } } }>(`${NET}/tokens/${address}/holders_chart?days=30`).catch(orElse(null));
-  return (attrsOf<{ token_holders_list?: [string, number][] }>(data)?.token_holders_list ?? [])
-    .map(([date, count]) => ({ date: date.slice(0, 10), count: Number(count) }))
-    .filter((p) => Number.isFinite(p.count))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const read = async (days: string) => {
+    const data = await cg<{ data: { attributes: { token_holders_list: [string, number][] } } }>(`${NET}/tokens/${address}/holders_chart?days=${days}`).catch(orElse(null));
+    return (attrsOf<{ token_holders_list?: [string, number][] }>(data)?.token_holders_list ?? [])
+      .map(([date, count]) => ({ date: date.slice(0, 10), count: Number(count) }))
+      .filter((p) => Number.isFinite(p.count))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  };
+  const all = await read("max");
+  return all.length >= 8 ? all : read("30");
 }
 
 /** Other Solana tokens trading under the same symbol, biggest pool first. Used to warn about copycats. */
@@ -299,9 +348,19 @@ export async function getLookalikes(symbol: string, address: string): Promise<Ma
 
 /** The token a pool trades, for a pool address (GeckoTerminal pages are about pools). Null when CoinGecko has no such pool. */
 export async function getPoolToken(pool: string): Promise<string | null> {
+  return (await getPoolInfo(pool)).token;
+}
+
+/** The token a pool trades and when the pool opened, in unix seconds. Both null when CoinGecko has no such pool. */
+export async function getPoolInfo(pool: string): Promise<{ token: string | null; createdAt: number | null }> {
   "use cache";
   cacheLife("mood");
-  const data = await cg<unknown>(`${NET}/pools/${pool}`).catch(orElse(null));
-  const id = (data as { data?: { relationships?: { base_token?: { data?: { id?: string } } } } } | null)?.data?.relationships?.base_token?.data?.id;
-  return id?.startsWith("solana_") ? id.slice("solana_".length) : null;
+  type Raw = { data?: { attributes?: { pool_created_at?: string | null }; relationships?: { base_token?: { data?: { id?: string } } } } };
+  const data = (await cg<unknown>(`${NET}/pools/${pool}`).catch(orElse(null))) as Raw | null;
+  const id = data?.data?.relationships?.base_token?.data?.id;
+  const opened = Date.parse(data?.data?.attributes?.pool_created_at ?? "");
+  return {
+    token: id?.startsWith("solana_") ? id.slice("solana_".length) : null,
+    createdAt: Number.isFinite(opened) ? Math.floor(opened / 1000) : null,
+  };
 }

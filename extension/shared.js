@@ -303,6 +303,7 @@
     .chart svg { display:block; width:100%; height:100%; }
     .chart .msg { position:absolute; inset:0; display:grid; place-items:center; padding:12px; text-align:center; font-size:13px; color:var(--muted); }
     .readout { display:flex; justify-content:space-between; gap:8px; margin-top:6px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .span { margin:4px 0 0; font-size:12px; line-height:1.4; }
 
     .seg2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:999px; background:var(--raised); }
     .seg2 button { min-height:40px; border:0; border-radius:999px; background:none; color:var(--muted); font-size:14px; font-weight:800; cursor:pointer; }
@@ -494,7 +495,9 @@
     const s = box.querySelector("svg");
     const cx = s.querySelector(".cx");
     const cd = s.querySelector(".cd");
-    const when = (t) => new Date(t * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    // A record that spans months is read by date, a short one by time of day.
+    const long = pts[pts.length - 1].time - pts[0].time > 20 * 86400;
+    const when = (t) => new Date(t * 1000).toLocaleString("en-US", long ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     const rest = () => {
       const last = pts[pts.length - 1];
       readout.innerHTML = `<span>${usd(last.close)}</span><span>${when(last.time)}</span>`;
@@ -523,7 +526,10 @@
   const GROUPS = [["exit", "Can you get out?"], ["control", "Who controls it?"], ["crowd", "Is anyone there?"], ["price", "What is the price doing?"], ["project", "Who is behind it?"]];
   const BANDS = [["var(--up)", 12, "Low"], ["var(--caution)", 23, "Moderate"], ["var(--down)", 30, "High"], ["var(--down)", 35, "Severe"]];
   const STATUS = { ok: "✓", warn: "!", bad: "✕", nodata: "–" };
-  const TFS = ["5m", "15m", "1h", "4h", "1d"];
+  // "all" is the token's whole price record, from its first candle to now. The rest are candle sizes.
+  const TFS = ["all", "5m", "15m", "1h", "4h", "1d"];
+  const TF_NAME = { all: "All" };
+  const SIZE_NAME = { "1m": "1 minute", "5m": "5 minute", "15m": "15 minute", "1h": "1 hour", "4h": "4 hour", "12h": "12 hour", "1d": "1 day", "4d": "4 day" };
   const FOOT = `<a href="https://www.coingecko.com/en/api/?utm_source=zolvy&utm_medium=referral" target="_blank" rel="noopener">Powered by CoinGecko API</a><span>Not advice</span>`;
 
   /**
@@ -531,7 +537,7 @@
    * and links into Zolvy), a wallet, or what else the address is. close and back add those buttons.
    */
   function mount(el, { address, item = null, close = null, back = null, minimize = null, onItem = null, tab = "check", note = null }) {
-    const s = { address, item, full: null, wallet: null, tab, tf: "15m", candles: new Map(), watch: null, open: new Set(), trade: { side: "buy", unit: "SOL", amount: "0.1", pct: null, wallet: undefined, bal: null, quote: null, quoting: false } };
+    const s = { address, item, full: null, wallet: null, tab, tf: "all", candles: new Map(), watch: null, open: new Set(), trade: { side: "buy", unit: "SOL", amount: "0.1", pct: null, wallet: undefined, bal: null, quote: null, quoting: false } };
     let talk = null;
     let alive = true;
     let quoteTimer = null;
@@ -634,8 +640,8 @@
 
     async function chartTab(bd) {
       const pool = s.full?.token?.pool?.address;
-      bd.innerHTML = `<div class="tfs" role="group" aria-label="Range">${TFS.map((tf) => `<button class="pp" type="button" data-tf="${tf}" aria-pressed="${s.tf === tf}">${tf}</button>`).join("")}</div>
-        <div class="chart">${s.full ? "" : `<div class="msg">Loading</div>`}</div><div class="readout"></div><dl class="grid stats"></dl>
+      bd.innerHTML = `<div class="tfs" role="group" aria-label="Range">${TFS.map((tf) => `<button class="pp" type="button" data-tf="${tf}" aria-pressed="${s.tf === tf}">${TF_NAME[tf] || tf}</button>`).join("")}</div>
+        <div class="chart">${s.full ? "" : `<div class="msg">Loading</div>`}</div><div class="readout"></div><p class="muted span"></p><dl class="grid stats"></dl>
         <div class="acts"><button class="btn alt" type="button" data-open="/t/${esc(s.item.address)}#chart">Candles and live trades ${ICON.out}</button></div>`;
       const box = bd.querySelector(".chart");
       const t = s.full?.token;
@@ -662,9 +668,20 @@
           if (s.tab === "chart" && s.tf === tf) box.innerHTML = `<div class="msg">${esc(r.error)} <button class="pp" type="button" data-tf="${tf}" style="margin-left:6px">Try again</button></div>`;
           return;
         }
-        s.candles.set(tf, r.candles);
+        s.candles.set(tf, { candles: r.candles, size: r.size, source: r.source });
       }
-      if (s.tab === "chart" && s.tf === tf) drawChart(box, s.candles.get(tf), bd.querySelector(".readout"));
+      if (s.tab !== "chart" || s.tf !== tf) return;
+      const got = s.candles.get(tf);
+      drawChart(box, got.candles, bd.querySelector(".readout"));
+      const first = got.candles[0];
+      const span = bd.querySelector(".span");
+      if (span && first) {
+        const from = new Date(first.time * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        const size = SIZE_NAME[got.size] || got.size || tf;
+        span.textContent = tf === "all"
+          ? `${got.source === "coin" ? "Every price CoinGecko has for this token" : "Every trade in its biggest pool"}, from ${from} to now, in ${size} candles.`
+          : `The latest ${size} candles, from ${from}. All shows the whole record.`;
+      }
     }
 
     // ------------------------------------------------ trade: buy or sell, in SOL or US dollars

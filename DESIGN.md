@@ -145,7 +145,8 @@ a key or a password, and it only reads Zolvy's own API.
   (a grip at the top shows where to hold), keeps that bar on screen, and minimizes to the bar with the answer in it
   ("✓ Clear 4"). Tapping a panel brings it to the front; tapping an address whose panel is open brings that panel back.
 - A tap opens the panel, with tabs: Check (answer, meter, six numbers, every check grouped by question, each opening to
-  why it matters and what to do), Chart (5m to 1d price line with a crosshair, price moves, buys and sells), Trade (Buy or
+  why it matters and what to do), Chart (All, the token's whole price record, then 5m to 1d, a price line with a
+  crosshair and the dates it covers, price moves, buys and sells), Trade (Buy or
   Sell, the amount in SOL or US dollars with SOL first, the wallet's available SOL or token with Min, 25%, 50%, 75% and Max,
   a warning above the balance or below the 0.001 SOL minimum, and a live Jupiter quote; a buy also shows what selling
   straight back returns), Ask (Ask Zolvy with the token in context) and Alerts and more (price alerts, a notice when the
@@ -231,6 +232,15 @@ Columns (trades per hour) rise from the baseline, the tallest at full strength a
 are columns above and below one line, in Up and Down. A share of a whole is one bar cut into parts with a legend. A ring holds
 one number out of 100. Gains and losses in a list are bars that grow right or left from a center line. Every chart has a text
 label that states what it shows, and the numbers it is drawn from are on the page as text.
+
+The candle charts on a token page and a coin page open on All: every candle CoinGecko keeps, from the first one to now,
+never only the latest days. A token CoinGecko lists as a coin uses the coin's own record when it reaches back before the
+pool opened (BONK from December 2022); any other token uses its pool from the first trade. All picks the candle size that
+fits the whole life (1 minute for a pool a few hours old up to 1 day, 4 days for a coin's full record). The other buttons
+pick a candle size and open on the latest 1,000 candles; dragging the chart to the right loads the older ones, page by
+page, back to the first trade. A line under the chart names the first day shown and the candle size, and says when the
+start is reached. The extension's Chart tab opens on All the same way. The holders line covers the token's whole life in
+weekly counts, or the last 30 days in daily counts for a token too young for that.
 
 Stat tiles count up to their value once, over 700 ms, when they first come into view.
 

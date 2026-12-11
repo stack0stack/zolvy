@@ -242,6 +242,15 @@ body {
   scrollbar-width: none;
 }
 .fade-right::-webkit-scrollbar { display: none; }
+/* The same for a row that only runs out of room on a phone: no fade where it fits. */
+.fade-right-phone { scrollbar-width: none; }
+.fade-right-phone::-webkit-scrollbar { display: none; }
+@media (max-width: 639px) {
+  .fade-right-phone {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  }
+}
 
 @keyframes grow-x {
   from { transform: scaleX(0); }

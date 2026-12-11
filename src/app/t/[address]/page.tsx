@@ -202,7 +202,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
           </Suspense>
 
           <div id="chart">
-            <PriceChart pools={token.pools.map((p) => ({ address: p.address, name: p.name }))} token={token.address} capFactor={token.price && (token.marketCap ?? token.fdv) ? (token.marketCap ?? token.fdv ?? 0) / token.price : null} />
+            <PriceChart pools={token.pools.map((p) => ({ address: p.address, name: p.name, createdAt: p.createdAt }))} token={token.address} capFactor={token.price && (token.marketCap ?? token.fdv) ? (token.marketCap ?? token.fdv ?? 0) / token.price : null} />
           </div>
 
         </div>
@@ -537,7 +537,7 @@ async function Lookalikes({ token }: { token: TokenDetail }) {
   );
 }
 
-/** How the number of holders moved over the last 30 days, as one small line. */
+/** How the number of holders moved over the token's whole life (or its last 30 days when it is young), as one small line. */
 async function HoldersTrend({ address }: { address: string }) {
   const points = await getHoldersHistory(address).catch(() => []);
   if (points.length < 3) return null;
@@ -547,19 +547,21 @@ async function HoldersTrend({ address }: { address: string }) {
   const first = counts[0];
   const last = counts[counts.length - 1];
   const change = first > 0 ? ((last - first) / first) * 100 : null;
+  const weekly = points.length > 1 && Date.parse(points[1].date) - Date.parse(points[0].date) > 3 * 86_400_000;
+  const when = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   const path = counts.map((c, i) => `${((i / (counts.length - 1)) * 300).toFixed(1)},${(46 - ((c - min) / span) * 42).toFixed(1)}`).join(" ");
   return (
     <div className="mt-2 rounded-xl bg-raised p-3">
       <p className="flex items-baseline justify-between gap-2 text-sm">
         <span>
-          Holders over {points.length} days: <span className="font-semibold">{first.toLocaleString("en-US")}</span> to <span className="font-semibold">{last.toLocaleString("en-US")}</span>
+          Holders since {when(points[0].date)}: <span className="font-semibold">{first.toLocaleString("en-US")}</span> to <span className="font-semibold">{last.toLocaleString("en-US")}</span>
         </span>
         {change != null && <span className={`shrink-0 whitespace-nowrap ${TONE[direction(change)]}`}>{percent(change)}</span>}
       </p>
       <svg aria-hidden="true" viewBox="0 0 300 50" preserveAspectRatio="none" className={`mt-2 h-12 w-full ${TONE[direction(change)]}`}>
         <polyline points={path} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <p className="text-[12px] text-muted">A falling line means people are leaving. From {points[0].date} to {points[points.length - 1].date}.</p>
+      <p className="text-[12px] text-muted">A falling line means people are leaving. From {when(points[0].date)} to {when(points[points.length - 1].date)}, {weekly ? "one count a week" : "one count a day"}.</p>
     </div>
   );
 }

@@ -211,17 +211,53 @@ export const CANDLE_FRAMES = {
 export type CandleFrame = keyof typeof CANDLE_FRAMES;
 export type CoinCandle = { time: number; open: number; high: number; low: number; close: number };
 
-/** Candles for a spot coin from CoinGecko's OHLC endpoint. */
-export async function getCoinCandles(id: string, frame: CandleFrame): Promise<CoinCandle[]> {
-  "use cache";
-  cacheLife("market");
-  const rows = await cg<[number, number, number, number, number][]>(`/coins/${encodeURIComponent(id)}/ohlc?vs_currency=usd&${CANDLE_FRAMES[frame]}`);
+type OhlcRow = [number, number, number, number, number];
+
+function ohlcRows(rows: unknown): CoinCandle[] {
   const out: CoinCandle[] = [];
-  for (const [ms, open, high, low, close] of listOf<[number, number, number, number, number]>(rows)) {
+  for (const [ms, open, high, low, close] of listOf<OhlcRow>(rows)) {
     const time = Math.floor(ms / 1000);
     if (out.length === 0 || time > out[out.length - 1].time) out.push({ time, open, high, low, close });
   }
   return out;
+}
+
+/** Candles for a spot coin from CoinGecko's OHLC endpoint. */
+export async function getCoinCandles(id: string, frame: CandleFrame): Promise<CoinCandle[]> {
+  "use cache";
+  cacheLife("market");
+  return ohlcRows(await cg<OhlcRow[]>(`/coins/${encodeURIComponent(id)}/ohlc?vs_currency=usd&${CANDLE_FRAMES[frame]}`));
+}
+
+/** Candle sizes whose older candles can be paged back through, with the span one call covers. */
+export const OLDER_FRAMES = { "1h": { interval: "hourly", span: 31 * 86_400 }, "1d": { interval: "daily", span: 180 * 86_400 } } as const;
+export type OlderFrame = keyof typeof OLDER_FRAMES;
+
+/** The candles of a coin in the span that ends just before a unix time, for paging back through 1h or 1d candles. */
+export async function getCoinCandlesBefore(id: string, frame: OlderFrame, before: number): Promise<CoinCandle[]> {
+  "use cache";
+  // Older candles do not change, so they keep for longer than the latest ones.
+  cacheLife("mood");
+  const { interval, span } = OLDER_FRAMES[frame];
+  const rows = await cg<OhlcRow[]>(`/coins/${encodeURIComponent(id)}/ohlc/range?vs_currency=usd&from=${before - span}&to=${before}&interval=${interval}`);
+  return ohlcRows(rows).filter((k) => k.time <= before);
+}
+
+const DAY = 86_400;
+
+/**
+ * Every candle CoinGecko keeps for a coin, from its first day to now, in the smallest size that covers it all:
+ * hourly for a coin younger than about 90 days, daily up to 180 days, 4 days for anything older.
+ */
+export async function getCoinHistory(id: string): Promise<{ size: "1h" | "1d" | "4d"; candles: CoinCandle[] }> {
+  "use cache";
+  cacheLife("market");
+  const path = `/coins/${encodeURIComponent(id)}/ohlc?vs_currency=usd`;
+  const all = ohlcRows(await cg<OhlcRow[]>(`${path}&days=max`));
+  const life = all.length ? Date.now() / 1000 - all[0].time : Infinity;
+  if (life < 85 * DAY) return { size: "1h", candles: ohlcRows(await cg<OhlcRow[]>(`${path}&days=90&interval=hourly`)) };
+  if (life < 175 * DAY) return { size: "1d", candles: ohlcRows(await cg<OhlcRow[]>(`${path}&days=180&interval=daily`)) };
+  return { size: "4d", candles: all };
 }
 
 export type ExchangeMarket = {

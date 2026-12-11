@@ -4,18 +4,18 @@ import {
   CandlestickSeries, HistogramSeries, LineSeries, createChart, createSeriesMarkers,
   type IChartApi, type IPriceLine, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time, type UTCTimestamp,
 } from "lightweight-charts";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WalletTrade } from "@/lib/traders";
 import { useWallet } from "./wallet-provider";
 import { getJson } from "@/lib/get-json";
-import { ChartFailed, useRetryWhileFailed } from "./use-load";
+import { ChartFailed } from "./use-load";
+import { dayOf, SIZE_NAME, useHistory } from "./use-history";
 import { PoweredBy } from "@/components/powered-by";
 
-const FRAMES = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
+/** All is the token's whole record; the rest are candle sizes that open on the latest candles and page back. */
+const FRAMES = ["All", "1m", "5m", "15m", "1h", "4h", "1d"] as const;
 type Frame = (typeof FRAMES)[number];
-type Candle = { time: number; open: number; high: number; low: number; close: number; volume?: number };
-type State = "loading" | "ready" | "empty" | "error";
-type Pool = { address: string; name: string };
+type Pool = { address: string; name: string; createdAt?: string | null };
 const MA = 20;
 
 function cssVar(name: string): string {
@@ -44,6 +44,20 @@ function useMyTrades(token: string): WalletTrade[] {
   return state && state.key === key ? state.trades : [];
 }
 
+/** The line under the chart: what stretch of time it shows, in what candles, and whether there is more to load. */
+function spanText(frame: Frame, h: { candles: { time: number }[]; size: string; source: "pool" | "coin"; done: boolean; older: string }): string {
+  const from = dayOf(h.candles[0].time);
+  const size = SIZE_NAME[h.size] ?? h.size;
+  if (frame === "All") {
+    return h.source === "coin"
+      ? `Every price CoinGecko has for this token, from ${from} to now, in ${size} candles. It covers all its markets, so it starts before this pool opened.`
+      : `Every trade in this pool, from its first on ${from} to now, in ${size} candles.`;
+  }
+  if (h.done) return `${size} candles from ${from}, the pool's first trade, to now.`;
+  if (h.older === "failed") return `${size} candles from ${from} to now. Older candles did not load; drag the chart to the right to try again.`;
+  return `${size} candles from ${from} to now. Drag the chart to the right to see older ones, back to the first trade.`;
+}
+
 /**
  * Candle chart for a Solana token. The user can pick which pool to read, switch between price and
  * market cap, and switch on the traded volume and a 20 candle average. Their own buys and sells of
@@ -58,19 +72,18 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
   const averageSeries = useRef<ISeriesApi<"Line"> | null>(null);
   const marks = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const entryLine = useRef<IPriceLine | null>(null);
-  const [frame, setFrame] = useState<Frame>("15m");
+  const [frame, setFrame] = useState<Frame>("All");
   const [pool, setPool] = useState(pools[0]?.address ?? "");
   const [asCap, setAsCap] = useState(false);
   const [showVolume, setShowVolume] = useState(true);
   const [showAverage, setShowAverage] = useState(false);
-  const [state, setState] = useState<State>("loading");
-  const [attempt, setAttempt] = useState(0);
-  const [fails, setFails] = useState(0);
-  const again = useCallback(() => setAttempt((n) => n + 1), []);
-  useRetryWhileFailed(state === "error", fails, again);
-  const [candles, setCandles] = useState<Candle[]>([]);
   const mine = useMyTrades(token);
   const factor = asCap && capFactor ? capFactor : 1;
+  const opened = Date.parse(pools.find((p) => p.address === pool)?.createdAt ?? "");
+  const base = pool ? `/api/ohlcv?pool=${pool}&token=${token}&tf=${frame === "All" ? "all" : frame}` : null;
+  const history = useHistory(base, frame === "All" ? null : base, Number.isFinite(opened) ? Math.floor(opened / 1000) : null);
+  const { candles, status: state, again, watch, touch, place } = history;
+  const hasVolume = history.source === "pool";
 
   useEffect(() => {
     if (!box.current) return;
@@ -79,7 +92,8 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
       layout: { background: { color: "transparent" }, textColor: cssVar("--muted"), fontFamily: "inherit", attributionLogo: false },
       grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--line") } },
       rightPriceScale: { borderVisible: false },
-      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
+      // A small least gap between candles lets All show a whole life of candles on a phone.
+      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, minBarSpacing: 0.05 },
       // Up and down swipes and the mouse wheel scroll the page. Drag sideways to pan, pinch or drag the time axis to zoom.
       handleScroll: { vertTouchDrag: false, mouseWheel: false },
       handleScale: { mouseWheel: false },
@@ -93,6 +107,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
     averageSeries.current = c.addSeries(LineSeries, { color: cssVar("--brand-text"), lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
     marks.current = createSeriesMarkers(series.current, []);
     chart.current = c;
+    watch(c);
     return () => {
       c.remove();
       chart.current = null;
@@ -102,48 +117,28 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
       marks.current = null;
       entryLine.current = null;
     };
-  }, []);
+  }, [watch]);
 
+  // Draws the candles in price or market cap. The first page is fitted whole; older pages keep the view in place.
   useEffect(() => {
-    if (!pool) return;
-    let cancelled = false;
-    getJson(`/api/ohlcv?pool=${pool}&token=${token}&tf=${frame}`)
-      .then((json: { candles: Candle[] }) => {
-        if (cancelled || !series.current) return;
-        setFails(0);
-        if (json.candles.length === 0) {
-          setState("empty");
-          return;
-        }
-        const last = json.candles[json.candles.length - 1].close * factor;
-        if (factor !== 1) {
-          series.current.applyOptions({ priceFormat: { type: "custom", minMove: Math.max(last / 1e6, 1e-9), formatter: compact } });
-        } else {
-          const precision = last >= 1 ? 2 : Math.min(12, Math.ceil(-Math.log10(last)) + 3);
-          series.current.applyOptions({ priceFormat: { type: "price", precision, minMove: 1 / 10 ** precision } });
-        }
-        series.current.setData(
-          json.candles.map((k) => ({ time: k.time as UTCTimestamp, open: k.open * factor, high: k.high * factor, low: k.low * factor, close: k.close * factor })),
-        );
-        chart.current?.timeScale().fitContent();
-        setCandles(json.candles);
-        setState("ready");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setState("error");
-        setFails((n) => n + 1);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [pool, token, frame, attempt, factor]);
+    const c = chart.current;
+    const s = series.current;
+    if (!c || !s || candles.length === 0) return;
+    const last = candles[candles.length - 1].close * factor;
+    if (factor !== 1) {
+      s.applyOptions({ priceFormat: { type: "custom", minMove: Math.max(last / 1e6, 1e-9), formatter: compact } });
+    } else {
+      const precision = last >= 1 ? 2 : Math.min(12, Math.ceil(-Math.log10(last)) + 3);
+      s.applyOptions({ priceFormat: { type: "price", precision, minMove: 1 / 10 ** precision } });
+    }
+    place(c, () => s.setData(candles.map((k) => ({ time: k.time as UTCTimestamp, open: k.open * factor, high: k.high * factor, low: k.low * factor, close: k.close * factor }))));
+  }, [candles, factor, place]);
 
   // Volume columns and the moving average follow the candles and their two switches.
   useEffect(() => {
     const up = cssVar("--up");
     const down = cssVar("--down");
-    volumeSeries.current?.setData(showVolume ? candles.map((k) => ({ time: k.time as UTCTimestamp, value: k.volume ?? 0, color: `${k.close >= k.open ? up : down}55` })) : []);
+    volumeSeries.current?.setData(showVolume && hasVolume ? candles.map((k) => ({ time: k.time as UTCTimestamp, value: k.volume ?? 0, color: `${k.close >= k.open ? up : down}55` })) : []);
     const line: { time: UTCTimestamp; value: number }[] = [];
     if (showAverage) {
       let sum = 0;
@@ -154,7 +149,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
       });
     }
     averageSeries.current?.setData(line);
-  }, [candles, showVolume, showAverage, factor]);
+  }, [candles, showVolume, showAverage, factor, hasVolume]);
 
   // The reader's own trades: an arrow on the candle each one fell in, and a line at the average price they bought at.
   useEffect(() => {
@@ -199,16 +194,13 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
   return (
     <section aria-label="Price chart" className="rounded-card bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Candle size" className="flex gap-1.5 overflow-x-auto">
+        <div role="group" aria-label="Candle size" className="fade-right-phone flex w-full min-w-0 gap-1.5 overflow-x-auto sm:w-auto">
           {FRAMES.map((f) => (
             <button
               key={f}
               type="button"
               aria-pressed={f === frame}
-              onClick={() => {
-                setState("loading");
-                setFrame(f);
-              }}
+              onClick={() => setFrame(f)}
               className={`press min-h-10 min-w-11 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors ${f === frame ? "bg-text text-canvas" : "bg-raised text-muted"}`}
             >
               {f}
@@ -216,9 +208,11 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
           ))}
         </div>
         <div role="group" aria-label="Also draw" className="flex gap-1.5">
-          <button type="button" aria-pressed={showVolume} onClick={() => setShowVolume((v) => !v)} className={chip(showVolume)}>
-            Volume
-          </button>
+          {hasVolume && (
+            <button type="button" aria-pressed={showVolume} onClick={() => setShowVolume((v) => !v)} className={chip(showVolume)}>
+              Volume
+            </button>
+          )}
           <button type="button" aria-pressed={showAverage} onClick={() => setShowAverage((v) => !v)} className={chip(showAverage)}>
             Average of {MA}
           </button>
@@ -230,10 +224,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
                 key={String(cap)}
                 type="button"
                 aria-pressed={asCap === cap}
-                onClick={() => {
-                  setState("loading");
-                  setAsCap(cap);
-                }}
+                onClick={() => setAsCap(cap)}
                 className={`press min-h-8 rounded-full px-3 text-[13px] font-semibold ${asCap === cap ? "bg-card" : "text-muted"}`}
               >
                 {cap ? "Market cap" : "Price"}
@@ -246,10 +237,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
             Pool
             <select
               value={pool}
-              onChange={(e) => {
-                setState("loading");
-                setPool(e.target.value);
-              }}
+              onChange={(e) => setPool(e.target.value)}
               className="min-h-10 max-w-[180px] rounded-full bg-raised px-3 text-sm font-semibold text-text"
             >
               {pools.map((p) => (
@@ -262,12 +250,19 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
         )}
       </div>
       <div className="relative mt-3 h-[300px] lg:h-[420px]">
-        <div ref={box} className={`absolute inset-0 ${state === "ready" ? "" : "invisible"}`} />
+        <div ref={box} onPointerDown={touch} className={`absolute inset-0 ${state === "ready" ? "" : "invisible"}`} />
+        {history.older === "loading" && (
+          <p role="status" className="absolute top-2 left-2 flex items-center gap-2 rounded-full bg-raised px-3 py-1 text-[13px] text-muted">
+            <span aria-hidden="true" className="spinner" />
+            Loading older candles
+          </p>
+        )}
         {state === "loading" && <div aria-label="Loading chart" className="skeleton absolute inset-0 rounded-2xl" />}
         {state === "empty" && <p className="absolute inset-0 grid place-items-center text-muted">No trades in this time range yet.</p>}
         {state === "error" && <ChartFailed retry={again} />}
       </div>
-      <p className="mt-2 text-[13px] text-muted">
+      {state === "ready" && <p className="mt-2 text-[13px]">{spanText(frame, history)}</p>}
+      <p className="mt-1 text-[13px] text-muted">
         {asCap ? "Market cap" : "Price"} in US dollars. {showAverage ? `The line is the average close of the last ${MA} candles. ` : ""}
         {mine.length > 0 ? `Arrows mark your ${mine.length} ${mine.length === 1 ? "trade" : "trades"} of this token; the dashed line is your average buy price. ` : ""}<PoweredBy />
       </p>

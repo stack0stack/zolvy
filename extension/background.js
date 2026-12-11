@@ -327,7 +327,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         case "candles": {
           const { pool, token, tf } = message;
           const json = await remembered(`k:${pool}:${tf}`, 30_000, () => getJson(`/api/ohlcv?pool=${pool}&token=${token}&tf=${encodeURIComponent(tf)}`));
-          return reply({ ok: true, candles: json.candles || [] });
+          return reply({ ok: true, candles: json.candles || [], size: json.size || tf, source: json.source || "pool" });
         }
         case "quote":
           return reply({ ok: true, quote: await quote({ address: String(message.address), side: message.side === "sell" ? "sell" : "buy", lamports: message.lamports, raw: message.raw }) });
