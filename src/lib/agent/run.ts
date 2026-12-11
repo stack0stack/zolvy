@@ -110,7 +110,14 @@ const INDONESIAN = /\b(apakah|aman|berapa|bagaimana|gimana|dompet|saya|aku|mingg
 
 export async function* runAgent(history: Turn[], wallet: string | null): AsyncGenerator<AgentEvent> {
   const lastQuestion = [...history].reverse().find((t) => t.role === "user")?.content ?? "";
-  const language = INDONESIAN.test(lastQuestion) ? "\nThe reader wrote in Indonesian. Write the whole answer in Indonesian; keep Clear, Slow down and Walk away in English, as the app shows them. Say 'pantau' for watch and 'beli dengan wallet sendiri' for buying." : "";
+  const language = INDONESIAN.test(lastQuestion)
+    ? [
+        "\nThe reader wrote in Indonesian. Write every sentence in natural Indonesian. Only Clear, Slow down and Walk away stay in English, as the app shows them; every other word is Indonesian.",
+        "The tool results are written in English: translate each fact into Indonesian, never copy an English phrase or mix languages inside a sentence (write 'baru berumur 2 hari', not '2 hari old'; '24 jam', not '24 h').",
+        "Say 'pantau' for watch, 'pasang alert harga' for a price alert and 'beli dengan wallet sendiri' for buying.",
+        "Example of the shape: 'Slow down: pool utamanya baru berumur 2 hari.\\n- Uang di pool-nya $99.26K, jual sedikit masih aman, jual banyak akan menggerakkan harga.\\n- Skor GeckoTerminal 55 dari 100.\\n\\nKamu bisa **pantau** token ini atau **pasang alert harga**.'",
+      ].join(" ")
+    : "";
   const messages: Message[] = [{ role: "system", content: system(wallet) + language }, ...history.map((t) => ({ role: t.role, content: t.content }) as Message)];
   // The reminder sits last as well, where the model weighs it most.
   if (language) messages.push({ role: "system", content: "Reminder: answer in Indonesian (Bahasa Indonesia)." });

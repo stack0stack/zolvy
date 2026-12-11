@@ -24,6 +24,7 @@ import { runChecks, sellable, summarize, type Verdict } from "@/lib/checks";
 import { getSolPrice } from "@/lib/coingecko";
 import { exitLevel } from "@/lib/exit";
 import { direction, percent, shortAddress, usd, usdCompact } from "@/lib/format";
+import { shareMeta } from "@/lib/site";
 import { getHoldersHistory, getLookalikes, getToken, getTopHolders, getTrades, type TokenDetail } from "@/lib/onchain";
 import { getTokenWinners, type WalletTrade } from "@/lib/traders";
 import { getView } from "@/lib/view";
@@ -36,9 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const token = isAddress(address) ? await getToken(address).catch(() => null) : null;
   if (!token) return { title: "Token not found" };
   const { verdict } = runChecks(token);
+  const description = `${token.name} (${token.symbol}) on Solana: ${usd(token.price)}. Check result: ${verdict.label}. ${verdict.summary}`;
   return {
     title: `${token.symbol} price and safety check`,
-    description: `${token.name} (${token.symbol}) on Solana: ${usd(token.price)}. Check result: ${verdict.label}. ${verdict.summary}`,
+    description,
+    // The card itself comes from opengraph-image.tsx beside this page: the answer in its color, the risk and the price.
+    ...shareMeta(`${token.symbol}: ${verdict.label}, risk ${verdict.score} of 100 | Zolvy`, description),
   };
 }
 

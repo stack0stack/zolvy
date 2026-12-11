@@ -8,7 +8,7 @@ import { SettingsSync } from "@/components/live";
 import { ViewChooser, ViewProgress } from "@/components/mode";
 import { NavProgress } from "@/components/nav-progress";
 import { VIEW_COOKIE } from "@/lib/view-name";
-import { SITE_URL } from "@/lib/site";
+import { shareMeta, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { Shell } from "@/components/nav";
 import { WalletProvider } from "@/components/wallet-provider";
 import "./globals.css";
@@ -18,9 +18,10 @@ const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Zolvy: check a Solana token before you buy it", template: "%s | Zolvy" },
-  description:
-    "Paste a Solana token address and get one answer in plain words: Clear, Slow down or Walk away, with a risk score and the reasons. Then buy with your own wallet, watch it or set an alert.",
+  title: { default: SITE_TITLE, template: "%s | Zolvy" },
+  description: SITE_DESCRIPTION,
+  // Pages that set only a title and a line share this card; token and coin pages set their own.
+  ...shareMeta(SITE_TITLE, SITE_DESCRIPTION),
   applicationName: "Zolvy",
   appleWebApp: { capable: true, title: "Zolvy", statusBarStyle: "default" },
 };

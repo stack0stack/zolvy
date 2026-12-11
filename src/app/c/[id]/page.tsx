@@ -7,6 +7,7 @@ import { SwapPanel } from "@/components/swap-panel";
 import { Toc } from "@/components/toc";
 import { getSolPrice } from "@/lib/coingecko";
 import { direction, percent, usd, usdCompact } from "@/lib/format";
+import { shareMeta } from "@/lib/site";
 import { getCoinDetail, getCoinMarkets, wrappedOnSolana, type CoinDetail } from "@/lib/markets";
 import { getToken } from "@/lib/onchain";
 import { DidNotLoad } from "@/components/did-not-load";
@@ -21,8 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const coin = valid(id) ? await getCoinDetail(id).catch(() => null) : null;
   if (!coin) return { title: "Coin not found" };
   // A coin that lives on Solana is shown on its token page, so search engines are pointed there.
-  if (coin.solanaAddress) return { title: `${coin.name} (${coin.symbol}) on Solana`, alternates: { canonical: `/t/${coin.solanaAddress}` } };
-  return { title: `${coin.name} (${coin.symbol}) price today`, description: `${coin.name} is ${usd(coin.price)}, ${percent(coin.h24)} in 24 hours. Market cap ${usdCompact(coin.marketCap)}.` };
+  const description = `${coin.name} is ${usd(coin.price)}, ${percent(coin.h24)} in 24 hours. Market cap ${usdCompact(coin.marketCap)}.`;
+  if (coin.solanaAddress) {
+    const title = `${coin.name} (${coin.symbol}) on Solana`;
+    return { title, description, alternates: { canonical: `/t/${coin.solanaAddress}` }, ...shareMeta(`${title} | Zolvy`, description, "/opengraph-image") };
+  }
+  const title = `${coin.name} (${coin.symbol}) price today`;
+  return { title, description, ...shareMeta(`${title} | Zolvy`, description, "/opengraph-image") };
 }
 
 /** A spot coin, laid out like a trading screen. Coins that live on Solana go straight to their token page. */

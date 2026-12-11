@@ -244,6 +244,15 @@ weekly counts, or the last 30 days in daily counts for a token too young for tha
 
 Stat tiles count up to their value once, over 700 ms, when they first come into view.
 
+## Share previews
+
+A Zolvy link pasted into X, Telegram or Discord unfurls into a 1200 by 630 card on the dark canvas, never a bare link. Every page
+has the site card: the logo, "Check a Solana token before you buy it" in Unbounded, the three answers as pills in
+their colors (Clear in Up, Slow down in Caution, Walk away in Down) and the address. A token page has its own card: the token's
+logo, symbol and name, its price, the answer as a large pill in its color with "Risk N of 100", the one line summary, and
+"Data from CoinGecko" at the foot. Cards use the app's own fonts (Figtree, Unbounded) from `assets/fonts`. Spot coin pages use the site card with the coin's own title and line. Each card has a text
+alternative that says the same thing.
+
 ## Switches, alerts and errors
 
 A choice that takes effect at once is a switch (a 48 by 28 track, Brand fill when on), not a checkbox with a Save button.
