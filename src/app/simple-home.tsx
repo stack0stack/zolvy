@@ -1,4 +1,4 @@
-import { Bell, MessageCircleQuestion, PlugZap, ShieldCheck, Star, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, Download, MessageCircleQuestion, PlugZap, ShieldCheck, Star, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DidNotLoad } from "@/components/did-not-load";
@@ -114,16 +114,22 @@ export function SimpleHome() {
         </div>
       </div>
 
-      <Link href="/extension" className="lift press flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-card p-5">
+      <section aria-labelledby="ext-title" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-card p-5">
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised">
           <PlugZap className="size-5 text-brand-text" />
         </span>
         <span className="min-w-[200px] flex-1">
-          <span className="block font-semibold">Get the answer on X and pump.fun too</span>
-          <span className="block text-sm text-muted">Zolvy Check for Chrome, Edge and Brave shows Clear, Slow down or Walk away right next to a token, wherever you see it.</span>
+          <span id="ext-title" className="block font-semibold">Get the answer next to every token you see</span>
+          <span className="block text-sm text-muted">Zolvy Check for Chrome, Edge and Brave puts a small button with Clear, Slow down or Walk away next to token addresses on X, pump.fun and every other site.</span>
         </span>
-        <span className="text-sm font-semibold text-brand-text underline underline-offset-2">Add it to your browser</span>
-      </Link>
+        <span className="flex flex-wrap gap-2">
+          <a href="/zolvy-check.zip" download className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white">
+            <Download aria-hidden="true" className="size-4" />
+            Download
+          </a>
+          <Link href="/extension" className="press inline-flex min-h-11 items-center rounded-full bg-raised px-4 text-sm font-semibold">How it works</Link>
+        </span>
+      </section>
 
       <FullViewCard>The full view adds live boards of new tokens, top traders, copy trading, charts of the whole market and 24 more pages.</FullViewCard>
 

@@ -24,7 +24,7 @@ Someone who was sent a token address in a chat and wants to know, before putting
 6. Open **Ask Zolvy** and ask "Is BONK safe to buy?", "How much SOL is 50 euros?" or "How did my wallet do this week?". Each step it takes shows as it happens, then a short answer with the token's card and Buy, Watch and Open the full check under it.
 7. Add **Zolvy Check** to Chrome, Edge or Brave (the Browser extension page in the app, or the `extension` folder). Every token address on a page gets a small Zolvy button with the answer; tap it for the full panel. On token pages of pump.fun and similar sites a pill sits at the bottom right.
 
-That is the whole product for a newcomer. It is called the **simple view**: eight menu entries and short pages.
+That is the whole product for a newcomer. It is called the **simple view**: nine menu entries and short pages.
 
 The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, limit orders and about 24 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
 

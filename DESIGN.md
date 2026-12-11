@@ -64,8 +64,9 @@ is easy to get out of.
 
 The app has one job for a newcomer: check a token before buying it. Everything else is for people who ask for more.
 
-- **Simple** is what every new visitor gets. The menu has eight entries under plain names: Home, Check a token, Ask Zolvy,
-  Watchlist, Alerts, Wallet, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist, Wallet.
+- **Simple** is what every new visitor gets. The menu has nine entries under plain names: Home, Check a token, Ask Zolvy,
+  Watchlist, Alerts, Wallet, Browser extension, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist,
+  Wallet.
 - Home in the simple view is one headline, one box to type a name or paste an address, the three possible answers, live
   examples of the answer, the wallet in dollars and the three things to do with an answer. No boards, no tables.
 - A token page in the simple view is the answer, the chart, buy or sell, "At a glance", the checks and "About". It ends with a
@@ -111,6 +112,17 @@ today, a Jupiter quote, and a converter between tokens and money (USD, EUR, GBP,
 
 "Zolvy Check" for Chrome, Edge and Brave: the answer comes to the page the reader is already on. It never asks for a wallet,
 a key or a password, and it only reads Zolvy's own API.
+
+- Getting it: on wide screens the top bar has "Get the extension" in both views; it is a menu entry in both views; Home's
+  card has a Download button and "How it works". Download always means the zip itself (`/zolvy-check.zip`, packed from the
+  `extension` folder at build time), so the version on the page is the version in the file.
+- The Extension page introduces it in full: a top with one sentence, Download Zolvy Check (with the version, the size and
+  "Chrome, Edge and Brave on a computer") and a GIF of the button and its panel on a real CoinGecko page. Then one block per
+  thing it does (a button next to every address and ticker, the checks behind an answer, trading with the wallet's balance,
+  several panels, selecting an address, the toolbar popup), each with a short title, two sentences, three points and a GIF
+  recorded from the extension itself. Then the four install steps with Download again, where it shows, what it never does,
+  and short answers to common questions. GIFs load lazily with their size set, and a reader who turns motion off gets a still
+  frame instead.
 
 - On any site, every Solana address gets a small button right after it: the Zolvy logo as a 16px square, then the answer
   ("✓ Clear 6") or, before it is known, "Check". Shortened addresses such as HXC3...pump get one too when the full address

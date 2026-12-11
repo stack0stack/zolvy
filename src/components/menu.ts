@@ -59,7 +59,7 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
       { href: "/profile", label: "Profile and wallets", icon: User, note: "Connect, create, import, send, receive" },
       { href: "/pnl", label: "PnL calendar", icon: CalendarDays, note: "Realised profit day by day, all wallets" },
       { href: "/settings", label: "Settings", icon: Settings, note: "Lock time, buy amount, backup" },
-      { href: "/extension", label: "Browser extension", icon: PlugZap, note: "The answer on X, pump.fun, GMGN and CoinGecko" },
+      { href: "/extension", label: "Browser extension", icon: PlugZap, note: "The answer next to every token address, on any site" },
       { href: "/apps", label: "Solana apps", icon: AppWindow, note: "Well known apps and their addresses" },
       { href: "/learn", label: "Learn the words", icon: BookOpen, note: "Every term in one sentence" },
     ],

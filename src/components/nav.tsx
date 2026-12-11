@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, User, X } from "lucide-react";
+import { ChevronDown, Menu, PlugZap, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -24,6 +24,7 @@ const SIMPLE: MenuItem[] = (
     ["/watchlist", "Watchlist"],
     ["/alerts", "Alerts"],
     ["/profile", "Wallet"],
+    ["/extension", "Browser extension"],
     ["/learn", "Learn the words"],
     ["/settings", "Settings"],
   ] as const
@@ -138,6 +139,10 @@ export function Shell() {
           <Mark size={34} />
         </Link>
         <SearchBox />
+        <Link href="/extension" className="press hidden min-h-11 shrink-0 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold md:flex">
+          <PlugZap aria-hidden="true" className="size-4 text-brand-text" />
+          Get the extension
+        </Link>
         <div className="full-only relative hidden lg:block">
           <button type="button" aria-expanded={mega} aria-controls="mega-menu" onClick={() => setMegaAt(mega ? null : pathname)} className="press flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold">
             More
