@@ -49,14 +49,40 @@ export type SteadyOptions = {
   tries?: number;
 };
 
+/**
+ * The services Zolvy's server calls, and nothing else. A request to any other host is refused before it
+ * is made, so no value from a visitor (an address in a path, say) can ever point the server elsewhere.
+ */
+const FIXED_HOSTS = ["pro-api.coingecko.com", "lite-api.jup.ag", "api.jup.ag", "api.alternative.me", "api.mainnet-beta.solana.com", "api.groq.com"];
+const hostOf = (value: string | undefined) => {
+  try {
+    return value ? new URL(value).host : null;
+  } catch {
+    return null;
+  }
+};
+/** Hosts set by the operator in the environment (a private RPC, another Jupiter address). */
+const ENV_HOSTS = [hostOf(process.env.SOLANA_RPC_URL), hostOf(process.env.JUPITER_API_URL)].filter((h): h is string => Boolean(h));
+const ALLOWED_HOSTS = new Set([...FIXED_HOSTS, ...ENV_HOSTS]);
+
+function checkedUrl(url: string): URL {
+  const target = new URL(url);
+  const fromEnv = ENV_HOSTS.includes(target.host);
+  if (!ALLOWED_HOSTS.has(target.host) || (target.protocol !== "https:" && !fromEnv)) {
+    throw new Error(`Refused a request to ${target.host}: it is not one of the services Zolvy uses.`);
+  }
+  return target;
+}
+
 export async function steadyFetch(url: string, init: RequestInit = {}, options: SteadyOptions = {}): Promise<Response> {
-  const { gate = new URL(url).host, max = 8, timeoutMs = 12_000, tries = 3 } = options;
+  const target = checkedUrl(url);
+  const { gate = target.host, max = 8, timeoutMs = 12_000, tries = 3 } = options;
   let timeouts = 0;
   for (let attempt = 1; ; attempt++) {
     const leave = await enter(gate, max);
     let pause = 350 * attempt;
     try {
-      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      const res = await fetch(target, { ...init, signal: AbortSignal.timeout(timeoutMs) });
       if (!PASSING.has(res.status) || attempt >= tries) return res;
       if (res.status === 429) {
         // The provider says how long to hold off. Never wait longer than a few seconds for it.

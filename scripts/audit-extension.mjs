@@ -73,7 +73,7 @@ for (const r of rows) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name.padEnd(wi
 console.log(failed ? `\n${failed} problem(s) found.` : `\nAll ${rows.length} checks passed. Zolvy Check ${manifest.version}.`);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
-  const md = [`### Zolvy Check ${manifest.version}: extension audit`, "", "| | Check | Detail |", "| --- | --- | --- |", ...rows.map((r) => `| ${r.ok ? "✅" : "❌"} | ${r.name} | ${r.detail.replace(/\|/g, "\\|")} |`), ""].join("\n");
+  const md = [`### Zolvy Check ${manifest.version}: extension audit`, "", "| | Check | Detail |", "| --- | --- | --- |", ...rows.map((r) => `| ${r.ok ? "✅" : "❌"} | ${r.name} | ${r.detail.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")} |`), ""].join("\n");
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 }
 process.exit(failed ? 1 : 0);

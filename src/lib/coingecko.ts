@@ -225,5 +225,6 @@ function thin(points: number[] | undefined): number[] | undefined {
 
 /** CoinGecko returns some token names with HTML entities in them. This turns them back into plain text. */
 export function plain(text: string): string {
-  return text.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  // &amp; goes last, so "&amp;lt;" becomes the text "&lt;" and is not decoded twice into "<".
+  return text.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 }

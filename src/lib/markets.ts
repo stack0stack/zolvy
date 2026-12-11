@@ -136,6 +136,16 @@ export type CoinDetail = {
   description: string | null; homepage: string | null; categories: string[]; genesis: string | null; solanaAddress: string | null;
 };
 
+/** Plain text from a coin description that may hold HTML. Repeats until nothing changes, then drops stray brackets. */
+function stripTags(html: string): string {
+  let text = html;
+  for (let before = ""; before !== text; ) {
+    before = text;
+    text = text.replace(/<[^<>]*>/g, "");
+  }
+  return text.replace(/[<>]/g, "").trim();
+}
+
 export async function getCoinDetail(id: string): Promise<CoinDetail | null> {
   "use cache";
   cacheLife("market");
@@ -152,7 +162,7 @@ export async function getCoinDetail(id: string): Promise<CoinDetail | null> {
   const coin = await cg<RawCoin>(`/coins/${encodeURIComponent(id)}?localization=false&tickers=false&community_data=false&developer_data=false`).catch(() => null);
   if (!coin) return null;
   const m = coin.market_data ?? {};
-  const text = coin.description?.en?.replace(/<[^>]+>/g, "").trim();
+  const text = coin.description?.en ? stripTags(coin.description.en) : undefined;
   const home = coin.links?.homepage?.find((u) => u.startsWith("https://"));
   return {
     id, name: coin.name, symbol: coin.symbol.toUpperCase(), image: coin.image?.large ?? null, rank: coin.market_cap_rank, price: m.current_price?.usd ?? null,
