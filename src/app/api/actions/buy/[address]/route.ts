@@ -4,6 +4,7 @@ import { runChecks } from "@/lib/checks";
 import { getSolPrice } from "@/lib/coingecko";
 import { getToken } from "@/lib/onchain";
 import { steadyFetch } from "@/lib/net";
+import { SITE_URL } from "@/lib/site";
 
 const JUPITER = process.env.JUPITER_API_URL ?? "https://lite-api.jup.ag/swap/v1";
 /** What the Solana Actions spec asks every answer to carry, so wallets and X can read it from another site. */
@@ -24,13 +25,14 @@ export async function OPTIONS() {
 }
 
 /** The card a wallet or X shows for "buy this token": its check result first, then three amounts and a free one. */
-export async function GET(request: NextRequest, { params }: Context) {
+export async function GET(_request: NextRequest, { params }: Context) {
   const { address } = await params;
   if (!isAddress(address) || address === SOL_MINT) return answer({ message: "That is not a token that can be bought here." }, 400);
   const token = await getToken(address).catch(() => null);
   if (!token) return answer({ message: "CoinGecko has no Solana token at this address." }, 404);
   const { verdict } = runChecks(token);
-  const origin = request.nextUrl.origin;
+  // The public address, not the one the request arrived on: behind the host's proxy that is an internal one.
+  const origin = SITE_URL.replace(/\/$/, "");
   const href = (usd: string) => `${origin}/api/actions/buy/${address}?usd=${usd}`;
   return answer({
     type: "action",
