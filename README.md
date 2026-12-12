@@ -10,7 +10,7 @@ One answer in plain words, **Clear**, **Slow down** or **Walk away**, worked out
 [![Open the app](https://img.shields.io/badge/Open_the_app-zolvy--production.up.railway.app-4F62FF?style=for-the-badge&logo=solana&logoColor=white)](https://zolvy-production.up.railway.app)
 [![Get Zolvy Check](https://img.shields.io/badge/Zolvy_Check-browser_extension-2B3FE0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/extension)
 [![Download the extension](https://img.shields.io/badge/Download-zolvy--check.zip-0B7A4B?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/zolvy-check.zip)
-[![Watch the demo video](https://img.shields.io/badge/Demo_video-2%3A50%2C_recorded_live-F0616D?style=for-the-badge&logo=airplayvideo&logoColor=white)](docs/demo/zolvy-demo.mp4)
+[![Watch the demo video](https://img.shields.io/badge/Demo_video-2%3A50%2C_recorded_live-F0616D?style=for-the-badge&logo=airplayvideo&logoColor=white)](https://stack0stack.github.io/zolvy/demo/)
 [![Architecture in diagrams.net](https://img.shields.io/badge/Architecture-open_in_diagrams.net-F08705?style=for-the-badge&logo=diagramsdotnet&logoColor=white)](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)
 
 [![CodeQL](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml)
@@ -31,9 +31,9 @@ The answer comes three ways: the **app**, **Ask Zolvy** (ask in your own words; 
 
 ## Demo video (2:50)
 
-[![The demo: on GeckoTerminal the Zolvy button next to PREDICT says Walk away, risk 40, and a click opens the panel with the reason and every check](docs/demo/preview.gif)](docs/demo/zolvy-demo.mp4)
+[![The demo: on GeckoTerminal the Zolvy button next to PREDICT says Walk away, risk 40, and a click opens the panel with the reason and every check](docs/demo/preview.gif)](https://stack0stack.github.io/zolvy/demo/)
 
-**[Watch the full 2:50 demo (MP4)](docs/demo/zolvy-demo.mp4)**. Everything in it is the working product: the live app at [zolvy-production.up.railway.app](https://zolvy-production.up.railway.app), the real Zolvy Check extension on real GeckoTerminal and CoinGecko pages, and live CoinGecko data. Only the first five seconds and the last ten are title cards. The cursor and its click rings are drawn over the recording so each step is easy to follow; every click is a real click.
+**[Watch the full 2:50 demo](https://stack0stack.github.io/zolvy/demo/)** (it plays on GitHub Pages; the [MP4 itself](docs/demo/zolvy-demo.mp4) is in this repo). Everything in it is the working product: the live app at [zolvy-production.up.railway.app](https://zolvy-production.up.railway.app), the real Zolvy Check extension on real GeckoTerminal and CoinGecko pages, and live CoinGecko data. Only the first five seconds and the last ten are title cards. The cursor and its click rings are drawn over the recording so each step is easy to follow; every click is a real click.
 
 | Time | What happens |
 | --- | --- |
