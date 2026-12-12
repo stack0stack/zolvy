@@ -10,6 +10,7 @@ One answer in plain words, **Clear**, **Slow down** or **Walk away**, worked out
 [![Open the app](https://img.shields.io/badge/Open_the_app-zolvy--production.up.railway.app-4F62FF?style=for-the-badge&logo=solana&logoColor=white)](https://zolvy-production.up.railway.app)
 [![Get Zolvy Check](https://img.shields.io/badge/Zolvy_Check-browser_extension-2B3FE0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/extension)
 [![Download the extension](https://img.shields.io/badge/Download-zolvy--check.zip-0B7A4B?style=for-the-badge&logo=googlechrome&logoColor=white)](https://zolvy-production.up.railway.app/zolvy-check.zip)
+[![Watch the demo video](https://img.shields.io/badge/Demo_video-2%3A50%2C_recorded_live-F0616D?style=for-the-badge&logo=airplayvideo&logoColor=white)](docs/demo/zolvy-demo.mp4)
 [![Architecture in diagrams.net](https://img.shields.io/badge/Architecture-open_in_diagrams.net-F08705?style=for-the-badge&logo=diagramsdotnet&logoColor=white)](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fstack0stack%2Fzolvy%2Fmain%2Fdocs%2Farchitecture.drawio)
 
 [![CodeQL](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml/badge.svg)](https://github.com/stack0stack/zolvy/actions/workflows/codeql.yml)
@@ -27,6 +28,25 @@ Entry for the Superteam track **Long Tail: Consumer Apps with CoinGecko Data**.
 Paste the address someone sent you and get one answer in plain words. Behind it is a risk score from 0 to 100 and 19 checks, each with a sentence on why it matters. Then buy with your own wallet, watch the token, or set an alert.
 
 The answer comes three ways: the **app**, **Ask Zolvy** (ask in your own words; an AI agent answers from the same checks), and **Zolvy Check**, a browser extension that puts a small Zolvy button next to every Solana token address and ticker on any site (X, pump.fun, GMGN, DEX Screener, Telegram Web and the rest). A tap opens the answer, the reasons, a quote, alerts and Ask Zolvy on the spot.
+
+## Demo video (2:50)
+
+[![The demo: on GeckoTerminal the Zolvy button next to PREDICT says Walk away, risk 40, and a click opens the panel with the reason and every check](docs/demo/preview.gif)](docs/demo/zolvy-demo.mp4)
+
+**[Watch the full 2:50 demo (MP4)](docs/demo/zolvy-demo.mp4)**. Everything in it is the working product: the live app at [zolvy-production.up.railway.app](https://zolvy-production.up.railway.app), the real Zolvy Check extension on real GeckoTerminal and CoinGecko pages, and live CoinGecko data. Only the first five seconds and the last ten are title cards. The cursor and its click rings are drawn over the recording so each step is easy to follow; every click is a real click.
+
+| Time | What happens |
+| --- | --- |
+| 0:05 | GeckoTerminal's trending page, and a token that was a top gainer that day |
+| 0:18 | Zolvy Check on that token's page: **Walk away**, risk 40. The panel says why (the 10 biggest wallets hold most of it) and lists every check. The creator's wallet opens in a second panel |
+| 0:57 | On CoinGecko, dogwifhat says **Clear**, and the chart shows its whole price history |
+| 1:10 | The app in the simple view: paste an address, the answer, the checks, the chart and the CoinGecko credit |
+| 1:36 | The same app on a phone: matches from the first letter, then Learn the words |
+| 1:55 | Ask Zolvy: "Is WIF safe to buy?" |
+| 2:09 | Buying in SOL or US dollars, then connecting your own wallet |
+| 2:28 | Watching a token, and the watchlist |
+
+The narration is a synthesized voice. Music: "Futuristic View" by SergePavkinMusic, [Pixabay Content License](https://pixabay.com/music/corporate-futuristic-view-198436/).
 
 ![Home in the simple view: one box to check a token, and live examples of the answer](docs/screens/home.png)
 
@@ -61,6 +81,59 @@ Someone who was sent a token address in a chat and wants to know, before putting
 That is the whole product for a newcomer. It is called the **simple view**: nine menu entries and short pages.
 
 The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, limit orders and about 24 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
+
+## The full view
+
+Switch **Simple** to **Full** at the bottom of the side menu (or in the phone menu, or Settings) and the menu grows from 9 pages to 32, in five groups. The token page gains order flow, top traders, the latest trades, holders, who made money and limit orders. Every screenshot below is the live app; tap one to see it full size.
+
+| **Spot coins** | **Memecoins** | **Stocks and RWA** |
+| --- | --- | --- |
+| [![Spot coins: the top coins with price, 1 hour, 24 hour and 7 day moves, market cap, volume and a 7 day line](docs/screens/full/markets.jpg)](docs/screens/full/markets.jpg) | [![Memecoins: Solana memes, pump.fun and AI memes, with your favorites on top](docs/screens/full/memes.jpg)](docs/screens/full/memes.jpg) | [![Stocks and real world assets: tokenized shares such as NVDAx and SPYx, with price and volume](docs/screens/full/stocks.jpg)](docs/screens/full/stocks.jpg) |
+| **Heatmap** | **Global stats** | **Company treasuries** |
+| [![Heatmap: coins as tiles sized by market cap and coloured by their move today](docs/screens/full/heatmap.jpg)](docs/screens/full/heatmap.jpg) | [![Global stats: total market cap, 24 hour change and volume, market mood and each coin's share](docs/screens/full/global.jpg)](docs/screens/full/global.jpg) | [![Company treasuries: listed companies holding BTC, ETH and SOL, with what they paid and what it is worth](docs/screens/full/treasuries.jpg)](docs/screens/full/treasuries.jpg) |
+| **Trade ideas** | **Whale trades** | **Top traders** |
+| [![Trade ideas: live tokens that pass a rule you can read, such as more buyers than sellers](docs/screens/full/ideas.jpg)](docs/screens/full/ideas.jpg) | [![Whale trades: the biggest single buys and sells on Solana, with Follow and Copy](docs/screens/full/whales.jpg)](docs/screens/full/whales.jpg) | [![Top traders: memecoin wallets ranked by profit, with the ones worth copying](docs/screens/full/traders.jpg)](docs/screens/full/traders.jpg) |
+| **Smart money** | **Copy trade** | **Risk radar** |
+| [![Smart money: what the top wallets bought in the last 24 hours, hour by hour](docs/screens/full/smart.jpg)](docs/screens/full/smart.jpg) | [![Copy trade: follow up to 10 wallets and copy a trade, checked first](docs/screens/full/copy.jpg)](docs/screens/full/copy.jpg) | [![Risk radar: every watched token checked again, the ones with problems first](docs/screens/full/radar.jpg)](docs/screens/full/radar.jpg) |
+| **Wallet X-ray** | **Monitor** | **Compare** |
+| [![Wallet X-ray: look inside any wallet, or open one of today's top wallets](docs/screens/full/xray.jpg)](docs/screens/full/xray.jpg) | [![Monitor: trending pools, your watchlist and the traders you follow on one screen](docs/screens/full/monitor.jpg)](docs/screens/full/monitor.jpg) | [![Compare: two tokens or coins side by side on the numbers that matter before you buy](docs/screens/full/compare.jpg)](docs/screens/full/compare.jpg) |
+
+Every page, and which ones the simple view keeps:
+
+| Group | Page | What it shows | Simple view |
+| --- | --- | --- | --- |
+| Markets | Home | Your wallet and the market at a glance | Yes |
+|  | Spot coins | Top 100, hot, gainers, losers, new listings | Full only |
+|  | Memecoins | Solana memes, pump.fun and AI memes | Full only |
+|  | Stocks and RWA | Tokenized shares, treasuries and gold | Full only |
+|  | Categories | The market sorted into themes | Full only |
+|  | Heatmap | What is up and down, as coloured tiles | Full only |
+|  | Global stats | Total market cap, dominance and mood | Full only |
+|  | Company treasuries | Listed companies holding BTC, ETH and SOL | Full only |
+| Live | Pulse | New pairs and trending pools as they move | Full only |
+|  | Launchpad | Pump.fun tokens by bonding curve progress | Full only |
+|  | Trade ideas | Tokens that pass a rule you can read | Full only |
+|  | Whale trades | The biggest single buys and sells | Full only |
+| Tools | Check a token | A risk score and every check in plain words | Yes |
+|  | Ask Zolvy | Questions in your own words, answered from the checks | Yes |
+|  | Compare | Two tokens side by side | Full only |
+|  | Converter | Any token to dollars and SOL | Full only |
+|  | Wallet X-ray | Look inside any wallet | Full only |
+|  | Trader vs trader | Two wallets side by side | Full only |
+|  | Risk radar | Your watchlist, checked again | Full only |
+| Follow | Top traders | Top memecoin wallets, known names, worth copying | Full only |
+|  | Smart money | What the top wallets bought in 24 hours | Full only |
+|  | Copy trade | Follow up to 10 wallets and copy a trade | Full only |
+|  | Monitor | Everything you track on one screen | Full only |
+|  | Watchlist | Tokens you are watching | Yes |
+|  | Alerts | Told when a price or pool level is reached | Yes |
+|  | News | The latest crypto headlines | Full only |
+| You | Wallet (Profile and wallets) | Connect, create, import, send, receive | Yes |
+|  | PnL calendar | Realised profit day by day, all wallets | Full only |
+|  | Settings | Lock time, buy amount, backup | Yes |
+|  | Browser extension | The answer next to every token address, on any site | Yes |
+|  | Solana apps | Well known apps and their addresses | Full only |
+|  | Learn the words | Every term in one sentence | Yes |
 
 ## Architecture
 
@@ -246,6 +319,6 @@ SECURITY.md        what is protected and how to report a problem
 
 ## Credits
 
-Market, token, pool, holder, trade and wallet data by [CoinGecko](https://www.coingecko.com). Swaps and limit orders through [Jupiter](https://jup.ag). Ask Zolvy's model runs on [Groq](https://groq.com). Market mood from [alternative.me](https://alternative.me/crypto/fear-and-greed-index/). Charts drawn with [Lightweight Charts](https://www.tradingview.com/lightweight-charts/).
+Market, token, pool, holder, trade and wallet data by [CoinGecko](https://www.coingecko.com). Swaps and limit orders through [Jupiter](https://jup.ag). Ask Zolvy's model runs on [Groq](https://groq.com). Market mood from [alternative.me](https://alternative.me/crypto/fear-and-greed-index/). Charts drawn with [Lightweight Charts](https://www.tradingview.com/lightweight-charts/). Share cards use the Figtree and Unbounded fonts (SIL Open Font License). Demo video music: "Futuristic View" by SergePavkinMusic ([Pixabay Content License](https://pixabay.com/music/corporate-futuristic-view-198436/)).
 
 Built from scratch during the hackathon, December 2026.

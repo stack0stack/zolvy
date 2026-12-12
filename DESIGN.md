@@ -155,7 +155,8 @@ a key or a password, and it only reads Zolvy's own API.
   with side, unit and amount filled in (?side=, ?sol= or ?usd=, ?pct=). The extension never signs.
 - On a token page the token's name in the page's own heading gets the Zolvy button too, so it shows even where the page
   never writes the address out (GeckoTerminal, Birdeye, CoinGecko). Pages that redraw themselves get the pill and that
-  button put back.
+  button put back. Where the site cuts the name short with dots (GeckoTerminal), the button sits just after the
+  name's box, never inside it, so it is not cut off with the name.
 - The wallet's public address comes from Zolvy (the active wallet is marked on the page for the extension) or is pasted in
   the popup's Settings. Nothing else about the wallet is read.
 - Everything the extension draws lives in a shadow root, so the site's styles cannot reach it and it cannot reach the site.

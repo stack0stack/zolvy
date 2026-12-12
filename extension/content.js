@@ -696,8 +696,23 @@
     if (!node) return;
     const rec = makeChip(item.address, true);
     rec.el.dataset.title = "1";
-    spotFor(node).after(rec.el);
+    outsideClip(spotFor(node)).after(rec.el);
     title = { el: rec.el, address: item.address };
+  }
+
+  /**
+   * A name cut short with dots (GeckoTerminal's "PREDICT…") hides anything placed inside its box, so the button goes
+   * right after the nearest box that cuts it. Only boxes that hold little more than the name are looked at.
+   */
+  function outsideClip(spot) {
+    let target = spot;
+    let el = spot.nodeType === 1 ? spot : spot.parentElement;
+    for (let i = 0; el && el !== document.body && i < 4; i++, el = el.parentElement) {
+      if ((el.textContent || "").trim().length > 60) break;
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === "ellipsis" || cs.overflowX !== "visible") return el;
+    }
+    return target;
   }
 
   let pageTries = 0;
