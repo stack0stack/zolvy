@@ -23,7 +23,7 @@ const BTN = "press inline-flex min-h-12 items-center justify-center gap-2 rounde
 const INPUT = "mt-1 min-h-12 w-full rounded-[14px] border border-line bg-canvas px-4 text-base outline-none focus-visible:border-brand-text";
 const LABEL = "block text-sm font-semibold";
 
-type Rates = { rates: Partial<Record<CurrencyCode, number>>; at: number | null; receiver: { address: string; ready: boolean } | null };
+type Rates = { rates: Partial<Record<CurrencyCode, number>>; at: number | null; receiver: { address: string; ready: boolean; deposit?: number } | null };
 type Paid = { signature: string; usdc: string; from: string; time: number | null };
 type Saved = { link: PayLink; paid?: Paid };
 
@@ -180,7 +180,7 @@ export function PayMaker() {
           Wallet that receives USDC
           <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={active ? `${shortAddress(active.address)} (your active wallet)` : "Solana wallet address"} spellCheck={false} autoComplete="off" className={`${INPUT} font-mono text-[15px]`} />
         </label>
-        {rates.data?.receiver && !rates.data.receiver.ready && <OpenUsdc owner={wallet} onOpened={rates.retry} />}
+        {rates.data?.receiver && !rates.data.receiver.ready && <OpenUsdc owner={wallet} deposit={rates.data.receiver.deposit} onOpened={rates.retry} />}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <label className={LABEL}>
             Price
@@ -239,7 +239,8 @@ export function PayMaker() {
  * A shop wallet with no USDC account cannot take a swap, so the shop can open one here: the active wallet pays the small
  * refundable deposit, and the account belongs to the shop wallet.
  */
-function OpenUsdc({ owner, onOpened }: { owner: string; onOpened: () => void }) {
+function OpenUsdc({ owner, deposit, onOpened }: { owner: string; deposit?: number; onOpened: () => void }) {
+  const cost = deposit ? `${(deposit / 1e9).toLocaleString("en-US", { maximumSignificantDigits: 3 })} SOL` : "a small refundable deposit";
   const { active, vault, signAndSend } = useWallet();
   const receipt = useTxReceipt();
   const [step, setStep] = useState<{ name: "idle" | "working" } | { name: "error"; message: string }>({ name: "idle" });
@@ -280,10 +281,10 @@ function OpenUsdc({ owner, onOpened }: { owner: string; onOpened: () => void }) 
       {active && !locked ? (
         <button type="button" onClick={open} disabled={step.name === "working"} className="press mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 font-semibold disabled:opacity-50">
           {step.name === "working" && <span aria-hidden="true" className="spinner" />}
-          {step.name === "working" ? "Opening" : `Open its USDC account, about 0.002 SOL from ${active.name}`}
+          {step.name === "working" ? "Opening" : `Open its USDC account for ${cost} from ${active.name}`}
         </button>
       ) : (
-        <p className="mt-1 text-muted">{active ? "Unlock your saved wallet in Profile to open it from here." : "Connect a wallet to open it from here, for about 0.002 SOL."}</p>
+        <p className="mt-1 text-muted">{active ? "Unlock your saved wallet in Profile to open it from here." : `Connect a wallet to open it from here, for ${cost}.`}</p>
       )}
       {step.name === "error" && <p role="alert" className="mt-2 font-semibold text-down">{step.message}</p>}
       {receipt.view}

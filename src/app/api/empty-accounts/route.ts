@@ -5,7 +5,7 @@ import { rpc } from "@/lib/rpc";
 const PROGRAMS = ["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"];
 type Account = { pubkey: string; account: { lamports: number; data: { parsed: { info: { mint: string; tokenAmount: { amount: string } } } } } };
 
-/** Token accounts of a wallet that hold nothing. Each one keeps about 0.002 SOL locked until it is closed. */
+/** Token accounts of a wallet that hold nothing. Each one keeps a small SOL deposit locked until it is closed. */
 export async function GET(request: NextRequest) {
   const address = request.nextUrl.searchParams.get("address");
   if (!isAddress(address)) return Response.json({ error: "That is not a Solana address." }, { status: 400 });

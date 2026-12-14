@@ -21,7 +21,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 /**
- * Every token a wallet has ever held left a small account behind, and each keeps about 0.002 SOL
+ * Every token a wallet has ever held left a small account behind, and each keeps a small SOL deposit
  * locked. This closes the ones that now hold nothing and returns that SOL to the wallet.
  */
 export function Reclaim({ entry }: { entry: Entry }) {

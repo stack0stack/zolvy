@@ -319,7 +319,7 @@ USDC. Two screens, one job each.
   "Paid", the USDC received, who paid, the local time and "View on Solscan". A second, smaller QR is the Solana Pay code
   for wallet apps that scan to pay with SOL. Links made on this device are listed below with their status, newest first.
 - A shop wallet with no USDC account yet gets a Raised box under the wallet field: one Caution line (swaps cannot pay into
-  it; customers paying with USDC still work and open it) and "Open its USDC account, about 0.002 SOL from <wallet>", which
+  it; customers paying with USDC still work and open it) and "Open its USDC account for 0.000754 SOL from <wallet>" (the deposit read from Solana), which
   runs the dry run, asks the active wallet and opens the receipt ("USDC account opened").
 - **Checkout** (`/pay/c`, for the customer). The title is the price in the shop's money and the shop's name ("Pay
   12,50 EUR to Kopi Senja"), then "What for" and what the shop receives ("They receive 13.48 USDC"). Then "Pay with": the

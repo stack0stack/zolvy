@@ -23,11 +23,16 @@ export async function getUsdcRates(): Promise<{ rates: Partial<Record<CurrencyCo
   return { rates, at: typeof row.last_updated_at === "number" ? row.last_updated_at : null };
 }
 
-/** The shop's USDC account, and whether it exists yet. A swap can only pay into an account that exists. */
-export async function receiverAccount(owner: string): Promise<{ address: string; ready: boolean }> {
+/**
+ * The shop's USDC account, and whether it exists yet. A swap can only pay into an account that exists. When it does not,
+ * the deposit that opening it takes, in lamports, read from Solana (a token account is 165 bytes).
+ */
+export async function receiverAccount(owner: string): Promise<{ address: string; ready: boolean; deposit?: number }> {
   const address = associatedTokenAddress(owner, USDC_MINT, TOKEN_PROGRAM);
   const info = await rpc<{ value: unknown | null }>("getAccountInfo", [address, { encoding: "base64", commitment: "confirmed" }]);
-  return { address, ready: info.value != null };
+  if (info.value != null) return { address, ready: true };
+  const deposit = await rpc<number>("getMinimumBalanceForRentExemption", [165]).catch(() => undefined);
+  return { address, ready: false, deposit };
 }
 
 type JupQuote = { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct: string; routePlan?: { swapInfo?: { label?: string } }[] };

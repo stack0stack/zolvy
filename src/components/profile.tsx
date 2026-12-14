@@ -592,7 +592,7 @@ function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; 
       {asset.price != null && Number(amount) > 0 && <p className="text-sm text-muted">About {usd(Number(amount) * asset.price)}.</p>}
       <p className="text-sm text-muted">
         Sending is final. Check the first and last 4 characters of the address.
-        {asset.address !== SOL_MINT ? " If the receiver has never held this token, a small one-off account fee (about 0.002 SOL) is added." : ""}
+        {asset.address !== SOL_MINT ? " If the receiver has never held this token, a small one-off account deposit (under 0.001 SOL) is added." : ""}
       </p>
       {step.name === "error" && <p role="alert" className="text-sm text-down">{step.message}</p>}
       <button type="submit" disabled={!valid || blocked || step.name === "sending"} className={`${BTN} flex items-center justify-center gap-2 bg-brand text-white disabled:opacity-50`}>
