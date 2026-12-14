@@ -109,8 +109,9 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
             {WORDS[kind]} (now {base == null ? "no data" : inMoney(base, kind, cur)})
           </label>
           <div className="mt-1 flex items-center rounded-[14px] border border-line bg-canvas px-3 focus-within:border-brand-text">
-            <span aria-hidden="true" className="text-muted">{cur === "USD" ? "$" : cur}</span>
-            <input id="alert-value" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 20))} placeholder="0.00" className="min-h-11 w-full bg-transparent px-2 text-base outline-none" />
+            <span aria-hidden="true" className="shrink-0 text-muted">{cur === "USD" ? "$" : cur}</span>
+            {/* The frame around it shows focus, so the field draws no ring of its own over the money code. */}
+            <input id="alert-value" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 20))} placeholder="0.00" className="min-h-11 w-full bg-transparent px-2 text-base outline-none focus-visible:outline-none" />
           </div>
           {/* The amount as it will be kept, so a reader who types 4.000 for four thousand rupiah sees it is read as four. */}
           {value > 0 && cur !== "USD" && <p className="mt-1 text-sm text-muted tabular-nums">Alert at {inMoney(value, kind, cur)}</p>}
