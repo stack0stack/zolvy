@@ -293,6 +293,16 @@ transaction is ever repeated by itself.
 Before any wallet is asked to sign, the transaction is run on the network as a dry run. One that would fail stops there, with
 the reason in plain words and "Nothing was sent".
 
+A swap that was sent opens a receipt over the page, the proof that it went through. "Sent" is never the last word: the
+receipt asks Solana until the transaction is confirmed. While it waits it shows a spinner and "Confirming on Solana". Once
+confirmed it reads "Buy confirmed" or "Sell confirmed" next to a check on a 15% Up tint, the local time it was confirmed,
+and what left and what arrived in the wallet as read from the confirmed transaction itself, not from the quote, then the
+network fee and any refundable deposit for a new token account. The transaction's short signature sits under it with a
+Copy button, and "View on Solscan" is the main button with "Done" beside it. A swap that failed on chain reads "Swap failed
+on Solana" next to a cross on a Down tint, gives the reason, and says the tokens were not swapped. If Solana has not
+confirmed it after 90 seconds the receipt says so, keeps checking, and still links to Solscan. Several wallets at once give
+one receipt with a row per wallet. Escape, Done or a tap outside closes it. Icons are SVG, never check or cross characters.
+
 ## Signature detail: the Exit meter
 
 Five notches next to a token that answer "if I buy this, can I get out?". Worked out from pool liquidity.
