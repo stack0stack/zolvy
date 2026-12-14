@@ -71,7 +71,7 @@ The app has one job for a newcomer: check a token before buying it. Everything e
   examples of the answer, the wallet in dollars and the three things to do with an answer. No boards, no tables.
 - A token page in the simple view is the answer, the chart, buy or sell, "At a glance", the checks and "About". It ends with a
   card that says what the full view adds and a "Show the full view" button.
-- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 35 menu entries in five groups.
+- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 38 menu entries in five groups.
 - **First visit.** A new visitor is asked once, in a dialog over the page: "How do you want to use Zolvy?" Two large choices,
   Simple first with "Best if you are new to crypto" and the focus on it, Full second. Under them: "You can switch any time in
   the menu or in Settings." Escape, or a tap outside the dialog, keeps Simple. The dialog is in the page from the first byte
@@ -296,7 +296,7 @@ the reason in plain words and "Nothing was sent".
 Every transaction Zolvy sends (a swap, a send, a payment, a limit order or its cancel, closing empty accounts) opens a receipt over the
 page, the proof that it went through. "Sent" is never the last word: the receipt asks Solana until the transaction is
 confirmed. While it waits it shows a spinner and "Confirming on Solana". Once confirmed its title names what happened
-("Buy confirmed", "Sell confirmed", "Send confirmed", "Payment sent", "Limit order placed", "Order cancelled", "SOL reclaimed") next to a
+("Buy confirmed", "Sell confirmed", "Send confirmed", "Payment sent", "Limit order placed", "Order cancelled", "SOL reclaimed", "Permissions removed") next to a
 check on a 15% Up tint, the local time it was confirmed,
 and what left and what arrived in the wallet as read from the confirmed transaction itself, not from the quote, then the
 network fee and any deposit a new account took, with one line on whose account holds it and when it comes back. The transaction's short signature sits under it with a
@@ -328,6 +328,11 @@ USDC. Two screens, one job each.
   (under $5,000 of pool money, or a price impact over 5%). A refused token cannot be paid with; the main button says why.
   The main button is "Pay 12,50 EUR with SOL". It runs the dry run, asks the wallet, then opens the receipt ("Payment
   sent"). After it confirms, the page shows a large check, "Paid", the shop's name and the time, to show the shop.
+- **Split the bill.** A select under "What for": "No, one payment" or "Between N people, 3.15 EUR each". A split makes one
+  link per person (an equal share rounded up to the cent, each with its own tag) and a "Split between N" card: a row per
+  person with a number that turns into a check on an Up tint when that person has paid, "Copy link" and "QR".
+- **Poster.** "Print a QR poster for the counter" opens a plain printable page: shop name, price, a large QR code, "Scan to pay
+  with any Solana token" and one line on how it works. Its Print button is hidden on paper.
 - No wallet connected: the checkout says so in one line with "Connect or create a wallet" and the Solana Pay QR for a phone
   wallet app.
 - The link holds the whole request (shop wallet, price, money, name, a four digit tag and the time it was made). Nothing is
@@ -352,6 +357,22 @@ USDC. Two screens, one job each.
   xStocks against other issuers' tokens of the same share, stablecoins against the money they track. Columns: token and
   price, the real thing and its unit (drops on a phone), the gap ("On par" under half a percent, Caution from 2%), and the
   Exit meter with the money in its Solana pools, or "Not on Solana".
+
+## Savings plan, token permissions and widgets
+
+- **Savings plan** (`/save`). A form (coin, amount each time with "Show in", how often, starting) beside the result: what it
+  is worth in Unbounded 40, the gain with its sign against what was put in, a two line SVG chart (worth in Brand text,
+  put in as a dashed Muted line, drawn in with `draw`), four tiles (Buys, Coins held, Average price, All on day one) and a
+  line that past prices do not tell future ones.
+- **Token permissions** (`/permissions`). The active wallet's token accounts that another address may move tokens out of
+  (SPL delegates). None: a shield on a 15% Up tint and "No app can move your tokens". Some: a shield on a Caution tint, a
+  row per token (what it may move, by whom, linked to Solscan, what you hold) and one button, "Remove all permissions",
+  which runs the dry run, asks the wallet and opens the receipt ("Permissions removed").
+- **Widgets** (`/widgets`). Two cards: a token card for any site (address, theme, a live preview in an iframe, the code with
+  "Copy the code") and a pay button for a payment link. The token card itself is a small standalone page at
+  `/widget/t/<address>`: logo, symbol, price, 24 hour move with an SVG arrow and sign, the check's answer as a pill in its
+  colour, the Exit label and "Checked by Zolvy. Powered by CoinGecko API.". It follows the visitor's theme unless told,
+  reloads every minute and opens the token in Zolvy.
 
 ## Signature detail: the Exit meter
 

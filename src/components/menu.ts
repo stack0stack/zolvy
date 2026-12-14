@@ -1,6 +1,6 @@
 import {
   Activity, AppWindow, ArrowLeftRight, Bell, BookOpen, Building2, CalendarDays, ChartColumn, Copy, Eye, Fish, Globe, Grid3x3, Home, Landmark, LayoutGrid, Lightbulb,
-  MessageCircleQuestion, Monitor, PlugZap, Newspaper, QrCode, Radar, Radio, Receipt, Rocket, Scale, ScanLine, ScrollText, Settings, Smile, Star, Swords, User, Users, type LucideIcon,
+  MessageCircleQuestion, Monitor, PiggyBank, PlugZap, Newspaper, QrCode, Radar, Radio, Receipt, Rocket, Scale, ScanLine, ScrollText, Settings, ShieldCheck, Smile, SquareCode, Star, Swords, User, Users, type LucideIcon,
 } from "lucide-react";
 
 /** Every page of the app, grouped the way the menu shows them. Search uses the same list. */
@@ -36,6 +36,7 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
       { href: "/ask", label: "Ask Zolvy", icon: MessageCircleQuestion, note: "Questions in your own words, answered from the checks" },
       { href: "/compare", label: "Compare", icon: Scale, note: "Two tokens side by side" },
       { href: "/convert", label: "Converter", icon: ArrowLeftRight, note: "Any token to dollars and SOL" },
+      { href: "/save", label: "Savings plan", icon: PiggyBank, note: "What a little every week would have done" },
       { href: "/xray", label: "Wallet X-ray", icon: Eye, note: "Look inside any wallet" },
       { href: "/versus", label: "Trader vs trader", icon: Swords, note: "Two wallets side by side" },
       { href: "/radar", label: "Risk radar", icon: Radar, note: "Your watchlist, checked again" },
@@ -61,8 +62,10 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
       { href: "/digest", label: "Weekly digest", icon: ScrollText, note: "Your wallet's week in plain words" },
       { href: "/pnl", label: "PnL calendar", icon: CalendarDays, note: "Realised profit day by day, all wallets" },
       { href: "/tax", label: "Tax report", icon: Receipt, note: "Every swap priced in your money, with a CSV" },
+      { href: "/permissions", label: "Token permissions", icon: ShieldCheck, note: "Apps that can still move your tokens" },
       { href: "/settings", label: "Settings", icon: Settings, note: "Lock time, buy amount, backup" },
       { href: "/extension", label: "Browser extension", icon: PlugZap, note: "The answer next to every token address, on any site" },
+      { href: "/widgets", label: "Widgets", icon: SquareCode, note: "A token card or pay button for your website" },
       { href: "/apps", label: "Solana apps", icon: AppWindow, note: "Well known apps and their addresses" },
       { href: "/learn", label: "Learn the words", icon: BookOpen, note: "Every term in one sentence" },
     ],

@@ -68,6 +68,20 @@ More GIFs of the extension are on its page in the app: [zolvy-production.up.rail
 
 Someone who was sent a token address in a chat and wants to know, before putting money in: can I sell this again, who controls it, and is anyone actually trading it? They should not need to know what a liquidity pool or a mint authority is to get an answer.
 
+## For everyday money
+
+Checking a token is the start. Zolvy also helps people pay, save and understand their money, every day.
+
+- **Get paid in any token** (`/pay`). A shop or a person sets a price in their own money: EUR, GBP, CAD, AUD, MYR, NGN, PHP, IDR and 12 more. The customer scans the QR code and pays with whatever Solana token they hold. Zolvy quotes the live rate from CoinGecko, checks that the token has enough pool money to swap (a token with under $5,000 in its pools, or a price impact over 5%, is refused before anything is signed), and swaps it on the way with Jupiter so the shop receives exactly the price in USDC. The shop's page watches Solana and turns to **Paid** when the money lands. Nothing is stored on a server: the link holds the request, and the payment is found by a four digit tag in the USDC amount below one cent.
+- **Split the bill.** One price split between up to 10 people, each with their own link and their own "Paid" check.
+- **A QR poster for the counter**, a **Solana Pay code** for wallet apps (Phantom, Solflare), a **Blink** that shows the price and pay buttons right inside an X post, and a **pay button** for any website.
+- **Your week** (`/digest`). A wallet's last seven days in plain sentences: what it is worth against the same tokens a week ago, which token lifted it and which dragged, what was traded and what that made, open profit, and holdings that would be hard to sell. Copy it, share it, or add a weekly reminder to your own calendar.
+- **Tax report** (`/tax`). Every swap priced at the moment it happened and turned into your money at that day's rate. Gains and losses for the year by first in, first out or average cost, sales with no earlier buy flagged, and two CSV downloads for an accountant or a tax tool.
+- **Price against the real thing** (`/stocks`). Gold and silver tokens against the metal's spot price, xStocks against other issuers' tokens of the same share, and stablecoins against the money they track, each with how easily it can be sold again on Solana.
+- **Savings plan** (`/save`). What a fixed amount put into SOL, BTC, gold or another coin every week or month would be worth today, in your own money, against putting it all in on day one.
+- **Token permissions** (`/permissions`). Apps a wallet once allowed to move its tokens, and one button that takes every permission back.
+- **Widgets** (`/widgets`). A live token card with Zolvy's answer, for any website, in one line of code.
+
 ## The three minute tour
 
 1. Open the app. The first visit asks one question: Simple or Full. Simple is marked as the one for people new to crypto, so pick it (Escape or a tap outside picks it too). Home has one box. Type a letter or paste a token address.
@@ -78,9 +92,9 @@ Someone who was sent a token address in a chat and wants to know, before putting
 6. Open **Ask Zolvy** and ask "Is BONK safe to buy?", "How much SOL is 50 euros?" or "How did my wallet do this week?". Each step it takes shows as it happens, then a short answer with the token's card and Buy, Watch and Open the full check under it.
 7. Tap **Get the extension** at the top, download **Zolvy Check** and add it to Chrome, Edge or Brave. Every token address and ticker on a page gets a small Zolvy button with the answer; tap it for the full panel.
 
-That is the whole product for a newcomer. It is called the **simple view**: nine menu entries and short pages.
+That is the whole product for a newcomer. It is called the **simple view**: eleven menu entries and short pages, including Get paid and Your week.
 
-The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, limit orders and about 24 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
+The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, a tax report, limit orders and about 27 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
 
 ## The full view
 
@@ -255,6 +269,12 @@ CoinGecko is the only source of market, token, pool, holder, trade and wallet da
 | Pulse, Launchpad, Trade ideas (full view) | `onchain/pools/megafilter`, `new_pools`, `trending_pools`, `dexes/{dex}/pools` |
 | Top traders, smart money, copy trade feed (full view) | `tokens/{address}/top_traders`, `wallets/{address}/trades`, `pools/{pool}/trades` |
 | Ask Zolvy: market today, converting between money and crypto (USD, EUR, IDR and more), a wallet's last 7 days | `global`, `coins/markets`, `exchange_rates`, `simple/price`, plus every token and wallet endpoint above |
+| Pay with any token: the price in 20 currencies, and whether a token can pay | `simple/price?ids=usd-coin&vs_currencies=eur,gbp,cad,aud,myr,ngn,php,...`, `onchain/networks/solana/tokens/{address}` (price and `total_reserve_in_usd`) |
+| Your week: what moved the wallet, what it traded | `onchain/wallets/{address}/balances`, `onchain/wallets/{address}/pnl`, `onchain/networks/solana/wallets/{address}/trades`, `coins/{id}/market_chart?days=8`, `pools/{pool}/ohlcv/day` |
+| Tax report: two years of swaps, each priced at its time, in your money | `onchain/networks/solana/wallets/{address}/trades?from=&to=` (30 day windows), `coins/usd-coin/market_chart/range` in USD and the chosen money |
+| Price against the real thing | `exchange_rates` (gold XAU, silver XAG, EUR), `coins/markets` for `tokenized-gold`, `tokenized-silver`, `xstocks-ecosystem`, `tokenized-stock`, `bstocks-ecosystem`, `coins/list?include_platform=true`, `onchain/networks/solana/tokens/multi/{addresses}` |
+| Savings plan | `coins/{id}/market_chart?days=max&interval=daily` in the reader's money |
+| Token card widget | `onchain/networks/solana/tokens/{address}` |
 | The extension on CoinGecko coin pages and GeckoTerminal pool pages | `coins/{id}` (the coin's Solana address), `onchain/networks/solana/pools/{pool}` (the token a pool trades) |
 | Spot coins, categories, heatmap, global stats, company treasuries, news (full view) | `coins/markets`, `coins/{id}`, `coins/{id}/ohlc`, `coins/{id}/market_chart`, `coins/{id}/tickers`, `coins/top_gainers_losers`, `coins/list/new`, `coins/categories`, `global`, `companies/public_treasury/{coin}`, `news`, `simple/price` |
 
@@ -273,9 +293,11 @@ How the data is handled:
 - **Onchain data.** Every token, pool, holder list, trade and wallet in the app is Solana mainnet data.
 - **Wallets.** Connect any Wallet Standard wallet (Phantom, Solflare, Backpack), or a wallet app on Android through Mobile Wallet Adapter. Or create or import a wallet inside Zolvy: its key is encrypted in the browser with AES-GCM under a password (PBKDF2, 310,000 rounds) and never leaves the device.
 - **Swaps.** A buy or sell is built with Jupiter, run on the network as a dry run with `simulateTransaction`, and only then handed to the wallet to sign. Zolvy never holds funds.
-- **Receipts that prove it landed.** After any transaction is sent (a swap, a send, a limit order or its cancel, closing empty accounts), Zolvy asks Solana with `getSignatureStatuses` until it is confirmed, then reads it back with `getTransaction`. The receipt shows what left and what arrived in the wallet, the network fee, any deposit a new account took, the time, and the signature with a Solscan link. One that fails on chain says so, with the reason.
+- **Receipts that prove it landed.** After any transaction is sent (a swap, a payment, a send, a limit order or its cancel, closing empty accounts, removing permissions), Zolvy asks Solana with `getSignatureStatuses` until it is confirmed, then reads it back with `getTransaction`. The receipt shows what left and what arrived in the wallet, the network fee, any deposit a new account took, the time, and the signature with a Solscan link. One that fails on chain says so, with the reason.
 - **Quotes in plain words.** Ask Zolvy's `swap_quote` tool asks Jupiter what a dollar amount of SOL buys, and its Buy button opens the token page with that amount filled in, where the reader signs in their own wallet.
-- **Blinks.** `GET /api/actions/buy/{token address}` is a Solana Action that returns a buy card with the check result on it, and refuses to build a buy for a token that reads "Walk away". `/actions.json` maps token pages to it.
+- **Pay with any token.** A Jupiter swap in `ExactOut` mode with `destinationTokenAccount` set to the shop's USDC account, so the shop receives exactly the price however the customer pays; USDC itself is a plain transfer that opens the shop's account if needed. `/api/pay/tx` is a Solana Pay transaction request (a wallet app scans `solana:https://.../api/pay/tx?...` and signs), and the shop's page finds the payment with `getSignaturesForAddress` on its USDC account.
+- **Token permissions.** Reads each token account's SPL delegate with `getTokenAccountsByOwner` and removes them with the token program's `Revoke`, built in `src/lib/keys.ts`.
+- **Blinks.** `GET /api/actions/pay?...` turns any payment link into a Blink with Pay with SOL, USDC, BONK or any token. `GET /api/actions/buy/{token address}` is a Solana Action that returns a buy card with the check result on it, and refuses to build a buy for a token that reads "Walk away". `/actions.json` maps token pages to it.
 - **Sending.** SOL and SPL token transfers, signed in the wallet.
 - **Limit orders (full view).** Jupiter Trigger orders that wait onchain, with a list and cancel.
 - **Reclaim rent.** Finds empty token accounts in a wallet and closes them in one transaction to get the SOL deposit back.
@@ -293,6 +315,8 @@ On 14 December 2026 every money path was run with real SOL through the app, from
 | Sell on a phone-sized screen | [4PXzir...2PgJYE](https://solscan.io/tx/4PXzirwDTSLxSS9F1bNWSyf1a5QHtrwZ9QcXHLAsZDkLEyPk99yzKavj1ZPBqGdUbUR8sMniUGR1EtbLH32PgJYE) |
 | Send 0.001 SOL to a new wallet | [JRFy57...ZQ5m6h](https://solscan.io/tx/JRFy57wEKGZyBtJDFs3WaZr8x3REVF27EfrTiEfz4RLe27529dSz63RgM9o6botiQc96V1qFqkvY7SBsbZQ5m6h) |
 | Close the empty JUP account and get its deposit back | [3RjW1e...21S7Dw](https://solscan.io/tx/3RjW1etTgbC8WjXNGzj4jRjTtxqC4wGgKw8nkyakdRj1ixC3urPyBfVP7JPbx4Av6HoPydjYByxjiHrApN21S7Dw) |
+
+The new money paths were run as mainnet dry runs (`simulateTransaction`, nothing signed or sent): paying 0.50 EUR with SOL to a shop's USDC account (the swap delivers exactly 0.544821 USDC) passed, and removing permissions built by the app passed. The checkout was also opened with the test wallet in Brave up to the Pay button, and its balance was unchanged.
 
 The Blink was asked for a $5 buy of a Clear token and built the transaction (not signed), and refused a Walk away token. Limit orders were not placed: the test wallet held less than Jupiter's $5 minimum.
 

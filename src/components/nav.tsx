@@ -130,7 +130,7 @@ export function Shell() {
           <Links pathname={pathname} />
         </nav>
         <div className="border-t border-line px-1 pt-3">
-          <p className="simple-only px-2 pb-1.5 text-[12px] text-muted">Full adds live boards, trader tools and 24 more pages.</p>
+          <p className="simple-only px-2 pb-1.5 text-[12px] text-muted">Full adds live boards, trader tools and 27 more pages.</p>
           <ModeSwitch />
           <p className="px-2 pt-3 text-[12px] text-muted"><PoweredBy /></p>
         </div>
@@ -190,7 +190,7 @@ export function Shell() {
             <Links pathname={pathname} onGo={() => setSheetAt(null)} />
           </nav>
           <div className="mt-6 border-t border-line pt-4">
-            <p className="pb-2 text-sm text-muted">Simple keeps to the pages a newcomer needs. Full adds live boards, trader tools and 24 more pages.</p>
+            <p className="pb-2 text-sm text-muted">Simple keeps to the pages a newcomer needs. Full adds live boards, trader tools and 27 more pages.</p>
             <ModeSwitch />
           </div>
         </div>
