@@ -518,7 +518,12 @@ export function Checkout({ link }: { link: PayLink }) {
         kind: "pay",
         doing: `Paying ${price} to ${link.label}.`,
         done: `Paid ${price} to ${link.label}, checked against the Solana network.`,
-        depositNote: "A new USDC account for the shop, paid by this wallet. It belongs to the shop.",
+        // USDC is a plain transfer, so a deposit there opened the shop's account. A swap only pays into a shop account that
+        // exists, so a deposit there is the empty USDC account Jupiter opens in the payer's own wallet.
+        depositNote:
+          chosen.address === USDC_MINT
+            ? "A new USDC account for the shop, paid by this wallet. It belongs to the shop."
+            : "The swap opened an empty USDC account in your own wallet. It is yours: Reclaim on your profile gets this back.",
         wallet: active.name,
         owner: active.address,
         signature,
