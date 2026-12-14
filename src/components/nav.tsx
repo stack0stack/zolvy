@@ -26,6 +26,7 @@ const SIMPLE: MenuItem[] = (
     ["/profile", "Wallet"],
     ["/pay", "Get paid"],
     ["/digest", "Your week"],
+    ["/remit", "Send money home"],
     ["/extension", "Browser extension"],
     ["/learn", "Learn the words"],
     ["/settings", "Settings"],

@@ -8,19 +8,27 @@ import { rpc } from "./rpc";
 
 const JUPITER = process.env.JUPITER_API_URL ?? "https://lite-api.jup.ag/swap/v1";
 
-/** How much of each money one USDC is worth right now, from CoinGecko's simple price across currencies. */
-export async function getUsdcRates(): Promise<{ rates: Partial<Record<CurrencyCode, number>>; at: number | null }> {
+/**
+ * How much of each money one USDC is worth right now, its 24 hour move, and one SOL in each money (for network fees),
+ * from CoinGecko's simple price across currencies.
+ */
+export async function getUsdcRates(): Promise<{ rates: Partial<Record<CurrencyCode, number>>; changes: Partial<Record<CurrencyCode, number>>; sol: Partial<Record<CurrencyCode, number>>; at: number | null }> {
   "use cache";
   cacheLife("market");
   const list = CURRENCY_CODES.map((c) => c.toLowerCase()).join(",");
-  const data = await cg<{ "usd-coin"?: Record<string, number> }>(`/simple/price?ids=usd-coin&vs_currencies=${list}&include_last_updated_at=true`);
+  const data = await cg<Record<string, Record<string, number>>>(`/simple/price?ids=usd-coin,solana&vs_currencies=${list}&include_24hr_change=true&include_last_updated_at=true`);
   const row = data["usd-coin"] ?? {};
+  const solRow = data.solana ?? {};
   const rates: Partial<Record<CurrencyCode, number>> = {};
+  const changes: Partial<Record<CurrencyCode, number>> = {};
+  const sol: Partial<Record<CurrencyCode, number>> = {};
   for (const code of CURRENCY_CODES) {
-    const v = row[code.toLowerCase()];
-    if (typeof v === "number" && v > 0) rates[code] = v;
+    const k = code.toLowerCase();
+    if (typeof row[k] === "number" && row[k] > 0) rates[code] = row[k];
+    if (typeof row[`${k}_24h_change`] === "number") changes[code] = row[`${k}_24h_change`];
+    if (typeof solRow[k] === "number" && solRow[k] > 0) sol[code] = solRow[k];
   }
-  return { rates, at: typeof row.last_updated_at === "number" ? row.last_updated_at : null };
+  return { rates, changes, sol, at: typeof row.last_updated_at === "number" ? row.last_updated_at : null };
 }
 
 /**
@@ -79,6 +87,7 @@ export class PayError extends Error {
 
 /** Prices a payment in one token: the live rate, the swap that delivers exactly the USDC asked for, and the liquidity check. */
 export async function quotePay(link: PayLink, token: string): Promise<PayQuote> {
+  if (!(link.amount > 0)) throw new PayError("Enter the amount to pay first.", 400);
   const { rates } = await getUsdcRates();
   const rate = rates[link.cur];
   if (!rate) throw new PayError(`CoinGecko has no rate for ${link.cur} right now. Try again in a minute.`, 502);

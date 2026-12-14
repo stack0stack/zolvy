@@ -25,21 +25,26 @@ export async function GET(request: NextRequest) {
   const link = readPayLink((k) => request.nextUrl.searchParams.get(k));
   if (!link) return answer({ message: "This payment link is not complete." }, 400);
   const origin = SITE_URL.replace(/\/$/, "");
-  const base = `${origin}/api/actions/pay?${payQuery(link)}`;
+  const open = link.amount === 0;
+  // A tip jar asks the payer for the amount: it leaves the link's own amount out and adds it as a parameter.
+  const query = new URLSearchParams(payQuery(link));
+  if (open) query.delete("amount");
+  const base = `${origin}/api/actions/pay?${query.toString()}${open ? "&amount={amount}" : ""}`;
+  const amountParam = open ? [{ name: "amount", label: `Amount in ${link.cur}`, required: true }] : [];
   const rate = (await getUsdcRates().catch(() => ({ rates: {} as Record<string, number> }))).rates[link.cur];
-  const now = rate ? ` That is ${usdcText(usdcRaw(link.amount, rate, link.tag))} at CoinGecko's rate right now.` : "";
+  const now = rate && !open ? ` That is ${usdcText(usdcRaw(link.amount, rate, link.tag))} at CoinGecko's rate right now.` : "";
   return answer({
     type: "action",
     icon: `${origin}/icon-512.png`,
-    title: `Pay ${money(link.amount, link.cur)} to ${link.label}`,
-    description: `${link.item ? `For ${link.item}. ` : ""}Pay with any Solana token you hold. ${link.label} receives USDC.${now} A token with too little pool money is refused before you sign.`,
+    title: open ? `Pay ${link.label} any amount` : `Pay ${money(link.amount, link.cur)} to ${link.label}`,
+    description: `${link.item ? `For ${link.item}. ` : ""}Pay with any Solana token you hold${open ? `, in ${link.cur}` : ""}. ${link.label} receives USDC.${now} A token with too little pool money is refused before you sign.`,
     label: "Pay",
     links: {
       actions: [
-        { type: "transaction", label: "Pay with SOL", href: `${base}&token=${SOL_MINT}` },
-        { type: "transaction", label: "Pay with USDC", href: `${base}&token=${USDC_MINT}` },
-        { type: "transaction", label: "Pay with BONK", href: `${base}&token=${BONK}` },
-        { type: "transaction", label: "Pay", href: `${base}&token={token}`, parameters: [{ name: "token", label: "Any token address", required: true }] },
+        { type: "transaction", label: "Pay with SOL", href: `${base}&token=${SOL_MINT}`, ...(open ? { parameters: amountParam } : {}) },
+        { type: "transaction", label: "Pay with USDC", href: `${base}&token=${USDC_MINT}`, ...(open ? { parameters: amountParam } : {}) },
+        ...(open ? [] : [{ type: "transaction", label: "Pay with BONK", href: `${base}&token=${BONK}` }]),
+        { type: "transaction", label: "Pay", href: `${base}&token={token}`, parameters: [...amountParam, { name: "token", label: "Any token address", required: true }] },
       ],
     },
   });
@@ -51,6 +56,7 @@ export async function POST(request: NextRequest) {
   const token = q.get("token")?.trim();
   const body = (await request.json().catch(() => null)) as { account?: string } | null;
   if (!link) return answer({ message: "This payment link is not complete." }, 400);
+  if (!(link.amount > 0)) return answer({ message: "Enter an amount above zero." }, 400);
   if (!isAddress(token)) return answer({ message: "That is not a Solana token address." }, 400);
   if (!isAddress(body?.account)) return answer({ message: "No wallet address came with the request." }, 400);
   try {

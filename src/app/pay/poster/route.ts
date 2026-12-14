@@ -25,7 +25,7 @@ svg{width:100%;max-width:380px;margin:24px auto 8px;display:block}.scan{font-siz
 .foot{margin-top:24px;color:#5A5F7A;font-size:13px}.print{display:block;margin:0 auto 32px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:#2B3FE0;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
 @media print{body{background:#fff}.sheet{margin:0 auto;padding:24px}.print{display:none}}
 </style></head><body>
-<main class="sheet"><p class="shop">${esc(link.label)}</p><p class="price">${esc(money(link.amount, link.cur))}</p>${link.item ? `<p class="item">For ${esc(link.item)}</p>` : ""}
+<main class="sheet"><p class="shop">${esc(link.label)}</p><p class="price">${esc(link.amount > 0 ? money(link.amount, link.cur) : "Any amount")}</p>${link.item ? `<p class="item">For ${esc(link.item)}</p>` : ""}
 <svg role="img" aria-label="QR code to pay" viewBox="-4 -4 ${size + 8} ${size + 8}"><rect x="-4" y="-4" width="${size + 8}" height="${size + 8}" fill="#fff"/><path d="${path}" fill="#14162B"/></svg>
 <p class="scan">Scan to pay with any Solana token</p>
 <p class="how">SOL, USDC, BONK, JUP or any token with enough pool money. It is swapped on the way and ${esc(link.label)} receives USDC.</p>

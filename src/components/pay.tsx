@@ -9,7 +9,7 @@ import { isAddress, SOL_MINT } from "@/lib/address";
 import { exitLevel } from "@/lib/exit";
 import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { getJson } from "@/lib/get-json";
-import { CURRENCIES, isCurrency, money, newTag, payQuery, solanaPayUrl, TOKEN_PROGRAM, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
+import { CURRENCIES, isCurrency, isOpenAmount, money, newTag, quickAmounts, payQuery, solanaPayUrl, TOKEN_PROGRAM, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
 import { buildOpenTokenAccount, toBase64 } from "@/lib/keys";
 import { useOrigin, useStoredList, useStoredText } from "@/lib/store";
 import { movedAmount } from "@/lib/tx-watch";
@@ -36,6 +36,8 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 }
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
+/** The price as words: "EUR 12.50", or "Any amount" for a tip jar. */
+const priceOf = (link: PayLink) => (isOpenAmount(link) ? "Any amount" : money(link.amount, link.cur));
 const time = (s: number | null | undefined) => (s ? new Date(s * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
 /** Only called from event handlers and from parts that render after a tap, never in the first render. */
@@ -73,7 +75,7 @@ function PaidCard({ paid, link }: { paid: Paid; link: PayLink }) {
       <div className="min-w-0">
         <p className="font-display text-xl font-bold">Paid</p>
         <p className="mt-0.5 text-sm">
-          {usdcText(paid.usdc)} for {money(link.amount, link.cur)}, from {shortAddress(paid.from)}
+          {usdcText(paid.usdc)}{isOpenAmount(link) ? "" : ` for ${money(link.amount, link.cur)}`}, from {shortAddress(paid.from)}
           {paid.time ? ` at ${time(paid.time)}` : ""}.
         </p>
         <a href={`https://solscan.io/tx/${paid.signature}`} target="_blank" rel="noopener" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-text underline underline-offset-2">
@@ -133,6 +135,7 @@ export function PayMaker() {
   const [current, setCurrent] = useState<PayLink | null>(null);
   const [problem, setProblem] = useState("");
   const [people, setPeople] = useState(1);
+  const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<PayLink[] | null>(null);
   const wallet = to.trim() || active?.address || "";
   const rates = useLoad<Rates>(`/api/pay/rates${isAddress(wallet) ? `?to=${wallet}` : ""}`, 60_000);
@@ -143,23 +146,24 @@ export function PayMaker() {
   function make(e: React.FormEvent) {
     e.preventDefault();
     if (!isAddress(wallet)) return setProblem("Enter the Solana wallet that should receive the USDC.");
-    if (!(price > 0)) return setProblem("Enter a price above zero.");
+    if (!open && !(price > 0)) return setProblem("Enter a price above zero, or let the customer choose the amount.");
     if (!label.trim()) return setProblem("Enter your shop or your name, so the customer knows who they pay.");
     setProblem("");
     const t = Math.floor(Date.now() / 1000);
     const what = item.trim().slice(0, 40);
     // A split bill is one link per person, each for an equal share rounded up to the cent, each with its own tag.
-    const each = people > 1 ? Math.ceil((price / people) * 100) / 100 : Math.round(price * 100) / 100;
+    const split = open ? 1 : people;
+    const each = open ? 0 : split > 1 ? Math.ceil((price / split) * 100) / 100 : Math.round(price * 100) / 100;
     const tags = new Set<number>();
-    while (tags.size < people) tags.add(newTag());
+    while (tags.size < split) tags.add(newTag());
     const links: PayLink[] = [...tags].map((tag, i) => ({
       to: wallet, amount: each, cur, label: label.trim().slice(0, 40), tag, t,
-      item: people > 1 ? `${i + 1} of ${people} shares${what ? `, ${what}` : ""}` : item.trim().slice(0, 60),
+      item: split > 1 ? `${i + 1} of ${split} shares${what ? `, ${what}` : ""}` : item.trim().slice(0, 60),
     }));
     // The money used last is the first choice next time, so a shop does not pick it every time.
     saveCur(cur);
     saved.update((list) => [...links.map((link) => ({ link })), ...list]);
-    setGroup(people > 1 ? links : null);
+    setGroup(split > 1 ? links : null);
     setCurrent(links[0]);
     setTimeout(() => document.getElementById("pay-link")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
@@ -181,7 +185,16 @@ export function PayMaker() {
           <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={active ? `${shortAddress(active.address)} (your active wallet)` : "Solana wallet address"} spellCheck={false} autoComplete="off" className={`${INPUT} font-mono text-[15px]`} />
         </label>
         {rates.data?.receiver && !rates.data.receiver.ready && <OpenUsdc owner={wallet} deposit={rates.data.receiver.deposit} onOpened={rates.retry} />}
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span id="open-label" className="text-sm">
+            <span className="block font-semibold">Customer chooses the amount</span>
+            <span className="block text-muted">For tips and donations</span>
+          </span>
+          <button type="button" role="switch" aria-checked={open} aria-labelledby="open-label" onClick={() => setOpen(!open)} className={`press relative h-7 w-12 shrink-0 rounded-full transition-colors ${open ? "bg-brand" : "bg-raised"}`}>
+            <span aria-hidden="true" className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${open ? "translate-x-5" : ""}`} />
+          </button>
+        </div>
+        <div className={`mt-4 grid grid-cols-2 gap-2 ${open ? "hidden" : ""}`}>
           <label className={LABEL}>
             Price
             <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="12.50" className={`${INPUT} tabular-nums`} />
@@ -197,14 +210,26 @@ export function PayMaker() {
             </select>
           </label>
         </div>
+        {open && (
+          <label className={`${LABEL} mt-4`}>
+            Money
+            <select value={cur} onChange={(e) => setCur(e.target.value as CurrencyCode)} className={`${INPUT} pr-8`}>
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <p className="mt-2 min-h-5 text-sm text-muted tabular-nums">
-          {price > 0 ? `${money(price, cur)}${receive ? `, you receive about ${receive}` : ""}` : "Customers see the price in this money."}
+          {open ? `Customers type an amount in ${cur}.` : price > 0 ? `${money(price, cur)}${receive ? `, you receive about ${receive}` : ""}` : "Customers see the price in this money."}
         </p>
         <label className={`${LABEL} mt-3`}>
           What for <span className="font-normal text-muted">(optional)</span>
           <input value={item} onChange={(e) => setItem(e.target.value)} maxLength={60} placeholder="2 lattes" className={INPUT} />
         </label>
-        <label className={`${LABEL} mt-3`}>
+        <label className={`${LABEL} mt-3 ${open ? "hidden" : ""}`}>
           Split the bill
           <select value={people} onChange={(e) => setPeople(Number(e.target.value))} className={INPUT}>
             <option value={1}>No, one payment</option>
@@ -217,7 +242,7 @@ export function PayMaker() {
         </label>
         {problem && <p role="alert" className="mt-3 text-sm font-semibold text-down">{problem}</p>}
         <button type="submit" className={`${BTN} mt-5 w-full bg-brand text-white`}>
-          <QrIcon aria-hidden="true" className="size-4" /> {people > 1 ? `Make ${people} payment links` : "Make the payment link"}
+          <QrIcon aria-hidden="true" className="size-4" /> {!open && people > 1 ? `Make ${people} payment links` : open ? "Make the tip link" : "Make the payment link"}
         </button>
         <p className="mt-4 text-sm text-muted tabular-nums">
           {rate ? `1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${cur}` : rates.failed ? "The rate is slow to load. Still trying." : "Loading the rate."}
@@ -328,12 +353,14 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
   return (
     <section id="pay-link" className="scroll-mt-24 rounded-card bg-card p-5" aria-label="Payment link">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_minmax(0,1fr)]">
-        <QrCode text={url} label={`QR code to pay ${money(link.amount, link.cur)} to ${link.label}`} className="mx-auto max-w-[220px]" />
+        <QrCode text={url} label={`QR code to pay ${link.label}`} className="mx-auto max-w-[220px]" />
         <div className="min-w-0">
           <p className="text-sm text-muted">{link.label} asks for</p>
-          <p className="font-display text-[28px] leading-tight font-bold tabular-nums">{money(link.amount, link.cur)}</p>
+          <p className="font-display text-[28px] leading-tight font-bold tabular-nums">{priceOf(link)}</p>
           {link.item && <p className="mt-1 text-sm">For {link.item}</p>}
-          <p className="mt-2 text-sm text-muted">Scan with a phone camera to open the checkout. The customer picks any token they hold.</p>
+          <p className="mt-2 text-sm text-muted">
+            Scan with a phone camera to open the checkout. The customer {isOpenAmount(link) ? `types the amount in ${link.cur} and ` : ""}picks any token they hold.
+          </p>
           <div className="mt-4 flex flex-wrap gap-2 [&>*]:flex-[1_1_auto] [&>*]:px-4 [&>*]:whitespace-nowrap">
             <button
               type="button"
@@ -443,7 +470,7 @@ function SavedLinks({ saved, current, onOpen }: { saved: ReturnType<typeof useSt
             <li key={`${s.link.t}-${s.link.tag}`} className="flex items-center gap-3 border-b border-line py-3 last:border-b-0">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold tabular-nums">
-                  {money(s.link.amount, s.link.cur)} <span className="font-normal text-muted">{s.link.label}{s.link.item ? `, ${s.link.item}` : ""}</span>
+                  {priceOf(s.link)} <span className="font-normal text-muted">{s.link.label}{s.link.item ? `, ${s.link.item}` : ""}</span>
                 </p>
                 <p className="text-[13px] text-muted">
                   {new Date(s.link.t * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}
@@ -471,7 +498,12 @@ type Quote = {
 const amountText = (raw: string, decimals: number) => (Number(raw) / 10 ** decimals).toLocaleString("en-US", { maximumSignificantDigits: 6 });
 
 /** The customer's page: the price in the shop's money, any token from their wallet, the live quote and the check, then pay. */
-export function Checkout({ link }: { link: PayLink }) {
+export function Checkout({ link: base }: { link: PayLink }) {
+  const open = isOpenAmount(base);
+  const [typed, setTyped] = useState("");
+  const typedAmount = Number(typed.replace(",", "."));
+  // A tip jar becomes a normal link once the customer types an amount; the tag stays the shop's.
+  const link: PayLink = open ? { ...base, amount: typedAmount > 0 && typedAmount <= 1_000_000_000 ? Math.round(typedAmount * 100) / 100 : 0 } : base;
   const { entries, active, vault, signAndSend } = useWallet();
   const receipt = useTxReceipt();
   const rates = useLoad<Rates>(`/api/pay/rates?to=${link.to}`, 60_000);
@@ -495,7 +527,7 @@ export function Checkout({ link }: { link: PayLink }) {
     return usdc ? USDC_MINT : (list.find((h) => h.address === SOL_MINT)?.address ?? list[0].address);
   }, [list, rate, link.amount]);
   const token = picked ?? first;
-  const quote = useLoad<Quote>(token ? `/api/pay/quote?${payQuery(link)}&token=${token}` : null, 20_000);
+  const quote = useLoad<Quote>(token && link.amount > 0 ? `/api/pay/quote?${payQuery(link)}&token=${token}` : null, 20_000);
 
   const chosen = list.find((h) => h.address === token) ?? null;
   const q = quote.data && quote.data.token.address === token ? quote.data : null;
@@ -545,12 +577,30 @@ export function Checkout({ link }: { link: PayLink }) {
   const head = (
     <div className="rounded-card bg-card p-5">
       <p className="flex items-center gap-2 text-sm text-muted">
-        <Store aria-hidden="true" className="size-4" /> {link.label} asks you to pay
+        <Store aria-hidden="true" className="size-4" /> {open ? `Pay ${link.label} any amount` : `${link.label} asks you to pay`}
       </p>
-      <p className="mt-1 font-display text-[40px] leading-tight font-bold tabular-nums">{money(link.amount, link.cur)}</p>
+      {open ? (
+        <>
+          <label className="mt-2 block text-sm font-semibold">
+            Amount in {link.cur}
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="decimal" placeholder="0" autoFocus className="mt-1 min-h-14 w-full rounded-[14px] border border-line bg-canvas px-4 font-display text-[28px] font-bold tabular-nums outline-none focus-visible:border-brand-text" />
+          </label>
+          {rate && (
+            <div className="mt-2 flex flex-wrap gap-2" aria-label="Quick amounts">
+              {quickAmounts(rate).map((v) => (
+                <button key={v} type="button" onClick={() => setTyped(String(v))} aria-pressed={typedAmount === v} className={`press min-h-10 rounded-full px-4 text-sm font-semibold tabular-nums ${typedAmount === v ? "bg-brand text-white" : "bg-raised"}`}>
+                  {money(v, link.cur)}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="mt-1 font-display text-[40px] leading-tight font-bold tabular-nums">{money(link.amount, link.cur)}</p>
+      )}
       {link.item && <p className="mt-1">For {link.item}</p>}
       <p className="mt-2 text-sm text-muted tabular-nums">
-        {rate ? `They receive ${usdcText(usdcRaw(link.amount, rate, link.tag))} at 1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${link.cur}. ` : "Loading the live rate. "}
+        {rate && link.amount > 0 ? `They receive ${usdcText(usdcRaw(link.amount, rate, link.tag))} at 1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${link.cur}. ` : rate ? `1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${link.cur}. ` : "Loading the live rate. "}
         To {shortAddress(link.to)}. <PoweredBy />
       </p>
     </div>
@@ -627,7 +677,9 @@ export function Checkout({ link }: { link: PayLink }) {
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-card bg-card p-5">
             <h2 className="text-lg font-bold">You pay</h2>
-            {!token ? (
+            {open && !(link.amount > 0) ? (
+              <p className="mt-2 text-sm text-muted">Type the amount, then pick a token.</p>
+            ) : !token ? (
               <p className="mt-2 text-sm text-muted">Pick a token on the left.</p>
             ) : !q ? (
               quote.failed && quote.message ? (

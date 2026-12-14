@@ -1,5 +1,5 @@
 import {
-  Activity, AppWindow, ArrowLeftRight, Bell, BookOpen, Building2, CalendarDays, ChartColumn, Copy, Eye, Fish, Globe, Grid3x3, Home, Landmark, LayoutGrid, Lightbulb,
+  Activity, AppWindow, ArrowLeftRight, Bell, BookOpen, Building2, CalendarDays, ChartColumn, Copy, Eye, Fish, Globe, Grid3x3, HandCoins, Home, Landmark, LayoutGrid, Lightbulb,
   MessageCircleQuestion, Monitor, PiggyBank, PlugZap, Newspaper, QrCode, Radar, Radio, Receipt, Rocket, Scale, ScanLine, ScrollText, Settings, ShieldCheck, Smile, SquareCode, Star, Swords, User, Users, type LucideIcon,
 } from "lucide-react";
 
@@ -59,6 +59,7 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
     items: [
       { href: "/profile", label: "Profile and wallets", icon: User, note: "Connect, create, import, send, receive" },
       { href: "/pay", label: "Get paid", icon: QrCode, note: "Price in your money, paid in any token, received as USDC" },
+      { href: "/remit", label: "Send money home", icon: HandCoins, note: "What they receive abroad, sent as USDC on Solana" },
       { href: "/digest", label: "Weekly digest", icon: ScrollText, note: "Your wallet's week in plain words" },
       { href: "/pnl", label: "PnL calendar", icon: CalendarDays, note: "Realised profit day by day, all wallets" },
       { href: "/tax", label: "Tax report", icon: Receipt, note: "Every swap priced in your money, with a CSV" },

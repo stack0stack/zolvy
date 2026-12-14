@@ -48,6 +48,17 @@ export function money(amount: number, code: string): string {
   }
 }
 
+/** A token price in a money: like money(), but keeps four significant digits for prices under one unit. */
+export function moneyPrice(amount: number, code: string): string {
+  if (Math.abs(amount) >= 1) return money(amount, code);
+  const c = CURRENCIES.find((x) => x.code === code);
+  try {
+    return new Intl.NumberFormat(c?.locale ?? "en-US", { style: "currency", currency: code, maximumSignificantDigits: 4 }).format(amount);
+  } catch {
+    return `${amount.toPrecision(4)} ${code}`;
+  }
+}
+
 /** One payment request. It lives entirely in the link, so nothing is stored on a server. */
 export type PayLink = {
   /** The shop's wallet. USDC lands in its USDC account. */
@@ -77,10 +88,24 @@ export function readPayLink(get: (key: string) => string | null | undefined): Pa
   const tag = Number(get("tag"));
   const t = Number(get("t"));
   if (!isAddress(to) || !isCurrency(cur)) return null;
-  if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) return null;
+  // Zero means the customer chooses the amount (a tip jar, a donation).
+  if (!Number.isFinite(amount) || amount < 0 || amount > MAX_AMOUNT) return null;
   if (!Number.isInteger(tag) || tag < 1 || tag > 9999 || !Number.isInteger(t) || t < 1_700_000_000) return null;
   const clean = (v: string | null | undefined, max: number) => (v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max);
   return { to, amount, cur, label: clean(get("label"), 40) || "A shop", item: clean(get("item"), 60), tag, t };
+}
+
+/** True for a link where the customer types the amount: tips and donations. */
+export const isOpenAmount = (link: PayLink) => link.amount === 0;
+
+/** Round amounts near 1, 2, 5 and 10 US dollars in a money, for quick picks on a tip jar: EUR 1, 2, 5, 10 or Rp 20.000, 50.000. */
+export function quickAmounts(fiatPerUsd: number): number[] {
+  const nice = (v: number) => {
+    const p = 10 ** Math.floor(Math.log10(v));
+    const steps = [1, 2, 5, 10].map((s) => s * p);
+    return steps.reduce((best, s) => (Math.abs(Math.log(s / v)) < Math.abs(Math.log(best / v)) ? s : best), steps[0]);
+  };
+  return [...new Set([1, 2, 5, 10].map((usd) => nice(usd * fiatPerUsd)))];
 }
 
 export function payQuery(link: PayLink): string {

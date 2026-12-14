@@ -14,7 +14,7 @@ const pick = (params: Record<string, string | string[] | undefined>) => (key: st
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const link = readPayLink(pick(await searchParams));
-  const title = link ? `Pay ${money(link.amount, link.cur)} to ${link.label}` : "Checkout";
+  const title = link ? (link.amount > 0 ? `Pay ${money(link.amount, link.cur)} to ${link.label}` : `Pay ${link.label} any amount`) : "Checkout";
   const description = link ? `${link.item ? `For ${link.item}. ` : ""}Pay with any Solana token you hold. ${link.label} receives USDC.` : "Pay with any Solana token.";
   return { title, description, robots: { index: false }, ...shareMeta(title, description) };
 }
@@ -42,7 +42,7 @@ async function Body({ searchParams }: Props) {
   }
   return (
     <>
-      <h1 className="sr-only">{`Pay ${money(link.amount, link.cur)} to ${link.label}`}</h1>
+      <h1 className="sr-only">{link.amount > 0 ? `Pay ${money(link.amount, link.cur)} to ${link.label}` : `Pay ${link.label} any amount`}</h1>
       <Checkout link={link} />
     </>
   );
