@@ -1,6 +1,6 @@
 import {
   Activity, AppWindow, ArrowLeftRight, Bell, BookOpen, Building2, CalendarDays, ChartColumn, Copy, Eye, Fish, Globe, Grid3x3, Home, Landmark, LayoutGrid, Lightbulb,
-  MessageCircleQuestion, Monitor, PlugZap, Newspaper, Radar, Radio, Rocket, Scale, ScanLine, Settings, Smile, Star, Swords, User, Users, type LucideIcon,
+  MessageCircleQuestion, Monitor, PlugZap, Newspaper, QrCode, Radar, Radio, Receipt, Rocket, Scale, ScanLine, ScrollText, Settings, Smile, Star, Swords, User, Users, type LucideIcon,
 } from "lucide-react";
 
 /** Every page of the app, grouped the way the menu shows them. Search uses the same list. */
@@ -57,7 +57,10 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
     title: "You",
     items: [
       { href: "/profile", label: "Profile and wallets", icon: User, note: "Connect, create, import, send, receive" },
+      { href: "/pay", label: "Get paid", icon: QrCode, note: "Price in your money, paid in any token, received as USDC" },
+      { href: "/digest", label: "Weekly digest", icon: ScrollText, note: "Your wallet's week in plain words" },
       { href: "/pnl", label: "PnL calendar", icon: CalendarDays, note: "Realised profit day by day, all wallets" },
+      { href: "/tax", label: "Tax report", icon: Receipt, note: "Every swap priced in your money, with a CSV" },
       { href: "/settings", label: "Settings", icon: Settings, note: "Lock time, buy amount, backup" },
       { href: "/extension", label: "Browser extension", icon: PlugZap, note: "The answer next to every token address, on any site" },
       { href: "/apps", label: "Solana apps", icon: AppWindow, note: "Well known apps and their addresses" },

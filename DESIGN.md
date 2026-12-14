@@ -64,14 +64,14 @@ is easy to get out of.
 
 The app has one job for a newcomer: check a token before buying it. Everything else is for people who ask for more.
 
-- **Simple** is what every new visitor gets. The menu has nine entries under plain names: Home, Check a token, Ask Zolvy,
-  Watchlist, Alerts, Wallet, Browser extension, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist,
+- **Simple** is what every new visitor gets. The menu has eleven entries under plain names: Home, Check a token, Ask Zolvy,
+  Watchlist, Alerts, Wallet, Get paid, Your week, Browser extension, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist,
   Wallet.
 - Home in the simple view is one headline, one box to type a name or paste an address, the three possible answers, live
   examples of the answer, the wallet in dollars and the three things to do with an answer. No boards, no tables.
 - A token page in the simple view is the answer, the chart, buy or sell, "At a glance", the checks and "About". It ends with a
   card that says what the full view adds and a "Show the full view" button.
-- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 31 menu entries in five groups.
+- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 35 menu entries in five groups.
 - **First visit.** A new visitor is asked once, in a dialog over the page: "How do you want to use Zolvy?" Two large choices,
   Simple first with "Best if you are new to crypto" and the focus on it, Full second. Under them: "You can switch any time in
   the menu or in Settings." Escape, or a tap outside the dialog, keeps Simple. The dialog is in the page from the first byte
@@ -293,10 +293,10 @@ transaction is ever repeated by itself.
 Before any wallet is asked to sign, the transaction is run on the network as a dry run. One that would fail stops there, with
 the reason in plain words and "Nothing was sent".
 
-Every transaction Zolvy sends (a swap, a send, a limit order or its cancel, closing empty accounts) opens a receipt over the
+Every transaction Zolvy sends (a swap, a send, a payment, a limit order or its cancel, closing empty accounts) opens a receipt over the
 page, the proof that it went through. "Sent" is never the last word: the receipt asks Solana until the transaction is
 confirmed. While it waits it shows a spinner and "Confirming on Solana". Once confirmed its title names what happened
-("Buy confirmed", "Sell confirmed", "Send confirmed", "Limit order placed", "Order cancelled", "SOL reclaimed") next to a
+("Buy confirmed", "Sell confirmed", "Send confirmed", "Payment sent", "Limit order placed", "Order cancelled", "SOL reclaimed") next to a
 check on a 15% Up tint, the local time it was confirmed,
 and what left and what arrived in the wallet as read from the confirmed transaction itself, not from the quote, then the
 network fee and any deposit a new account took, with one line on whose account holds it and when it comes back. The transaction's short signature sits under it with a
@@ -304,6 +304,54 @@ Copy button, and "View on Solscan" is the main button with "Done" beside it (sta
 reads "Failed on Solana" next to a cross on a Down tint, gives the reason, and says nothing moved but the network fee. If Solana has not
 confirmed it after 90 seconds the receipt says so, keeps checking, and still links to Solscan. Several wallets at once give
 one receipt with a row per wallet. Escape, Done or a tap outside closes it. Icons are SVG, never check or cross characters.
+
+## Pay with any token
+
+A shop prices something in its own money and a customer pays with whatever Solana token they hold. The shop always receives
+USDC. Two screens, one job each.
+
+- **Get paid** (`/pay`, for the shop). One form: shop name, the wallet that receives USDC (the active wallet by default),
+  price, money (EUR, GBP, CAD, AUD, MYR, NGN, PHP first, then others), and an optional "What for". The money is a select, the
+  price is a 16 px input with the money's own format shown under it ("Rp 12.500", "RM 12.50"). The live rate sits under the
+  form: "1 USDC = 0.9273 EUR, CoinGecko, updated 14:02". Pressing "Make the payment link" shows the result card: a large QR
+  code of the checkout link on white, the price as the title, "Copy link", "Open the checkout" and "Share". Beside it (under
+  it on a phone) a status card with a live dot: "Waiting for payment" until the USDC lands, then a check on a 15% Up tint,
+  "Paid", the USDC received, who paid, the local time and "View on Solscan". A second, smaller QR is the Solana Pay code
+  for wallet apps that scan to pay with SOL. Links made on this device are listed below with their status, newest first.
+- A shop wallet with no USDC account yet gets one Caution line under the wallet field: swaps cannot pay into it until it
+  has received USDC once; customers paying with USDC still work, and that payment opens the account.
+- **Checkout** (`/pay/c`, for the customer). The title is the price in the shop's money and the shop's name ("Pay
+  12,50 EUR to Kopi Senja"), then "What for" and what the shop receives ("They receive 13.48 USDC"). Then "Pay with": the
+  active wallet's tokens as rows (logo, symbol, what you hold in dollars), USDC and SOL first. Choosing a row quotes it:
+  "You pay about 0.2361 SOL", at most (with slippage room), the swap's cost over the CoinGecko price, the pools' money and
+  the Exit meter, and one verdict line: Up for enough pool money, Caution for thin pools, Down for a token that is refused
+  (under $5,000 of pool money, or a price impact over 5%). A refused token cannot be paid with; the main button says why.
+  The main button is "Pay 12,50 EUR with SOL". It runs the dry run, asks the wallet, then opens the receipt ("Payment
+  sent"). After it confirms, the page shows a large check, "Paid", the shop's name and the time, to show the shop.
+- No wallet connected: the checkout says so in one line with "Connect or create a wallet" and the Solana Pay QR for a phone
+  wallet app.
+- The link holds the whole request (shop wallet, price, money, name, a four digit tag and the time it was made). Nothing is
+  stored on a server: the shop's page finds the payment by the tag in the four digits of USDC below one cent.
+
+## Your week, tax report and the real thing
+
+- **Your week** (`/digest`). One wallet (the active one, any of the user's wallets as chips, or a pasted address). The value
+  in Unbounded 40, the 7 day change under it with its sign and arrow, then "Your week in plain words": short sentences built
+  from the numbers by code, never by a model (worth now against the same tokens a week ago, the biggest lift and drag, the
+  week's trades and their profit, open profit, thin pools, tokens worth twice their cost). Under them "Copy as text",
+  "Share" and "Remind me every Monday" (a calendar file with a weekly event that opens the page). Then two cards: "What
+  moved it" (each holding now against a week ago) and "Trades this week" (four tiles).
+- **Tax report** (`/tax`). Wallet, tax year, money and cost method (First in, first out or Average cost, a two part
+  switch). Four tiles (Sales, Proceeds, Cost, Gain or loss in Up or Down), one Caution line for sales with no earlier buy,
+  "Download gains (CSV)" and "Download every swap (CSV)", then a table of every sale (date linked to Solscan, token and
+  amount, proceeds, cost, gain, days held; cost and days drop on a phone). It ends with how it is worked out and that it is
+  not tax advice.
+- **Show in.** Pages that sum things up (Your week, Tax report) have a "Show in" select for the reader's money. The choice is
+  kept on the device and shared by both pages. Prices on boards stay in dollars.
+- **Price against the real thing** (top of `/stocks`). Three tables: gold and silver tokens against the metal's spot price,
+  xStocks against other issuers' tokens of the same share, stablecoins against the money they track. Columns: token and
+  price, the real thing and its unit (drops on a phone), the gap ("On par" under half a percent, Caution from 2%), and the
+  Exit meter with the money in its Solana pools, or "Not on Solana".
 
 ## Signature detail: the Exit meter
 

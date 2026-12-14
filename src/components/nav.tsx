@@ -24,6 +24,8 @@ const SIMPLE: MenuItem[] = (
     ["/watchlist", "Watchlist"],
     ["/alerts", "Alerts"],
     ["/profile", "Wallet"],
+    ["/pay", "Get paid"],
+    ["/digest", "Your week"],
     ["/extension", "Browser extension"],
     ["/learn", "Learn the words"],
     ["/settings", "Settings"],
