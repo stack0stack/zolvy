@@ -6,7 +6,9 @@ import { explain } from "@/lib/tx-words";
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 
 type Status = { value: ({ slot: number; err: unknown; confirmationStatus: "processed" | "confirmed" | "finalized" | null } | null)[] };
-type TokenBalance = { mint: string; owner?: string; uiTokenAmount: { amount: string; decimals: number } };
+type TokenBalance = { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string; decimals: number } };
+/** An instruction as jsonParsed shows it; only the system program's transfers are read. */
+type Ix = { program?: string; parsed?: { type?: string; info?: { source?: string; destination?: string } } };
 type Tx = {
   slot: number;
   blockTime: number | null;
@@ -18,8 +20,9 @@ type Tx = {
     preTokenBalances?: TokenBalance[];
     postTokenBalances?: TokenBalance[];
     logMessages?: string[];
+    innerInstructions?: { instructions: Ix[] }[];
   } | null;
-  transaction: { message: { accountKeys: ({ pubkey: string } | string)[] } };
+  transaction: { message: { accountKeys: ({ pubkey: string } | string)[]; instructions?: Ix[] } };
 };
 
 const answer = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -56,11 +59,21 @@ export async function GET(request: NextRequest) {
     const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey));
     const me = keys.indexOf(owner);
     // A new token account takes a refundable deposit. A temporary one opened and closed in the same transaction does not count.
-    // Counted only when the owner paid for the transaction: then the deposit came out of their SOL too.
+    // A deposit is SOL that went into opening a new account: a token account, or an account a program made (an order).
+    // SOL simply sent to a new wallet is the transfer itself, not a deposit. Counted only when the owner paid the fee.
+    const instructions = [...(tx.transaction.message.instructions ?? []), ...(meta.innerInstructions ?? []).flatMap((x) => x.instructions)];
+    const sentTo = new Set(
+      instructions
+        .filter((ix) => ix.program === "system" && (ix.parsed?.type === "transfer" || ix.parsed?.type === "transferWithSeed") && ix.parsed?.info?.source === owner)
+        .map((ix) => ix.parsed?.info?.destination),
+    );
+    const tokenAccounts = new Set((meta.postTokenBalances ?? []).map((b) => b.accountIndex));
     let deposit = 0;
     if (me === 0) {
-      keys.forEach((_, i) => {
-        if (i !== me && meta.preBalances[i] === 0 && meta.postBalances[i] > 0) deposit += meta.postBalances[i];
+      keys.forEach((key, i) => {
+        if (i === me || meta.preBalances[i] !== 0 || meta.postBalances[i] <= 0) return;
+        if (sentTo.has(key) && !tokenAccounts.has(i)) return;
+        deposit += meta.postBalances[i];
       });
     }
     const tokenSum = (list: TokenBalance[] | undefined, mint: string) =>
