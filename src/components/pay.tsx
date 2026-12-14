@@ -1,7 +1,7 @@
 "use client";
 
 // avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the paid state)
-import { Check, Copy, ExternalLink, QrCode as QrIcon, Share2, Store, Wallet } from "lucide-react";
+import { Check, Copy, ExternalLink, Printer, QrCode as QrIcon, Share2, Store, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import { exitLevel } from "@/lib/exit";
 import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { getJson } from "@/lib/get-json";
 import { CURRENCIES, isCurrency, money, newTag, payQuery, solanaPayUrl, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
-import { useStoredList, useStoredText } from "@/lib/store";
+import { useOrigin, useStoredList, useStoredText } from "@/lib/store";
 import { movedAmount } from "@/lib/tx-watch";
 import { Logo } from "./token-input";
 import { PoweredBy } from "./powered-by";
@@ -37,6 +37,7 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 const time = (s: number | null | undefined) => (s ? new Date(s * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
+/** Only called from event handlers and from parts that render after a tap, never in the first render. */
 export const checkoutUrl = (link: PayLink) => `${origin()}/pay/c?${payQuery(link)}`;
 
 /** A QR code drawn as one SVG path, dark on white so every camera reads it in both themes. */
@@ -130,6 +131,8 @@ export function PayMaker() {
   const [item, setItem] = useState("");
   const [current, setCurrent] = useState<PayLink | null>(null);
   const [problem, setProblem] = useState("");
+  const [people, setPeople] = useState(1);
+  const [group, setGroup] = useState<PayLink[] | null>(null);
   const wallet = to.trim() || active?.address || "";
   const rates = useLoad<Rates>(`/api/pay/rates${isAddress(wallet) ? `?to=${wallet}` : ""}`, 60_000);
   const rate = rates.data?.rates[cur];
@@ -142,11 +145,21 @@ export function PayMaker() {
     if (!(price > 0)) return setProblem("Enter a price above zero.");
     if (!label.trim()) return setProblem("Enter your shop or your name, so the customer knows who they pay.");
     setProblem("");
-    const link: PayLink = { to: wallet, amount: Math.round(price * 100) / 100, cur, label: label.trim().slice(0, 40), item: item.trim().slice(0, 60), tag: newTag(), t: Math.floor(Date.now() / 1000) };
+    const t = Math.floor(Date.now() / 1000);
+    const what = item.trim().slice(0, 40);
+    // A split bill is one link per person, each for an equal share rounded up to the cent, each with its own tag.
+    const each = people > 1 ? Math.ceil((price / people) * 100) / 100 : Math.round(price * 100) / 100;
+    const tags = new Set<number>();
+    while (tags.size < people) tags.add(newTag());
+    const links: PayLink[] = [...tags].map((tag, i) => ({
+      to: wallet, amount: each, cur, label: label.trim().slice(0, 40), tag, t,
+      item: people > 1 ? `${i + 1} of ${people} shares${what ? `, ${what}` : ""}` : item.trim().slice(0, 60),
+    }));
     // The money used last is the first choice next time, so a shop does not pick it every time.
     saveCur(cur);
-    saved.update((list) => [{ link }, ...list]);
-    setCurrent(link);
+    saved.update((list) => [...links.map((link) => ({ link })), ...list]);
+    setGroup(people > 1 ? links : null);
+    setCurrent(links[0]);
     setTimeout(() => document.getElementById("pay-link")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
@@ -171,7 +184,7 @@ export function PayMaker() {
             This wallet has no USDC account yet. Customers can pay with USDC, which opens it. Payments in other tokens work once it has received USDC once.
           </p>
         )}
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <label className={LABEL}>
             Price
             <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="12.50" className={`${INPUT} tabular-nums`} />
@@ -194,9 +207,20 @@ export function PayMaker() {
           What for <span className="font-normal text-muted">(optional)</span>
           <input value={item} onChange={(e) => setItem(e.target.value)} maxLength={60} placeholder="2 lattes" className={INPUT} />
         </label>
+        <label className={`${LABEL} mt-3`}>
+          Split the bill
+          <select value={people} onChange={(e) => setPeople(Number(e.target.value))} className={INPUT}>
+            <option value={1}>No, one payment</option>
+            {[2, 3, 4, 5, 6, 8, 10].map((n) => (
+              <option key={n} value={n}>
+                Between {n} people{price > 0 ? `, ${money(Math.ceil((price / n) * 100) / 100, cur)} each` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
         {problem && <p role="alert" className="mt-3 text-sm font-semibold text-down">{problem}</p>}
         <button type="submit" className={`${BTN} mt-5 w-full bg-brand text-white`}>
-          <QrIcon aria-hidden="true" className="size-4" /> Make the payment link
+          <QrIcon aria-hidden="true" className="size-4" /> {people > 1 ? `Make ${people} payment links` : "Make the payment link"}
         </button>
         <p className="mt-4 text-sm text-muted tabular-nums">
           {rate ? `1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${cur}` : rates.failed ? "The rate is slow to load. Still trying." : "Loading the rate."}
@@ -206,6 +230,7 @@ export function PayMaker() {
       </form>
 
       <div className="min-w-0 space-y-6">
+        {group && <SplitCard links={group} current={current} onShow={setCurrent} />}
         {current ? <LinkCard link={current} known={known} onPaid={(p) => saved.update((list) => list.map((s) => (s.link.tag === current.tag && s.link.t === current.t ? { ...s, paid: p } : s)))} /> : <HowItWorks />}
         <SavedLinks saved={saved} current={current} onOpen={setCurrent} />
       </div>
@@ -281,6 +306,9 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
               <Share2 aria-hidden="true" className="size-4" /> Share
             </button>
           </div>
+          <a href={`/pay/poster?${payQuery(link)}`} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-text underline underline-offset-2">
+            <Printer aria-hidden="true" className="size-4" /> Print a QR poster for the counter
+          </a>
         </div>
       </div>
       <div className="mt-5 rounded-[14px] border border-line p-4">
@@ -303,6 +331,43 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
         </div>
       </details>
     </section>
+  );
+}
+
+/** One row per person of a split bill, each watching its own payment. */
+function SplitCard({ links, current, onShow }: { links: PayLink[]; current: PayLink | null; onShow: (l: PayLink) => void }) {
+  return (
+    <section className="rounded-card bg-card p-5" aria-labelledby="split-title">
+      <h2 id="split-title" className="flex items-center gap-2 text-lg font-bold">
+        <Users aria-hidden="true" className="size-[18px]" /> Split between {links.length}
+      </h2>
+      <p className="text-sm text-muted">Send each person their own link, or show their QR code. Each one is checked on its own.</p>
+      <ul className="mt-2">
+        {links.map((l, i) => <SplitRow key={l.tag} link={l} n={i + 1} shown={current?.tag === l.tag} onShow={() => onShow(l)} />)}
+      </ul>
+    </section>
+  );
+}
+
+function SplitRow({ link, n, shown, onShow }: { link: PayLink; n: number; shown: boolean; onShow: () => void }) {
+  const { paid } = usePaymentStatus(link);
+  const [copied, setCopied] = useState(false);
+  return (
+    <li className="flex items-center gap-2 border-b border-line py-2.5 last:border-b-0">
+      <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${paid ? "bg-up/15 text-up" : "bg-raised"}`}>
+        {paid ? <Check aria-hidden="true" className="size-4" strokeWidth={2.6} /> : n}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold tabular-nums">Person {n}, {money(link.amount, link.cur)}</span>
+        <span className={`block text-[13px] ${paid ? "text-up" : "text-muted"}`}>{paid ? `Paid ${usdcText(paid.usdc)}` : "Not paid yet"}</span>
+      </span>
+      <button type="button" onClick={async () => { await navigator.clipboard.writeText(checkoutUrl(link)).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="press min-h-9 shrink-0 rounded-full bg-raised px-3 text-sm font-semibold">
+        {copied ? "Copied" : "Copy link"}
+      </button>
+      <button type="button" disabled={shown} onClick={() => { onShow(); setTimeout(() => document.getElementById("pay-link")?.scrollIntoView({ behavior: "smooth" }), 50); }} className="press min-h-9 shrink-0 rounded-full bg-raised px-3 text-sm font-semibold disabled:opacity-50">
+        {shown ? "Shown" : "QR"}
+      </button>
+    </li>
   );
 }
 
@@ -565,7 +630,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function NoWallet({ link }: { link: PayLink }) {
-  const url = solanaPayUrl(origin(), link, SOL_MINT);
+  const site = useOrigin();
+  const url = site ? solanaPayUrl(site, link, SOL_MINT) : "";
   return (
     <section className="rounded-card bg-card p-5" aria-labelledby="no-wallet">
       <h2 id="no-wallet" className="text-lg font-bold">Connect a wallet to pay</h2>
@@ -574,11 +640,11 @@ function NoWallet({ link }: { link: PayLink }) {
         <Wallet aria-hidden="true" className="size-4" /> Connect or create a wallet
       </Link>
       <div className="mt-5 grid grid-cols-1 items-center gap-4 border-t border-line pt-5 sm:grid-cols-[160px_minmax(0,1fr)]">
-        <QrCode text={url} label="Solana Pay QR code to pay with SOL" className="mx-auto max-w-[160px]" />
+        {url ? <QrCode text={url} label="Solana Pay QR code to pay with SOL" className="mx-auto max-w-[160px]" /> : <div className="skeleton mx-auto aspect-square w-full max-w-[160px] rounded-2xl" />}
         <div>
           <p className="font-semibold">Or pay from a wallet app</p>
           <p className="mt-1 text-sm text-muted">Scan this inside Phantom or Solflare to pay with SOL, swapped to USDC on the way.</p>
-          <a href={url} className={`${BTN} mt-3 bg-raised`}>Open in a wallet app</a>
+          <a href={url || undefined} className={`${BTN} mt-3 bg-raised`}>Open in a wallet app</a>
         </div>
       </div>
     </section>

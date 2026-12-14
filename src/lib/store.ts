@@ -70,3 +70,8 @@ export function useStoredText(key: string): [string | null, (value: string) => v
   );
   return [value, set];
 }
+
+/** This site's address (https://...), empty on the server and while the page wakes up, so both render the same first. */
+export function useOrigin(): string {
+  return useSyncExternalStore(never, () => window.location.origin, () => "");
+}
