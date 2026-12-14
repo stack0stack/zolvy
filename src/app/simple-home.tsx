@@ -6,6 +6,8 @@ import { FullViewCard } from "@/components/mode";
 import { RecentTokens } from "@/components/small";
 import { TokenSearch } from "@/components/token-search";
 import { WalletCard } from "@/components/wallet-card";
+import { WeekCard } from "@/components/week-home";
+import { GoalCard } from "@/components/goal-card";
 import type { Verdict } from "@/lib/checks";
 import { usd } from "@/lib/format";
 import { getTrendingChecks } from "@/lib/samples";
@@ -94,6 +96,8 @@ export function SimpleHome() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <WalletCard heading="h2" />
+          <WeekCard />
+          <GoalCard />
           <section aria-labelledby="next-title" className="rounded-card bg-card px-5 py-4">
             <h2 id="next-title" className="font-semibold">What you can do with an answer</h2>
             <ul className="mt-1">

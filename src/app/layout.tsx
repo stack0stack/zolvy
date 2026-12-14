@@ -11,6 +11,7 @@ import { VIEW_COOKIE } from "@/lib/view-name";
 import { shareMeta, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { Shell } from "@/components/nav";
 import { WalletProvider } from "@/components/wallet-provider";
+import { WeekNotice } from "@/components/week-home";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -59,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <FollowWatcher />
           <AlertsWatcher />
+          <Suspense>
+            <WeekNotice />
+          </Suspense>
           <QuickBuySheet />
         </WalletProvider>
         <ViewChooser />

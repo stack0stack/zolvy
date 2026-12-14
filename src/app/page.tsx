@@ -13,6 +13,8 @@ import { StickySide } from "@/components/sticky-side";
 import { Toc } from "@/components/toc";
 import { WalletAvatar } from "@/components/wallet-avatar";
 import { WalletCard } from "@/components/wallet-card";
+import { WeekCard } from "@/components/week-home";
+import { GoalCard } from "@/components/goal-card";
 import { getMood, getMoodHistory } from "@/lib/coingecko";
 import { direction, percent, shortAddress, usd, usdCompact } from "@/lib/format";
 import { getCategories, getCoins, getGlobal, movers, type CoinRow } from "@/lib/markets";
@@ -98,6 +100,8 @@ function FullHome() {
             <div id="wallet">
               <WalletCard />
             </div>
+            <WeekCard />
+            <GoalCard />
             <HomeSlot id="mood">
               <Suspense fallback={<CardSkeleton label="Loading market mood" />}>
                 <MoodCard />

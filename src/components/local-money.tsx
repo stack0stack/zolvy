@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usd } from "@/lib/format";
-import { CURRENCIES, isCurrency, money, type CurrencyCode } from "@/lib/pay";
+import { CURRENCIES, isCurrency, money, moneyPrice, type CurrencyCode } from "@/lib/pay";
 import { useStoredText } from "@/lib/store";
 import { useLoad } from "./use-load";
 
@@ -27,6 +27,30 @@ export function useLocalMoney() {
     [cur, per],
   );
   return { cur, setCur, fmt, per, ready: per != null };
+}
+
+/** A token price again in the reader's money, under the dollar price, when their money is not dollars. */
+export function LocalPrice({ usd: price, className = "" }: { usd: number | null; className?: string }) {
+  const { cur, per } = useLocalMoney();
+  if (cur === "USD" || per == null || price == null) return null;
+  return <p className={`text-sm text-muted tabular-nums ${className}`}>About {moneyPrice(price * per, cur)}</p>;
+}
+
+/** The Settings card for the reader's money. It takes effect at once, like a switch. */
+export function YourMoneySetting() {
+  const { cur, setCur, per } = useLocalMoney();
+  return (
+    <section aria-labelledby="money-title" className="mb-4 rounded-card bg-card p-5">
+      <h2 id="money-title" className="font-semibold">Your money</h2>
+      <p className="mt-1 text-sm text-muted">
+        Your wallet on Home, your week, the tax report, the savings plan and the converter show amounts in this money. Prices on the boards stay in dollars.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <MoneySelect cur={cur} onChange={setCur} />
+        {cur !== "USD" && <span className="text-sm text-muted tabular-nums">{per ? `1 US dollar = ${money(per, cur)} today, CoinGecko` : "Loading the rate."}</span>}
+      </div>
+    </section>
+  );
 }
 
 export function MoneySelect({ cur, onChange, className = "" }: { cur: CurrencyCode; onChange: (c: CurrencyCode) => void; className?: string }) {

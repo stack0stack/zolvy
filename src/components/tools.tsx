@@ -22,6 +22,7 @@ import { useWallet } from "./wallet-provider";
 import { useWatchlist } from "./watchlist";
 import { StillTrying, useLoad } from "./use-load";
 import { PoweredBy } from "@/components/powered-by";
+import { LocalPrice } from "./local-money";
 
 const INPUT = "min-h-12 w-full rounded-[14px] border border-line bg-canvas px-4 text-base outline-none focus-visible:border-brand-text";
 const BTN = "press min-h-12 rounded-full px-5 font-semibold";
@@ -330,6 +331,7 @@ export function ConvertTool() {
               <div className="rounded-xl bg-raised p-3">
                 <dt className="text-muted">Price of 1 {symbol}</dt>
                 <dd className="font-display text-lg font-bold tracking-tight">{usd(price)}</dd>
+                <dd><LocalPrice usd={price} /></dd>
               </div>
               <div className="rounded-xl bg-raised p-3">
                 <dt className="text-muted">24 hours</dt>

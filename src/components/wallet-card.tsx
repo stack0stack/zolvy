@@ -4,10 +4,12 @@ import Link from "next/link";
 import { shortAddress, usd } from "@/lib/format";
 import { useWallet } from "./wallet-provider";
 import { StillTrying, useLoad } from "./use-load";
+import { useLocalMoney } from "./local-money";
 
 /** Home screen summary of the active wallet. Managing wallets happens in Profile. */
 export function WalletCard({ heading: Heading = "h1" }: { heading?: "h1" | "h2" }) {
   const { ready, active } = useWallet();
+  const money = useLocalMoney();
   const address = active?.address;
   // Read again every minute, so the number on Home follows the wallet.
   const load = useLoad<{ total: number }>(address ? `/api/portfolio?address=${address}` : null, 60_000);
@@ -45,7 +47,10 @@ export function WalletCard({ heading: Heading = "h1" }: { heading?: "h1" | "h2" 
         <span className="font-mono text-[13px] text-muted">{shortAddress(active.address)}</span>
       </div>
       {loaded ? (
-        <p className="mt-2 font-display text-[40px] leading-none font-bold tracking-tight">{usd(loaded.value)}</p>
+        <>
+          <p className="mt-2 font-display text-[40px] leading-none font-bold tracking-tight tabular-nums">{money.cur !== "USD" && money.ready ? money.fmt(loaded.value) : usd(loaded.value)}</p>
+          {money.cur !== "USD" && money.ready && <p className="mt-1 text-sm text-muted tabular-nums">{usd(loaded.value)} at CoinGecko&apos;s rate</p>}
+        </>
       ) : (
         <div className="skeleton mt-2 h-10 w-44" aria-label="Loading balance" />
       )}

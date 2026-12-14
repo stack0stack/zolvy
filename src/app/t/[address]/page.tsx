@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FollowButton, TradeList } from "@/components/copy";
 import { LivePrice, LiveTape, TapeToggle } from "@/components/live";
+import { LocalPrice } from "@/components/local-money";
 import { PriceChart } from "@/components/price-chart";
 import { CopyText, RecentTracker, ShareButton } from "@/components/small";
 import { SwapPanel } from "@/components/swap-panel";
@@ -124,7 +125,10 @@ async function TokenView({ params }: { params: Props["params"] }) {
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-card px-4 py-3">
-        <LivePrice address={token.address} initial={token.price} className={`font-display text-[32px] leading-none font-bold tracking-tight ${TONE[dir]}`} />
+        <div>
+          <LivePrice address={token.address} initial={token.price} className={`font-display text-[32px] leading-none font-bold tracking-tight ${TONE[dir]}`} />
+          <LocalPrice usd={token.price} className="mt-1" />
+        </div>
         {/* Six facts: three across on a phone, one row from a tablet up. Nothing is cut off at the edge. */}
         <dl className="order-last grid w-full grid-cols-3 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-6 lg:order-none lg:flex lg:w-auto lg:flex-1 lg:flex-wrap lg:gap-x-6 lg:gap-y-2">
           <Strip label="24h change" value={percent(pool?.change.h24)} tone={TONE[dir]} />
