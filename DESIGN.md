@@ -169,6 +169,25 @@ a key or a password, and it only reads Zolvy's own API.
   shows the Zolvy address with Zolvy online and This computer; switching it off goes back to Zolvy online. The Extension page on a Zolvy site can point the extension
   at itself with one button, which is how it follows Zolvy to a new address.
 
+### Version 0.4: your money and your week
+
+- The extension keeps the reader's money (`cur`) in its settings: picked in the popup's Settings ("Your money", a select under
+  Your wallet) or taken from Zolvy itself, which puts the chosen money on its root element (`data-zolvy-money`) the way it
+  puts the active wallet's address.
+- The token panel's price row gets a second, muted line "About Rp 3.731" when the money is not dollars. "Alerts and more"
+  labels both price fields with the money ("When the price goes above, in IDR"), its placeholders and quick steps work
+  in it, and an alert keeps the money it was set in. An alert saved in another money is listed as it was saved, with one
+  line saying that saving again sets it in the new money. In rupiah, dong, yen and won a dot or comma is read as a
+  thousands mark.
+- With a wallet saved, the popup's Check tab opens with a "Your week" box (Raised): the wallet's worth in the reader's
+  money, the 7 day change in Up or Down, one line on the week's trades and on token permissions (Caution when an app can
+  still move tokens), and "Read your week" (plus "Check permissions" when needed). Under the lists, "Money tools in Zolvy"
+  pills open Get paid, Send money home, Your week, the tax report and the savings plan.
+- Notices: a weekly "Your weekly digest is ready" with the week's change in the reader's money (opens the digest), price
+  alerts worded in the alert's money, and "Convert with Zolvy" on a right click of selected text, which answers in a
+  notice: the amount in the reader's money, in dollars and in SOL. Each alert or answer change adds one to a Brand badge
+  on the toolbar icon, cleared when the popup opens.
+
 ## Risk meter
 
 A token's risk score from 0 to 100, worked out from the checks. One track split into four bands at their real widths:

@@ -77,6 +77,14 @@ const FEATURES = [
   },
 ];
 
+/** New in 0.4: the extension follows the reader's money, and the popup knows their week. Text only until a clip is recorded. */
+const NEW = [
+  { title: "Prices and alerts in your money", text: "The token panel shows the price in your money under the dollar price, and price alerts are set and checked in it (IDR, EUR, NGN, PHP and 16 more). Picking your money in Zolvy sets it in the extension too." },
+  { title: "Your week in the toolbar", text: "With your wallet's public address saved, the popup shows what it is worth in your money, the 7 day change and whether any app can still move your tokens. Once a week a notice says your weekly digest is ready." },
+  { title: "Convert any amount you select", text: "Select $25, 25 EUR, Rp 50.000 or 0.5 SOL on any page, right click and pick Convert with Zolvy: a notice gives it in your money, in dollars and in SOL at CoinGecko's rate." },
+  { title: "A number on the icon", text: "When an alert fires or a watched token's answer changes, the toolbar icon counts it until you open the popup. The popup also links to Get paid, Send money home, Your week, the tax report and the savings plan." },
+];
+
 const STEPS = [
   { title: "Download the file", text: "Tap Download and unzip it. You get a folder called zolvy-check." },
   { title: "Open the extensions page", text: "In Chrome, Edge or Brave, type chrome://extensions in the address bar (edge://extensions in Edge, brave://extensions in Brave) and switch on Developer mode at the top right." },
@@ -166,6 +174,18 @@ export default function Page() {
           </section>
         ))}
       </div>
+
+      <section aria-labelledby="new-title" className="mt-14 rounded-card bg-card p-5">
+        <h2 id="new-title" className="font-display text-[22px] leading-tight font-bold tracking-tight">New in version 0.4</h2>
+        <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {NEW.map((n) => (
+            <li key={n.title} className="min-w-0">
+              <p className="font-semibold">{n.title}</p>
+              <p className="mt-1 text-sm text-muted">{n.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_340px] md:items-start">
         <section id="install" aria-labelledby="steps-title" className="scroll-mt-20 rounded-card bg-card px-5 py-4">
