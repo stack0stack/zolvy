@@ -9,7 +9,8 @@ import { isAddress, SOL_MINT } from "@/lib/address";
 import { exitLevel } from "@/lib/exit";
 import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { getJson } from "@/lib/get-json";
-import { CURRENCIES, isCurrency, money, newTag, payQuery, solanaPayUrl, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
+import { CURRENCIES, isCurrency, money, newTag, payQuery, solanaPayUrl, TOKEN_PROGRAM, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
+import { buildOpenTokenAccount, toBase64 } from "@/lib/keys";
 import { useOrigin, useStoredList, useStoredText } from "@/lib/store";
 import { movedAmount } from "@/lib/tx-watch";
 import { Logo } from "./token-input";
@@ -179,11 +180,7 @@ export function PayMaker() {
           Wallet that receives USDC
           <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={active ? `${shortAddress(active.address)} (your active wallet)` : "Solana wallet address"} spellCheck={false} autoComplete="off" className={`${INPUT} font-mono text-[15px]`} />
         </label>
-        {rates.data?.receiver && !rates.data.receiver.ready && (
-          <p className="mt-2 text-sm text-caution">
-            This wallet has no USDC account yet. Customers can pay with USDC, which opens it. Payments in other tokens work once it has received USDC once.
-          </p>
-        )}
+        {rates.data?.receiver && !rates.data.receiver.ready && <OpenUsdc owner={wallet} onOpened={rates.retry} />}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <label className={LABEL}>
             Price
@@ -234,6 +231,62 @@ export function PayMaker() {
         {current ? <LinkCard link={current} known={known} onPaid={(p) => saved.update((list) => list.map((s) => (s.link.tag === current.tag && s.link.t === current.t ? { ...s, paid: p } : s)))} /> : <HowItWorks />}
         <SavedLinks saved={saved} current={current} onOpen={setCurrent} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * A shop wallet with no USDC account cannot take a swap, so the shop can open one here: the active wallet pays the small
+ * refundable deposit, and the account belongs to the shop wallet.
+ */
+function OpenUsdc({ owner, onOpened }: { owner: string; onOpened: () => void }) {
+  const { active, vault, signAndSend } = useWallet();
+  const receipt = useTxReceipt();
+  const [step, setStep] = useState<{ name: "idle" | "working" } | { name: "error"; message: string }>({ name: "idle" });
+  const locked = active?.kind === "local" && vault !== "open";
+
+  async function open() {
+    if (!active) return;
+    setStep({ name: "working" });
+    try {
+      const hash = await post<{ blockhash: string }>("/api/blockhash", {});
+      const tx = buildOpenTokenAccount(active.address, owner, USDC_MINT, TOKEN_PROGRAM, hash.blockhash);
+      const dry = await post<{ ok: boolean | null; reason?: string }>("/api/simulate", { transaction: toBase64(tx) }).catch(() => ({ ok: null as boolean | null, reason: undefined }));
+      if (dry.ok === false) throw new Error(`${dry.reason ?? "The network rejected this in a dry run."} Nothing was sent.`);
+      const signature = await signAndSend(tx, active.id);
+      const { outcome, answer } = await receipt.follow({
+        kind: "open",
+        doing: "Opening a USDC account for the shop wallet.",
+        done: "The shop wallet can now take payments in any token, checked against the Solana network.",
+        depositNote: "The new USDC account's deposit, paid by this wallet. It belongs to the shop wallet and comes back if the account is closed.",
+        wallet: active.name,
+        owner: active.address,
+        signature,
+        mints: [],
+        lines: () => [{ label: "Opened for", value: shortAddress(owner), good: true }],
+      });
+      if (outcome === "failed") throw new Error(`${answer?.reason ?? "Solana rejected it."} Nothing changed.`);
+      setStep({ name: "idle" });
+      onOpened();
+    } catch (e) {
+      const message = e instanceof Error && e.message.length < 200 ? e.message : "";
+      setStep({ name: "error", message: message || "The wallet did not sign. Nothing changed." });
+    }
+  }
+
+  return (
+    <div className="mt-2 rounded-xl bg-raised p-3 text-sm">
+      <p className="text-caution">This wallet has no USDC account yet, so payments in other tokens cannot reach it. Customers paying with USDC still work, and that opens it.</p>
+      {active && !locked ? (
+        <button type="button" onClick={open} disabled={step.name === "working"} className="press mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 font-semibold disabled:opacity-50">
+          {step.name === "working" && <span aria-hidden="true" className="spinner" />}
+          {step.name === "working" ? "Opening" : `Open its USDC account, about 0.002 SOL from ${active.name}`}
+        </button>
+      ) : (
+        <p className="mt-1 text-muted">{active ? "Unlock your saved wallet in Profile to open it from here." : "Connect a wallet to open it from here, for about 0.002 SOL."}</p>
+      )}
+      {step.name === "error" && <p role="alert" className="mt-2 font-semibold text-down">{step.message}</p>}
+      {receipt.view}
     </div>
   );
 }

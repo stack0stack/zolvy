@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { lamportsToSol, watchTx, type TxAnswer, type TxOutcome } from "@/lib/tx-watch";
 
 /** What the transaction did. It names the receipt once Solana has confirmed it. */
-export type ReceiptKind = "buy" | "sell" | "send" | "pay" | "limit" | "cancel" | "reclaim" | "revoke";
+export type ReceiptKind = "buy" | "sell" | "send" | "pay" | "limit" | "cancel" | "reclaim" | "revoke" | "open";
 /** One line of what happened, as read from the confirmed transaction. good marks what arrived in the wallet. */
 export type ReceiptLine = { label: string; value: string; good?: boolean };
 
@@ -46,6 +46,7 @@ const DONE_TITLE: Record<ReceiptKind, string> = {
   cancel: "Order cancelled",
   reclaim: "SOL reclaimed",
   revoke: "Permissions removed",
+  open: "USDC account opened",
 };
 
 const sol = (v: number) => `${v.toLocaleString("en-US", { maximumSignificantDigits: 4 })} SOL`;

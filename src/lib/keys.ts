@@ -233,3 +233,23 @@ export function buildRevoke(owner: string, accounts: { address: string; program:
   ].flat();
   return Uint8Array.from([1, ...new Array<number>(64).fill(0), ...message]);
 }
+
+/**
+ * Unsigned transaction that opens an owner's standard token account for one token, paid by `payer` (the rent deposit
+ * stays in the new account, which belongs to the owner). Does nothing if the account already exists.
+ */
+export function buildOpenTokenAccount(payer: string, owner: string, mint: string, tokenProgram: string, blockhash: string): Uint8Array {
+  const account = associatedTokenAddress(owner, mint, tokenProgram);
+  const self = payer === owner;
+  // The signer first, then the account that changes, then accounts that are only read. A wallet opening its own account is listed once.
+  const keys = self ? [payer, account, mint, SYSTEM_PROGRAM, tokenProgram, ATA_PROGRAM] : [payer, account, owner, mint, SYSTEM_PROGRAM, tokenProgram, ATA_PROGRAM];
+  const accounts = self ? [0, 1, 0, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
+  const message = [
+    [1, 0, keys.length - 2],
+    [keys.length], ...keys.map((k) => [...base58.decode(k)]),
+    [...base58.decode(blockhash)],
+    [1],
+    [keys.length - 1], [6, ...accounts], [1], [1], // CreateIdempotent
+  ].flat();
+  return Uint8Array.from([1, ...new Array<number>(64).fill(0), ...message]);
+}

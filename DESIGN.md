@@ -296,7 +296,7 @@ the reason in plain words and "Nothing was sent".
 Every transaction Zolvy sends (a swap, a send, a payment, a limit order or its cancel, closing empty accounts) opens a receipt over the
 page, the proof that it went through. "Sent" is never the last word: the receipt asks Solana until the transaction is
 confirmed. While it waits it shows a spinner and "Confirming on Solana". Once confirmed its title names what happened
-("Buy confirmed", "Sell confirmed", "Send confirmed", "Payment sent", "Limit order placed", "Order cancelled", "SOL reclaimed", "Permissions removed") next to a
+("Buy confirmed", "Sell confirmed", "Send confirmed", "Payment sent", "Limit order placed", "Order cancelled", "SOL reclaimed", "Permissions removed", "USDC account opened") next to a
 check on a 15% Up tint, the local time it was confirmed,
 and what left and what arrived in the wallet as read from the confirmed transaction itself, not from the quote, then the
 network fee and any deposit a new account took, with one line on whose account holds it and when it comes back. The transaction's short signature sits under it with a
@@ -318,8 +318,9 @@ USDC. Two screens, one job each.
   it on a phone) a status card with a live dot: "Waiting for payment" until the USDC lands, then a check on a 15% Up tint,
   "Paid", the USDC received, who paid, the local time and "View on Solscan". A second, smaller QR is the Solana Pay code
   for wallet apps that scan to pay with SOL. Links made on this device are listed below with their status, newest first.
-- A shop wallet with no USDC account yet gets one Caution line under the wallet field: swaps cannot pay into it until it
-  has received USDC once; customers paying with USDC still work, and that payment opens the account.
+- A shop wallet with no USDC account yet gets a Raised box under the wallet field: one Caution line (swaps cannot pay into
+  it; customers paying with USDC still work and open it) and "Open its USDC account, about 0.002 SOL from <wallet>", which
+  runs the dry run, asks the active wallet and opens the receipt ("USDC account opened").
 - **Checkout** (`/pay/c`, for the customer). The title is the price in the shop's money and the shop's name ("Pay
   12,50 EUR to Kopi Senja"), then "What for" and what the shop receives ("They receive 13.48 USDC"). Then "Pay with": the
   active wallet's tokens as rows (logo, symbol, what you hold in dollars), USDC and SOL first. Choosing a row quotes it:
