@@ -57,3 +57,16 @@ export function useStoredList<T>(key: string, limit = 50) {
   const update = useCallback((change: (current: T[]) => T[]) => save(change(read<T>(key))), [key, save]);
   return { list, update, ready };
 }
+
+/** One short text kept in localStorage (a chosen money, say), shared by every component that reads the same key. Null until read. */
+export function useStoredText(key: string): [string | null, (value: string) => void] {
+  const value = useSyncExternalStore(subscribe, () => localStorage.getItem(key), () => null);
+  const set = useCallback(
+    (next: string) => {
+      localStorage.setItem(key, next);
+      listeners.forEach((fn) => fn());
+    },
+    [key],
+  );
+  return [value, set];
+}

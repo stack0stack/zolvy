@@ -1,0 +1,45 @@
+"use client";
+
+import { useCallback } from "react";
+import { usd } from "@/lib/format";
+import { CURRENCIES, isCurrency, money, type CurrencyCode } from "@/lib/pay";
+import { useStoredText } from "@/lib/store";
+import { useLoad } from "./use-load";
+
+type Rates = { rates: Partial<Record<CurrencyCode, number>> };
+
+/**
+ * The reader's own money for pages that sum things up (digest, tax). Dollars by default; any other choice is kept on
+ * this device and converted at CoinGecko's live rate.
+ */
+export function useLocalMoney() {
+  const [saved, save] = useStoredText("zolvy:money");
+  const cur: CurrencyCode = isCurrency(saved) ? saved : "USD";
+  const rates = useLoad<Rates>(cur === "USD" ? null : "/api/pay/rates", 120_000);
+  const per = cur === "USD" ? 1 : rates.data?.rates[cur] && rates.data.rates.USD ? rates.data.rates[cur]! / rates.data.rates.USD! : null;
+  const setCur = useCallback((c: CurrencyCode) => save(c), [save]);
+  const fmt = useCallback(
+    (value: number | null | undefined) => {
+      if (value == null || !Number.isFinite(value)) return "No price";
+      if (cur === "USD" || per == null) return usd(value).replace("-", "\u2212");
+      return money(value * per, cur).replace("-", "\u2212");
+    },
+    [cur, per],
+  );
+  return { cur, setCur, fmt, per, ready: per != null };
+}
+
+export function MoneySelect({ cur, onChange, className = "" }: { cur: CurrencyCode; onChange: (c: CurrencyCode) => void; className?: string }) {
+  return (
+    <label className={`flex items-center gap-2 text-sm font-semibold ${className}`}>
+      Show in
+      <select value={cur} onChange={(e) => onChange(e.target.value as CurrencyCode)} className="min-h-11 rounded-full border border-line bg-card px-3 text-base">
+        {[...CURRENCIES].sort((a, b) => (a.code === "USD" ? -1 : b.code === "USD" ? 1 : 0)).map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.code}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
