@@ -12,6 +12,7 @@ import { shareMeta, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { Shell } from "@/components/nav";
 import { WalletProvider } from "@/components/wallet-provider";
 import { WeekNotice } from "@/components/week-home";
+import { MoneySync } from "@/components/local-money";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <WeekNotice />
           </Suspense>
+          <MoneySync />
           <QuickBuySheet />
         </WalletProvider>
         <ViewChooser />

@@ -103,6 +103,21 @@
     if (a >= 1e3) return `${sign}$${(a / 1e3).toFixed(1)}K`;
     return `${sign}$${a.toFixed(2)}`;
   }
+  /** How people who use each money write it. Kept in step with src/lib/pay.ts in the app. */
+  const LOCALE = { EUR: "en-IE", GBP: "en-GB", CAD: "en-US", AUD: "en-US", MYR: "ms-MY", NGN: "en-NG", PHP: "en-PH", USD: "en-US", IDR: "id-ID", SGD: "en-US", INR: "en-IN", JPY: "en-US", BRL: "pt-BR", MXN: "en-US", THB: "th-TH", VND: "vi-VN", ZAR: "en-ZA", TRY: "tr-TR", KRW: "ko-KR", CHF: "de-CH" };
+  const WHOLE = new Set(["IDR", "VND", "JPY", "KRW"]);
+  /** A price in the reader's money: Rp 3.731, or four significant digits under one unit. */
+  function fiat(v, cur = "USD") {
+    if (!fin(v)) return "No data";
+    if (cur === "USD") return usd(v);
+    const n = Number(v);
+    const opts = Math.abs(n) >= 1 ? { maximumFractionDigits: WHOLE.has(cur) ? 0 : 2 } : { maximumSignificantDigits: 4 };
+    try {
+      return new Intl.NumberFormat(LOCALE[cur] || "en-US", { style: "currency", currency: cur, ...opts }).format(n);
+    } catch {
+      return `${n} ${cur}`;
+    }
+  }
   const signed = (v) => (!fin(v) ? "No data" : Number(v) > 0 ? `+${money(v)}` : money(v));
   const pct = (v, d = 1) => (!fin(v) ? "No data" : `${Number(v) > 0 ? "+" : Number(v) < 0 ? "−" : ""}${Math.abs(Number(v)).toFixed(d)}%`);
   const tone = (v) => (!fin(v) ? "" : Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "");
@@ -119,7 +134,7 @@
     if (m < 24) return `${Math.round(m)} months`;
     return `${(d / 365).toFixed(1)} years`;
   }
-  const short = (a) => `${String(a).slice(0, 4)}…${String(a).slice(-4)}`;
+  const short = (a) => `${String(a).slice(0, 4)}...${String(a).slice(-4)}`;
   /** Bold, short lists and paragraphs from the AI answer, with everything else kept as text. */
   function prose(text) {
     const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n/);
@@ -525,7 +540,7 @@
   // ---------------------------------------------------------------- the view for one address
   const GROUPS = [["exit", "Can you get out?"], ["control", "Who controls it?"], ["crowd", "Is anyone there?"], ["price", "What is the price doing?"], ["project", "Who is behind it?"]];
   const BANDS = [["var(--up)", 12, "Low"], ["var(--caution)", 23, "Moderate"], ["var(--down)", 30, "High"], ["var(--down)", 35, "Severe"]];
-  const STATUS = { ok: "✓", warn: "!", bad: "✕", nodata: "–" };
+  const STATUS = { ok: "✓", warn: "!", bad: "✕", nodata: "?" };
   // "all" is the token's whole price record, from its first candle to now. The rest are candle sizes.
   const TFS = ["all", "5m", "15m", "1h", "4h", "1d"];
   const TF_NAME = { all: "All" };
@@ -537,7 +552,7 @@
    * and links into Zolvy), a wallet, or what else the address is. close and back add those buttons.
    */
   function mount(el, { address, item = null, close = null, back = null, minimize = null, onItem = null, tab = "check", note = null }) {
-    const s = { address, item, full: null, wallet: null, tab, tf: "all", candles: new Map(), watch: null, open: new Set(), trade: { side: "buy", unit: "SOL", amount: "0.1", pct: null, wallet: undefined, bal: null, quote: null, quoting: false } };
+    const s = { address, item, full: null, wallet: null, money: null, tab, tf: "all", candles: new Map(), watch: null, open: new Set(), trade: { side: "buy", unit: "SOL", amount: "0.1", pct: null, wallet: undefined, bal: null, quote: null, quoting: false } };
     let talk = null;
     let alive = true;
     let quoteTimer = null;
@@ -545,6 +560,11 @@
 
     const head = (inner) => `<header class="hd">${back ? `<button class="ib" type="button" data-act="back" aria-label="Back">${ICON.back}</button>` : ""}${inner}${minimize ? `<button class="ib" type="button" data-act="min" aria-label="Minimize or bring back">${ICON.min}${ICON.restore}</button>` : ""}${close ? `<button class="ib" type="button" data-act="close" aria-label="Close">${ICON.x}</button>` : ""}</header>`;
     const plainHead = (title, sub) => head(`${LOGO}<div class="who"><div class="sym">${esc(title)}</div><div class="px muted mono" style="font-size:12px">${esc(sub)}</div></div><button class="ib" type="button" data-act="copy" aria-label="Copy the address">${ICON.copy}</button>`);
+
+    /** The reader's money, when it is not dollars and its rate is known. */
+    const cur = () => (s.money?.cur && s.money.cur !== "USD" && fin(s.money.per) ? s.money.cur : "USD");
+    const per = () => (cur() === "USD" ? 1 : Number(s.money.per));
+    const local = (price) => (cur() !== "USD" && fin(price) ? fiat(Number(price) * per(), cur()) : "");
 
     function render() {
       if (!alive) return;
@@ -580,7 +600,7 @@
       const t = s.full?.token;
       const change = t?.pool?.change?.h24 ?? it.change24h;
       el.innerHTML = `${head(`${it.image ? `<img class="av" src="${esc(it.image)}" alt="">` : `<span class="av"></span>`}
-          <div class="who"><div class="sym">${esc(it.symbol)}<span class="nm">${esc(it.name)}</span></div><div class="px">${usd(t?.price ?? it.price)} <span class="${tone(change)}">${pct(change)}</span> <span class="muted" style="font-weight:500">24h</span></div></div>
+          <div class="who"><div class="sym">${esc(it.symbol)}<span class="nm">${esc(it.name)}</span></div><div class="px">${usd(t?.price ?? it.price)} <span class="${tone(change)}">${pct(change)}</span> <span class="muted" style="font-weight:500">24h</span></div>${local(t?.price ?? it.price) ? `<div class="muted" style="font-size:12px">About ${esc(local(t?.price ?? it.price))}</div>` : ""}</div>
           <span class="mini-v ${(s.full?.verdict ?? it.verdict).level}">${MARK[(s.full?.verdict ?? it.verdict).level]} ${esc((s.full?.verdict ?? it.verdict).label)} <span class="muted">${(s.full?.verdict ?? it.verdict).score}</span></span>
           <button class="ib" type="button" data-act="watch" aria-pressed="${Boolean(s.watch)}" aria-label="${s.watch ? "Stop watching" : "Watch"} ${esc(it.symbol)}">${s.watch ? ICON.starOn : ICON.star}</button>`)}
         <div class="tabs" role="tablist">${[["check", "Check"], ["chart", "Chart"], ["trade", "Trade"], ["ask", "Ask"], ["more", "Alerts and more"]].map(([id, name]) => `<button class="tab" type="button" role="tab" data-tab="${id}" aria-selected="${s.tab === id}">${name}</button>`).join("")}</div>
@@ -875,7 +895,12 @@
     function moreTab() {
       const a = esc(s.item.address);
       const w = s.watch || {};
-      const price = s.full?.token?.price ?? s.item.price;
+      const usdPrice = s.full?.token?.price ?? s.item.price;
+      const c = cur();
+      const price = fin(usdPrice) ? Number(usdPrice) * per() : null;
+      // An alert saved in another money than the one chosen now is shown as it was saved, and replaced when saved again.
+      const same = (w.cur || "USD") === c;
+      const kept = !same && (fin(w.above) || fin(w.below)) ? `Saved in ${w.cur || "USD"}: ${[fin(w.above) ? `above ${fiat(w.above, w.cur || "USD")}` : "", fin(w.below) ? `below ${fiat(w.below, w.cur || "USD")}` : ""].filter(Boolean).join(", ")}. Saving again sets them in ${c}.` : "";
       const places = [
         ["The full check", `/t/${a}#checks`, "Every check with the numbers behind it"],
         ["Chart and live trades", `/t/${a}#chart`, "Candles, the latest buys and sells"],
@@ -888,15 +913,16 @@
       ];
       return `<h3 class="sec" style="margin-top:0">Alerts on this computer</h3>
         <p class="note" style="margin-top:0">A notice pops up while the browser is open. Setting one also adds ${esc(s.item.symbol)} to your watchlist.</p>
-        <label class="lab" for="zab">When the price goes above</label>
-        <div class="row"><input class="in" id="zab" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(usd(price))}" value="${fin(w.above) ? esc(w.above) : ""}"></div>
+        ${kept ? `<p class="note">${esc(kept)}</p>` : ""}
+        <label class="lab" for="zab">When the price goes above${c !== "USD" ? `, in ${c}` : ""}</label>
+        <div class="row"><input class="in" id="zab" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(fiat(price, c))}" value="${same && fin(w.above) ? esc(w.above) : ""}"></div>
         <div class="pills">${[["+10%", 1.1], ["+25%", 1.25], ["+50%", 1.5], ["×2", 2]].map(([n, f]) => `<button class="pp" type="button" data-set="zab" data-f="${f}">${n}</button>`).join("")}</div>
-        <label class="lab" for="zbe">When the price goes below</label>
-        <div class="row"><input class="in" id="zbe" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(usd(price))}" value="${fin(w.below) ? esc(w.below) : ""}"></div>
+        <label class="lab" for="zbe">When the price goes below${c !== "USD" ? `, in ${c}` : ""}</label>
+        <div class="row"><input class="in" id="zbe" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(fiat(price, c))}" value="${same && fin(w.below) ? esc(w.below) : ""}"></div>
         <div class="pills">${[["−10%", 0.9], ["−25%", 0.75], ["−50%", 0.5]].map(([n, f]) => `<button class="pp" type="button" data-set="zbe" data-f="${f}">${n}</button>`).join("")}</div>
         <div class="sw" style="margin-top:8px"><span id="zchg">When the answer changes, for example from Clear to Slow down</span><button class="switch" type="button" role="switch" aria-labelledby="zchg" aria-checked="${s.watch ? w.changes !== false : true}" data-act="changes"><i></i></button></div>
         <div class="acts"><button class="btn main" type="button" data-act="alert">Save alerts</button>${s.watch && (fin(w.above) || fin(w.below)) ? `<button class="btn alt" type="button" data-act="clear-alerts">Remove price alerts</button>` : ""}</div>
-        <p class="note" data-alert-note></p>
+        <p class="note" data-alert-note>${c !== "USD" ? `Prices in ${c} at CoinGecko's rate, checked every minute. Change the money in Settings.` : ""}</p>
         <h3 class="sec">Open in Zolvy</h3>
         <ul class="list">${places.map(([name, path, sub]) => `<li><button class="lr" type="button" data-open="${path}"><span class="grow"><b>${name}</b><span class="sub">${sub}</span></span>${ICON.chev}</button></li>`).join("")}</ul>
         <h3 class="sec">Token address</h3>
@@ -941,6 +967,13 @@
     }
 
     async function load(force = false) {
+      if (!s.money) {
+        void api("money").then((m) => {
+          if (!alive || !m?.ok) return;
+          s.money = m;
+          render();
+        });
+      }
       if (!s.item || s.item.error || force) {
         s.item = null;
         render();
@@ -1041,7 +1074,7 @@
         return;
       }
       if (d.set) {
-        const price = Number(s.full?.token?.price ?? s.item.price);
+        const price = Number(s.full?.token?.price ?? s.item.price) * per();
         if (fin(price)) el.querySelector(`#${d.set}`).value = String(Number((price * Number(d.f)).toPrecision(4)));
         return;
       }
@@ -1098,11 +1131,13 @@
       }
       if (act === "alert" || act === "clear-alerts") {
         const num = (id) => {
-          const raw = String(el.querySelector(id)?.value || "").replace(/[$,\s]/g, "");
+          // Rupiah, dong, yen and won have no cents, so any dot or comma there is a thousands mark (4.000 is four thousand).
+          const typed = String(el.querySelector(id)?.value || "").replace(/[$\s]/g, "");
+          const raw = WHOLE.has(cur()) ? typed.replace(/[.,]/g, "") : typed.replace(",", ".");
           const v = Number(raw);
           return raw && Number.isFinite(v) && v > 0 ? v : null;
         };
-        const patch = act === "clear-alerts" ? { above: null, below: null } : { above: num("#zab"), below: num("#zbe"), changes: el.querySelector('[data-act="changes"]').getAttribute("aria-checked") === "true" };
+        const patch = act === "clear-alerts" ? { above: null, below: null } : { above: num("#zab"), below: num("#zbe"), cur: cur(), changes: el.querySelector('[data-act="changes"]').getAttribute("aria-checked") === "true" };
         const r = await api("watch-set", { item: s.item, patch });
         if (r.ok) s.watch = r.item;
         render();
@@ -1122,5 +1157,5 @@
     return handle;
   }
 
-  globalThis.ZolvyUI = { isKey, keysIn, NOT_A_TOKEN, KEY_RE, api, open, copy, esc, usd, money, pct, tone, count, short, prose, MARK, LOGO, ICON, CSS, CHIP_CSS, KIND, chipLabel, pillLabel, chat, mount, openHere: null };
+  globalThis.ZolvyUI = { isKey, keysIn, NOT_A_TOKEN, KEY_RE, api, open, copy, esc, usd, money, fiat, LOCALE, pct, tone, count, short, prose, MARK, LOGO, ICON, CSS, CHIP_CSS, KIND, chipLabel, pillLabel, chat, mount, openHere: null };
 })();

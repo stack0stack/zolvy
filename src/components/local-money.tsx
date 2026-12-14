@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { usd } from "@/lib/format";
 import { CURRENCIES, isCurrency, money, moneyPrice, type CurrencyCode } from "@/lib/pay";
 import { useStoredText } from "@/lib/store";
@@ -27,6 +27,20 @@ export function useLocalMoney() {
     [cur, per],
   );
   return { cur, setCur, fmt, per, ready: per != null };
+}
+
+/**
+ * Puts the reader's money on the page's root element, where the Zolvy Check extension reads it, so its prices and alerts
+ * use the same money. Mounted once in the layout.
+ */
+export function MoneySync() {
+  const [saved] = useStoredText("zolvy:money");
+  useEffect(() => {
+    const html = document.documentElement;
+    if (isCurrency(saved)) html.dataset.zolvyMoney = saved;
+    else delete html.dataset.zolvyMoney;
+  }, [saved]);
+  return null;
 }
 
 /** A token price again in the reader's money, under the dollar price, when their money is not dollars. */

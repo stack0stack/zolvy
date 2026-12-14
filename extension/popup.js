@@ -1,7 +1,7 @@
 // Zolvy Check popup: check an address or a name, the addresses on this page, the watchlist with
 // alerts, what is trending, Ask Zolvy and the settings. Reads go through the background worker.
 const UI = globalThis.ZolvyUI;
-const { api, esc, usd, pct, tone, money, MARK, ICON } = UI;
+const { api, esc, usd, pct, tone, money, fiat, MARK, ICON } = UI;
 document.head.insertAdjacentHTML("beforeend", `<style>${UI.CSS}</style>`);
 
 const main = document.getElementById("main");
@@ -46,15 +46,51 @@ function showToken(address, startTab) {
 }
 
 // ---------------------------------------------------------------- Check
+const TOOLS = [["/pay", "Get paid"], ["/remit", "Send money home"], ["/digest", "Your week"], ["/tax", "Tax report"], ["/save", "Savings plan"]];
+
+/**
+ * With a wallet saved in Settings, the top of Check shows its week (worth now in the reader's money and the 7 day change)
+ * and whether any app can still move its tokens. Both come from Zolvy and are kept a few minutes.
+ */
+async function drawYou() {
+  const box = document.getElementById("you");
+  if (!box || !settings.wallet) return;
+  box.innerHTML = `<div class="box"><span class="sk" style="height:18px;width:60%"></span><span class="sk" style="height:14px;margin-top:8px"></span></div>`;
+  const [d, m, p] = await Promise.all([api("digest"), api("money"), api("permissions")]);
+  if (!document.getElementById("you")) return;
+  const dg = d.ok ? d.digest : null;
+  if (!dg) {
+    box.innerHTML = "";
+    return;
+  }
+  const cur = m.ok && m.cur && m.per ? m.cur : "USD";
+  const per = cur === "USD" ? 1 : m.per;
+  const change = dg.valueUsd != null && dg.weekAgoUsd ? dg.valueUsd - dg.weekAgoUsd : null;
+  const changeText = change == null ? "" : `${change >= 0 ? "+" : "\u2212"}${fiat(Math.abs(change) * per, cur)} (${pct((change / dg.weekAgoUsd) * 100)}) in 7 days`;
+  const trades = dg.week ? dg.week.buys + dg.week.sells : 0;
+  const perm = p.ok && p.found ? p.found.rows.length : null;
+  box.innerHTML = `<div class="box">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><b>Your week</b><span class="sub">${esc(UI.short(settings.wallet))}</span></div>
+    <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(fiat(dg.valueUsd != null ? dg.valueUsd * per : null, cur))}</div>
+    ${changeText ? `<div class="${tone(change)}" style="font-weight:600">${esc(changeText)}</div>` : ""}
+    <p class="note" style="margin-top:6px">${trades ? `${trades} token trade${trades === 1 ? "" : "s"} this week.` : "No token trades this week."} ${perm == null ? "" : perm === 0 ? "No app can move your tokens." : `<b class="slow">${perm} app${perm === 1 ? "" : "s"} can still move your tokens.</b>`}</p>
+    <div class="acts"><button class="btn alt" type="button" data-tool="/digest?address=${esc(settings.wallet)}">Read your week</button>${perm ? `<button class="btn alt" type="button" data-tool="/permissions">Check permissions</button>` : ""}</div>
+  </div>`;
+}
+
 async function drawCheck() {
   main.innerHTML = `<div class="pane">
     <label class="lab" for="q" style="margin-top:0">Token or wallet address, or a name</label>
     <form id="qf" class="row"><input id="q" class="in" autocomplete="off" spellcheck="false" placeholder="Paste an address or type BONK"><button class="btn main" type="submit">Check</button></form>
     <p id="hint" class="note hint" hidden></p>
     <ul id="results" class="list results"></ul>
+    <div id="you"></div>
     <div id="here"></div>
     <div id="recent"></div>
+    <h3 class="sec">Money tools in Zolvy</h3>
+    <div class="pills">${TOOLS.map(([path, name]) => `<button class="pp" type="button" data-tool="${path}">${name}</button>`).join("")}</div>
   </div>`;
+  void drawYou();
   const q = document.getElementById("q");
   q.focus();
   let n = 0;
@@ -123,7 +159,7 @@ async function drawWatch() {
     box.innerHTML = `<ul class="list">${watch
       .map((w) => {
         const it = items?.find((i) => (i.query || i.address) === w.address);
-        const alerts = [w.above != null ? `above ${usd(w.above)}` : "", w.below != null ? `below ${usd(w.below)}` : ""].filter(Boolean).join(", ");
+        const alerts = [w.above != null ? `above ${fiat(w.above, w.cur || "USD")}` : "", w.below != null ? `below ${fiat(w.below, w.cur || "USD")}` : ""].filter(Boolean).join(", ");
         const sub = it?.found ? `${usd(it.price)} · <span class="${tone(it.change24h)}">${pct(it.change24h)}</span>${alerts ? ` · ${esc(alerts)}` : ""}` : alerts ? esc(`Alert ${alerts}`) : "";
         return row({ address: w.address, symbol: w.symbol, image: w.image, sub }, verdictTag(it?.found ? it.verdict : w.level ? { level: w.level, label: w.label, score: w.score } : null));
       })
@@ -204,7 +240,10 @@ async function drawSet() {
   main.innerHTML = `<div class="pane">
     <h3 class="sec" style="margin-top:0">Your wallet</h3>
     <form id="wf" class="row"><input id="wallet" class="in mono" autocomplete="off" spellcheck="false" placeholder="Your Solana wallet address" aria-label="Your Solana wallet address" value="${esc(settings.wallet || "")}"><button class="btn alt" type="submit">Save</button></form>
-    <p id="wnote" class="note">Only the public address, to show your SOL and token balance in Trade. Opening Zolvy with your wallet connected fills it in by itself.</p>
+    <p id="wnote" class="note">Only the public address, to show your SOL and token balance in Trade, your week and whether any app can move your tokens. Opening Zolvy with your wallet connected fills it in by itself.</p>
+    <h3 class="sec">Your money</h3>
+    <select id="cur" class="in" aria-label="Your money">${Object.keys(UI.LOCALE).sort((a, b) => (a === "USD" ? -1 : b === "USD" ? 1 : 0)).map((c) => `<option value="${c}" ${c === (settings.cur || "USD") ? "selected" : ""}>${c}</option>`).join("")}</select>
+    <p id="cnote" class="note">Prices in the token panel, price alerts and your week use this money, at CoinGecko's rate. Picking your money in Zolvy sets it here too.</p>
     <h3 class="sec">Where the Zolvy button shows</h3>
     ${sw("everywhere", "Next to every Solana address, on every site", settings.everywhere !== false, "Off: only on X, pump.fun, GMGN, DEX Screener, Birdeye and other token sites")}
     ${host ? sw("site", `On ${esc(host)}`, !settings.off?.[host]) : ""}
@@ -226,6 +265,10 @@ async function drawSet() {
     if (r.ok) settings = r.settings;
     return r;
   };
+  document.getElementById("cur").addEventListener("change", async (e) => {
+    const r = await save({ cur: e.target.value });
+    document.getElementById("cnote").textContent = r.ok ? `Saved. New price alerts are set in ${e.target.value}.` : r.error;
+  });
   document.getElementById("wf").addEventListener("submit", async (e) => {
     e.preventDefault();
     const w = document.getElementById("wallet").value.trim();
@@ -322,6 +365,8 @@ document.querySelector(".tabs").addEventListener("click", (e) => {
   draw();
 });
 main.addEventListener("click", async (e) => {
+  const tool = e.target.closest("[data-tool]");
+  if (tool && !tool.closest(".view")) return UI.openHere(tool.dataset.tool);
   const t = e.target.closest("[data-address],[data-pick],[data-only]");
   if (!t || t.closest(".view")) return;
   if (t.dataset.only != null) {
@@ -338,6 +383,7 @@ main.addEventListener("click", async (e) => {
 });
 document.getElementById("open-zolvy").addEventListener("click", () => UI.openHere("/"));
 
+void api("seen");
 (async () => {
   const r = await api("settings");
   if (r.ok) settings = r.settings;

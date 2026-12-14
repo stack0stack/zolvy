@@ -7,7 +7,7 @@
 const EDGE = /\bEdg\//.test(navigator.userAgent);
 const LIVE = "https://zolvy-production.up.railway.app";
 const LOCAL = "http://localhost:3000";
-const DEFAULTS = { server: LIVE, everywhere: true, auto: true, openIn: EDGE ? "tab" : "side", off: {}, wallet: "", dev: false };
+const DEFAULTS = { server: LIVE, everywhere: true, auto: true, openIn: EDGE ? "tab" : "side", off: {}, wallet: "", dev: false, cur: "USD" };
 const FRESH_MS = 3 * 60_000;
 const STALE_MS = 30 * 60_000;
 const SOL = "So11111111111111111111111111111111111111112";
@@ -58,6 +58,30 @@ async function getJson(path) {
 }
 
 const current = async () => live || (await settings()).server;
+
+// ---------------------------------------------------------------- the reader's money
+/** Money the reader can pick, and how people who use it write it. Kept in step with src/lib/pay.ts in the app. */
+const MONEY = { EUR: "en-IE", GBP: "en-GB", CAD: "en-US", AUD: "en-US", MYR: "ms-MY", NGN: "en-NG", PHP: "en-PH", USD: "en-US", IDR: "id-ID", SGD: "en-US", INR: "en-IN", JPY: "en-US", BRL: "pt-BR", MXN: "en-US", THB: "th-TH", VND: "vi-VN", ZAR: "en-ZA", TRY: "tr-TR", KRW: "ko-KR", CHF: "de-CH" };
+const WHOLE = new Set(["IDR", "VND", "JPY", "KRW"]);
+/** A price in a money: Rp 3.731, EUR 0.2025, with four significant digits under one unit. */
+function fiat(v, cur = "USD") {
+  if (v == null || !Number.isFinite(Number(v))) return "no price";
+  const n = Number(v);
+  const opts = Math.abs(n) >= 1 ? { maximumFractionDigits: WHOLE.has(cur) ? 0 : 2 } : { maximumSignificantDigits: 4 };
+  try {
+    return new Intl.NumberFormat(MONEY[cur] || "en-US", { style: "currency", currency: cur, ...opts }).format(n);
+  } catch {
+    return `${n} ${cur}`;
+  }
+}
+/** CoinGecko's rates from Zolvy, kept for two minutes: one USDC, and one SOL, in every money. */
+const rates = () => remembered("rates", 120_000, () => getJson("/api/pay/rates"));
+/** How much of a money one US dollar is, or null when the rate is not known right now. */
+async function perUsd(cur) {
+  if (!cur || cur === "USD") return 1;
+  const r = await rates().catch(() => null);
+  return r?.rates?.[cur] && r?.rates?.USD ? r.rates[cur] / r.rates.USD : null;
+}
 
 // ---------------------------------------------------------------- checks, kept between worker restarts
 async function check(addresses, force = false) {
@@ -189,17 +213,22 @@ async function watchTick() {
   if (priced.length) {
     const json = await getJson(`/api/prices?addresses=${priced.map((w) => w.address).join(",")}`).catch(() => null);
     for (const w of priced) {
-      const price = json?.prices?.[w.address]?.price;
-      if (price == null) continue;
+      const usdPrice = json?.prices?.[w.address]?.price;
+      // An alert set in the reader's money is compared in that money, at CoinGecko's rate right now.
+      const per = await perUsd(w.cur);
+      if (usdPrice == null || per == null) continue;
+      const price = usdPrice * per;
       if (w.above != null && price >= w.above) {
-        notify(`p:${w.address}:${Date.now()}`, `${w.symbol} went above your price`, `It is at $${price} now. Your alert was $${w.above}.`);
+        notify(`p:${w.address}:${Date.now()}`, `${w.symbol} went above your price`, `It is at ${fiat(price, w.cur)} now. Your alert was ${fiat(w.above, w.cur)}.`);
         w.above = null;
         changed = true;
+        await bumpBadge();
       }
       if (w.below != null && price <= w.below) {
-        notify(`p:${w.address}:${Date.now()}`, `${w.symbol} fell below your price`, `It is at $${price} now. Your alert was $${w.below}.`);
+        notify(`p:${w.address}:${Date.now()}`, `${w.symbol} fell below your price`, `It is at ${fiat(price, w.cur)} now. Your alert was ${fiat(w.below, w.cur)}.`);
         w.below = null;
         changed = true;
+        await bumpBadge();
       }
     }
   }
@@ -213,6 +242,7 @@ async function watchTick() {
         if (!w || !item.found) continue;
         if (w.level && item.verdict.level !== w.level) {
           notify(`v:${w.address}:${Date.now()}`, `${w.symbol} is now ${item.verdict.label}`, `It was ${w.label}. ${item.verdict.summary}`);
+          await bumpBadge();
         }
         if (w.level !== item.verdict.level || w.score !== item.verdict.score) changed = true;
         Object.assign(w, { level: item.verdict.level, label: item.verdict.label, score: item.verdict.score });
@@ -222,12 +252,52 @@ async function watchTick() {
   if (changed) await chrome.storage.local.set({ watch });
 }
 
+/** A number on the toolbar icon for notices the reader has not looked at yet. Opening the popup clears it. */
+async function bumpBadge() {
+  const { unseen = 0 } = await chrome.storage.local.get({ unseen: 0 });
+  await chrome.storage.local.set({ unseen: unseen + 1 });
+  await chrome.action.setBadgeBackgroundColor({ color: "#2B3FE0" });
+  await chrome.action.setBadgeText({ text: String(Math.min(unseen + 1, 99)) });
+}
+async function clearBadge() {
+  await chrome.storage.local.set({ unseen: 0 });
+  await chrome.action.setBadgeText({ text: "" });
+}
+
+/** This week, named by its Monday: a new weekly digest is ready each Monday. */
+function weekKey(now = new Date()) {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+/** Once a week, for the wallet saved in Settings: a notice that the weekly digest is ready, with the week's change. */
+async function digestTick() {
+  const { wallet, cur } = await settings();
+  if (!wallet) return;
+  const week = weekKey();
+  const { digestWeek } = await chrome.storage.local.get({ digestWeek: "" });
+  if (digestWeek === week) return;
+  const d = await getJson(`/api/digest?address=${wallet}`).catch(() => null);
+  if (!d) return;
+  const per = await perUsd(cur);
+  const change = d.valueUsd != null && d.weekAgoUsd ? d.valueUsd - d.weekAgoUsd : null;
+  const line = change == null || per == null ? "What your wallet is worth, what moved it and what you traded, in plain words." : `Your wallet is ${change >= 0 ? "up" : "down"} ${fiat(Math.abs(change) * per, cur)} on a week ago. See what moved it.`;
+  notify(`d:${wallet}:${Date.now()}`, "Your weekly digest is ready", line);
+  await chrome.storage.local.set({ digestWeek: week });
+  await bumpBadge();
+}
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "watch") void watchTick();
+  if (alarm.name === "digest") void digestTick();
 });
 chrome.notifications.onClicked.addListener(async (id) => {
-  const address = id.split(":")[1];
-  if (address) chrome.tabs.create({ url: `${await current()}/t/${address}` });
+  const [kind, address] = id.split(":");
+  const base = await current();
+  if (kind === "d" && address) chrome.tabs.create({ url: `${base}/digest?address=${address}` });
+  else if (kind === "c") chrome.tabs.create({ url: `${base}/convert` });
+  else if (address) chrome.tabs.create({ url: `${base}/t/${address}` });
   chrome.notifications.clear(id);
 });
 
@@ -256,17 +326,78 @@ function openZolvy(path, tab, reply) {
 function addMenu() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: "zolvy-check", title: "Check on Zolvy", contexts: ["selection", "link"] });
+    chrome.contextMenus.create({ id: "zolvy-convert", title: "Convert with Zolvy", contexts: ["selection"] });
   });
 }
 chrome.runtime.onInstalled.addListener(() => {
   addMenu();
+  chrome.alarms.create("digest", { periodInMinutes: 360, delayInMinutes: 1 });
   chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false }).catch(() => {});
   void watchlist().then(saveWatch);
 });
-chrome.runtime.onStartup.addListener(() => void watchlist().then(saveWatch));
+chrome.runtime.onStartup.addListener(() => {
+  void watchlist().then(saveWatch);
+  chrome.alarms.create("digest", { periodInMinutes: 360, delayInMinutes: 1 });
+});
+
+/**
+ * Reads an amount of money out of selected text: "$25.40", "25 EUR", "Rp 50.000", "0.5 SOL", "1.2k usdc". Returns the
+ * amount and its unit (a money code or SOL), or null.
+ */
+const SIGNS = { $: "USD", "\u20ac": "EUR", "\u00a3": "GBP", "\u20b1": "PHP", "\u20a6": "NGN", "\u00a5": "JPY", "\u20a9": "KRW", "\u0e3f": "THB", "\u20b9": "INR", rp: "IDR", rm: "MYR", "r$": "BRL" };
+function readAmount(text) {
+  const t = String(text).trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
+  const m = t.match(/^(rp|rm|r\$|[$\u20ac\u00a3\u20b1\u20a6\u00a5\u20a9\u0e3f\u20b9])?\s*([\d.,]+)\s*(k|m|b)?\s*([a-z]{3,4})?$/i);
+  if (!m) return null;
+  const [, sign, digits, scale, code] = m;
+  let unit = sign ? SIGNS[sign] : code ? code.toUpperCase() : "USD";
+  if (unit === "USDC" || unit === "USDT") unit = "USD";
+  if (!(unit in MONEY) && unit !== "SOL") return null;
+  // With both marks, the last one is the decimal mark (1,234.56 or 1.234,56). With one kind, groups of three are thousands
+  // (Rp 50.000, 2,000,000), and so is any mark in a money with no cents; otherwise it is the decimal mark (12,50 or 0.5).
+  let clean = digits;
+  const last = Math.max(digits.lastIndexOf("."), digits.lastIndexOf(","));
+  if (digits.includes(".") && digits.includes(",")) clean = `${digits.slice(0, last).replace(/[.,]/g, "")}.${digits.slice(last + 1)}`;
+  else if (WHOLE.has(unit) || /^\d{1,3}([.,]\d{3})+$/.test(digits)) clean = digits.replace(/[.,]/g, "");
+  else clean = digits.replace(",", ".");
+  let amount = Number(clean);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  amount *= scale === "k" ? 1e3 : scale === "m" ? 1e6 : scale === "b" ? 1e9 : 1;
+  return { amount, unit };
+}
+
+/** Right click on a selected amount: what it is in the reader's money, in dollars and in SOL, as a notice. */
+async function convertSelection(text) {
+  const found = readAmount(text);
+  if (!found) {
+    notify(`c:x:${Date.now()}`, "Zolvy could not read an amount there", "Select a number with its money or SOL, like $25, 25 EUR, Rp 50.000 or 0.5 SOL.");
+    return;
+  }
+  const { cur } = await settings();
+  const r = await rates().catch(() => null);
+  const usdcIn = (c) => (c === "USD" ? 1 : r?.rates?.[c]);
+  const solUsd = r?.sol?.USD;
+  if (!r || !solUsd) {
+    notify(`c:x:${Date.now()}`, "The rates did not load", "Zolvy could not reach CoinGecko's rates just now. Try again in a moment.");
+    return;
+  }
+  const usd = found.unit === "SOL" ? found.amount * solUsd : usdcIn(found.unit) ? found.amount / usdcIn(found.unit) : null;
+  if (usd == null) return;
+  const parts = [];
+  const mine = cur && cur !== "USD" && cur !== found.unit && usdcIn(cur) ? fiat(usd * usdcIn(cur), cur) : null;
+  if (mine) parts.push(mine);
+  if (found.unit !== "USD") parts.push(fiat(usd, "USD"));
+  if (found.unit !== "SOL") parts.push(`${(usd / solUsd).toLocaleString("en-US", { maximumSignificantDigits: 5 })} SOL`);
+  const from = found.unit === "SOL" ? `${found.amount.toLocaleString("en-US", { maximumSignificantDigits: 8 })} SOL` : fiat(found.amount, found.unit);
+  notify(`c:x:${Date.now()}`, `${from} is ${parts[0]}`, `${parts.slice(1).join(", ")}${parts.length > 1 ? ". " : ""}At CoinGecko's rate now. Powered by CoinGecko API.`);
+}
 
 const KEY = /(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![1-9A-HJ-NP-Za-km-z])/;
 chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === "zolvy-convert") {
+    void convertSelection(info.selectionText || "");
+    return;
+  }
   let text = info.selectionText || "";
   try {
     text += ` ${decodeURIComponent(info.linkUrl || "")}`;
@@ -298,6 +429,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
           const patch = message.patch || {};
           if (patch.server) patch.server = String(patch.server).replace(/\/+$/, "");
           if ("wallet" in patch && patch.wallet && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(patch.wallet)) return reply({ ok: false, error: "That is not a Solana address." });
+          if ("cur" in patch && !(patch.cur in MONEY)) return reply({ ok: false, error: "That money is not supported." });
           await chrome.storage.sync.set(patch);
           live = null;
           return reply({ ok: true, settings: await settings() });
@@ -352,6 +484,23 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
           const json = await remembered(`coin:${message.id}`, 10 * 60_000, () => getJson(`/api/coin?id=${encodeURIComponent(message.id)}`));
           return reply({ ok: true, address: json?.kind === "token" && json.token?.address ? json.token.address : null });
         }
+        case "money": {
+          const { cur } = await settings();
+          return reply({ ok: true, cur, per: await perUsd(cur) });
+        }
+        case "digest": {
+          const { wallet } = await settings();
+          if (!wallet) return reply({ ok: true, digest: null });
+          return reply({ ok: true, digest: await remembered(`d:${wallet}`, 10 * 60_000, () => getJson(`/api/digest?address=${wallet}`)) });
+        }
+        case "permissions": {
+          const { wallet } = await settings();
+          if (!wallet) return reply({ ok: true, found: null });
+          return reply({ ok: true, found: await remembered(`perm:${wallet}`, 5 * 60_000, () => getJson(`/api/permissions?owner=${wallet}`)) });
+        }
+        case "seen":
+          await clearBadge();
+          return reply({ ok: true });
         case "watch-all":
           return reply({ ok: true, watch: await watchlist() });
         case "watch-get":

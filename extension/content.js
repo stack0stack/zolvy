@@ -791,6 +791,16 @@
     };
     keepWallet();
     new MutationObserver(keepWallet).observe(html, { attributes: true, attributeFilter: ["data-zolvy-wallet"] });
+    // The money picked in Zolvy (Settings, or Show in), so prices and alerts in the extension use it too.
+    let lastMoney = null;
+    const keepMoney = () => {
+      const m = html.dataset.zolvyMoney;
+      if (!m || m === lastMoney || !/^[A-Z]{3}$/.test(m)) return;
+      lastMoney = m;
+      void api("set-settings", { patch: { cur: m } });
+    };
+    keepMoney();
+    new MutationObserver(keepMoney).observe(html, { attributes: true, attributeFilter: ["data-zolvy-money"] });
     document.addEventListener("click", async (e) => {
       const button = e.target.closest?.("[data-zolvy-connect]");
       if (!button) return;
