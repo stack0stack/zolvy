@@ -203,7 +203,7 @@ export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell
           ))}
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {first ? (
             <a
               ref={(el) => {
@@ -212,13 +212,13 @@ export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell
               href={solscan(first)}
               target="_blank"
               rel="noopener"
-              className="press flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 font-semibold text-white"
+              className="press flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 font-semibold whitespace-nowrap text-white"
             >
               View on Solscan
               <ExternalLink aria-hidden="true" className="size-4" />
             </a>
           ) : (
-            <span />
+            <span className="hidden sm:block" />
           )}
           <button
             ref={(el) => {
