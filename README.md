@@ -73,7 +73,7 @@ Someone who was sent a token address in a chat and wants to know, before putting
 1. Open the app. The first visit asks one question: Simple or Full. Simple is marked as the one for people new to crypto, so pick it (Escape or a tap outside picks it too). Home has one box. Type a letter or paste a token address.
 2. Read the answer: **Clear**, **Slow down** or **Walk away**, with one sentence that says why, a risk score, and how easy the token is to sell again.
 3. Scroll to the checks. Open one to read why it matters, how it is judged and what you can do.
-4. Add a wallet (connect Phantom, Solflare or Backpack, or make one in the app) and buy. Amounts are in SOL or dollars, with Min and Max from your balance. The swap is run on the network as a dry run first. One that would fail stops there and nothing is sent.
+4. Add a wallet (connect Phantom, Solflare or Backpack, or make one in the app) and buy. Amounts are in SOL or dollars, with Min and Max from your balance. The swap is run on the network as a dry run first. One that would fail stops there and nothing is sent. Once it lands, a receipt opens with what you paid and what you got, read from the confirmed transaction, the network fee and a Solscan link.
 5. Tap Watch or Alert. Zolvy checks a watched token again while it is open and tells you when its answer changes.
 6. Open **Ask Zolvy** and ask "Is BONK safe to buy?", "How much SOL is 50 euros?" or "How did my wallet do this week?". Each step it takes shows as it happens, then a short answer with the token's card and Buy, Watch and Open the full check under it.
 7. Tap **Get the extension** at the top, download **Zolvy Check** and add it to Chrome, Edge or Brave. Every token address and ticker on a page gets a small Zolvy button with the answer; tap it for the full panel.
@@ -273,12 +273,28 @@ How the data is handled:
 - **Onchain data.** Every token, pool, holder list, trade and wallet in the app is Solana mainnet data.
 - **Wallets.** Connect any Wallet Standard wallet (Phantom, Solflare, Backpack), or a wallet app on Android through Mobile Wallet Adapter. Or create or import a wallet inside Zolvy: its key is encrypted in the browser with AES-GCM under a password (PBKDF2, 310,000 rounds) and never leaves the device.
 - **Swaps.** A buy or sell is built with Jupiter, run on the network as a dry run with `simulateTransaction`, and only then handed to the wallet to sign. Zolvy never holds funds.
+- **Receipts that prove it landed.** After any transaction is sent (a swap, a send, a limit order or its cancel, closing empty accounts), Zolvy asks Solana with `getSignatureStatuses` until it is confirmed, then reads it back with `getTransaction`. The receipt shows what left and what arrived in the wallet, the network fee, any deposit a new account took, the time, and the signature with a Solscan link. One that fails on chain says so, with the reason.
 - **Quotes in plain words.** Ask Zolvy's `swap_quote` tool asks Jupiter what a dollar amount of SOL buys, and its Buy button opens the token page with that amount filled in, where the reader signs in their own wallet.
 - **Blinks.** `GET /api/actions/buy/{token address}` is a Solana Action that returns a buy card with the check result on it, and refuses to build a buy for a token that reads "Walk away". `/actions.json` maps token pages to it.
 - **Sending.** SOL and SPL token transfers, signed in the wallet.
 - **Limit orders (full view).** Jupiter Trigger orders that wait onchain, with a list and cancel.
-- **Reclaim rent (full view).** Finds empty token accounts in a wallet and closes them in one transaction to get the SOL deposit back.
+- **Reclaim rent.** Finds empty token accounts in a wallet and closes them in one transaction to get the SOL deposit back.
 - **Reads over RPC.** Balances, token accounts, transaction history and the latest blockhash.
+
+## Tested on mainnet
+
+On 14 December 2026 every money path was run with real SOL through the app, from a small test wallet, and each receipt was checked against Solana directly. The first pair ran on a local build of the same code; the rest on the live site.
+
+| What | Transaction |
+| --- | --- |
+| Buy JUP with 0.03 SOL | [2cqd65...n8AG8S](https://solscan.io/tx/2cqd65xgtGc4jkCWUUTxxYuaAAJeb4YRicVFhjuyhrqnYSrNBHsJHSH8kyWnd5Qj9QZRN6y5cRA2kYw63An8AG8S) |
+| Sell all of it | [3y4jWD...Kqnmce](https://solscan.io/tx/3y4jWDmopG3ny3LgWdEqJDLTVb7ddN8EiZS2pAKd3Cz7c2fiwnLmUjWLxBN4NCciEHtfdGxxfSjWFDiqjwKqnmce) |
+| Buy on the live site | [WnrMP1...3FBDiQ](https://solscan.io/tx/WnrMP1yP35GNn1V27VfyLhK3zud6VqmvaYYA7MFBD1c5G7j5u43aHdX15c1jdk4vyYfuAJCrJJwyPokVr3FBDiQ) |
+| Sell on a phone-sized screen | [4PXzir...2PgJYE](https://solscan.io/tx/4PXzirwDTSLxSS9F1bNWSyf1a5QHtrwZ9QcXHLAsZDkLEyPk99yzKavj1ZPBqGdUbUR8sMniUGR1EtbLH32PgJYE) |
+| Send 0.001 SOL to a new wallet | [JRFy57...ZQ5m6h](https://solscan.io/tx/JRFy57wEKGZyBtJDFs3WaZr8x3REVF27EfrTiEfz4RLe27529dSz63RgM9o6botiQc96V1qFqkvY7SBsbZQ5m6h) |
+| Close the empty JUP account and get its deposit back | [3RjW1e...21S7Dw](https://solscan.io/tx/3RjW1etTgbC8WjXNGzj4jRjTtxqC4wGgKw8nkyakdRj1ixC3urPyBfVP7JPbx4Av6HoPydjYByxjiHrApN21S7Dw) |
+
+The Blink was asked for a $5 buy of a Clear token and built the transaction (not signed), and refused a Walk away token. Limit orders were not placed: the test wallet held less than Jupiter's $5 minimum.
 
 ## Status and known limits
 
