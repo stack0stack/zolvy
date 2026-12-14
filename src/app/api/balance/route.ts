@@ -14,11 +14,11 @@ export async function GET(request: NextRequest) {
   }
   try {
     if (!mint) {
-      const result = await rpc<{ value: number }>("getBalance", [address]);
+      const result = await rpc<{ value: number }>("getBalance", [address, { commitment: "confirmed" }]);
       return Response.json({ lamports: result.value });
     }
     type Account = { account: { data: { parsed: { info: { tokenAmount: { amount: string; decimals: number } } } } } };
-    const result = await rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { mint }, { encoding: "jsonParsed" }]);
+    const result = await rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }]);
     let raw = BigInt(0);
     let decimals = 0;
     for (const acc of result.value) {

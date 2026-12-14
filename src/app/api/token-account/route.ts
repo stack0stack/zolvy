@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
     type Mint = { value: { owner: string; data: { parsed?: { info?: { decimals?: number } } } } | null };
     type Account = { pubkey: string; account: { data: { parsed: { info: { tokenAmount: { amount: string } } } } } };
     const [info, accounts] = await Promise.all([
-      rpc<Mint>("getAccountInfo", [mint, { encoding: "jsonParsed" }]),
-      rpc<{ value: Account[] }>("getTokenAccountsByOwner", [owner, { mint }, { encoding: "jsonParsed" }]),
+      rpc<Mint>("getAccountInfo", [mint, { encoding: "jsonParsed", commitment: "confirmed" }]),
+      rpc<{ value: Account[] }>("getTokenAccountsByOwner", [owner, { mint }, { encoding: "jsonParsed", commitment: "confirmed" }]),
     ]);
     const decimals = info.value?.data.parsed?.info?.decimals;
     if (!info.value || !PROGRAMS.has(info.value.owner) || typeof decimals !== "number") {

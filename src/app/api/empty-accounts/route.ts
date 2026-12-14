@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const address = request.nextUrl.searchParams.get("address");
   if (!isAddress(address)) return Response.json({ error: "That is not a Solana address." }, { status: 400 });
   try {
-    const lists = await Promise.all(PROGRAMS.map((programId) => rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed" }]).then((r) => r.value.map((a) => ({ ...a, program: programId })))));
+    const lists = await Promise.all(PROGRAMS.map((programId) => rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "confirmed" }]).then((r) => r.value.map((a) => ({ ...a, program: programId })))));
     const empty = lists
       .flat()
       .filter((a) => a.account.data.parsed.info.tokenAmount.amount === "0")

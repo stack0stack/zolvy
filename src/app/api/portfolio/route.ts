@@ -13,9 +13,9 @@ export async function GET(request: NextRequest) {
   if (!isAddress(address)) return Response.json({ error: "That is not a Solana address." }, { status: 400 });
   try {
     const [sol, solPrice, ...lists] = await Promise.all([
-      rpc<{ value: number }>("getBalance", [address]),
+      rpc<{ value: number }>("getBalance", [address, { commitment: "confirmed" }]),
       getSolPrice().catch(() => null),
-      ...PROGRAMS.map((programId) => rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed" }]).catch(() => ({ value: [] as Account[] }))),
+      ...PROGRAMS.map((programId) => rpc<{ value: Account[] }>("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "confirmed" }]).catch(() => ({ value: [] as Account[] }))),
     ]);
     const amounts = new Map<string, number>();
     for (const list of lists) {
