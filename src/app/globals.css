@@ -109,8 +109,8 @@ body {
   outline: 2px solid var(--brand-text);
   outline-offset: 2px;
 }
-/* The Ask box shows focus on its whole frame instead, so the ring is not drawn twice. */
-#ask-box:focus-visible { outline: none; }
+/* The Ask box and the alert amount show focus on their whole frame instead, so the ring is not drawn twice. */
+#ask-box:focus-visible, #alert-value:focus-visible { outline: none; }
 
 .skeleton {
   border-radius: 8px;
