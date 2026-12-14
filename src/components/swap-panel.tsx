@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the receipt's confirmed state)
 import { Check, SlidersHorizontal, Timer, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,7 +9,8 @@ import { isAddress, SOL_MINT } from "@/lib/address";
 import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
 import { useCopyLog } from "./copy";
-import { TxReceipt, type ReceiptRow } from "./tx-receipt";
+import { TxReceipt, type ReceiptRow, type ReceiptState } from "./tx-receipt";
+import { lamportsToSol, movedAmount, watchTx } from "@/lib/tx-watch";
 import { WalletAvatar } from "./wallet-avatar";
 import { useWallet, type Entry } from "./wallet-provider";
 
@@ -20,8 +22,7 @@ type CopyOf = { from: string; side: Side; usd: number | null; then: number | nul
 type Priority = "normal" | "fast" | "turbo";
 type Quote = { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct: string };
 type Result = { status: "waiting" | "working" | "confirming" | "confirmed" | "failed" | "error"; signature?: string; message?: string; note?: string };
-/** What /api/tx says about a sent transaction. */
-type TxState = { state: string; reason?: string; fee?: number | null; deposit?: number; time?: number | null; changes?: { mint: string; raw: string; decimals: number | null }[] };
+
 type Step = { name: "idle" } | { name: "quoting" } | { name: "quoted"; quote: Quote } | { name: "running" } | { name: "finished" } | { name: "error"; message: string };
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -142,7 +143,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
   const [step, setStep] = useState<Step>({ name: "idle" });
   const [results, setResults] = useState<Record<string, Result>>({});
   /** The receipt of the last swap: kept after it is closed, so it can be opened again. */
-  const [receipt, setReceipt] = useState<{ side: Side; symbol: string; rows: ReceiptRow[] } | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptState | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [slippage, setSlippage] = useState(defaultSlippage);
   const [priority, setPriority] = useState<Priority>("normal");
@@ -315,47 +316,23 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
     return signAndSend(Uint8Array.from(atob(built.transaction), (c) => c.charCodeAt(0)), entry.id);
   }
 
-  /**
-   * Asks Solana about a sent swap until it is confirmed or failed, then fills in that wallet's row of the receipt with
-   * what really moved. Gives up quietly after four minutes; by then the row already says it is slow and links to Solscan.
-   */
+  /** Follows a sent swap on Solana and fills in that wallet's row of the receipt with what really moved. */
   async function settle(entry: Entry, signature: string, update: (patch: Partial<ReceiptRow>) => void): Promise<"confirmed" | "failed" | "slow"> {
-    const started = Date.now();
-    let slow = false;
     const pay = MONEY[money];
-    for (;;) {
-      const r = await getJson<TxState>(`/api/tx?signature=${signature}&owner=${entry.address}&mints=${mints.join(",")}`, { signal: AbortSignal.timeout(12_000) }).catch(() => null);
-      const waited = Date.now() - started;
-      if (r?.state === "failed") {
-        update({ state: "failed", reason: r.reason, fee: r.fee != null ? r.fee / 1e9 : null });
-        return "failed";
-      }
-      if ((r?.state === "confirmed" || r?.state === "finalized") && (r.changes || waited > 30_000)) {
-        const moved = (mint: string, decimals: number, symbol: string) => {
-          const c = r.changes?.find((x) => x.mint === mint);
-          if (!c) return undefined;
-          const v = BigInt(c.raw);
-          return `${units(v < ZERO ? -v : v, c.decimals ?? decimals)} ${symbol}`;
-        };
-        const paid = moved(pay.mint, pay.decimals, money);
-        const tokens = moved(token.address, token.decimals, token.symbol);
-        update({
-          state: "confirmed",
-          out: side === "buy" ? paid : tokens,
-          in: side === "buy" ? tokens : paid,
-          fee: r.fee != null ? r.fee / 1e9 : null,
-          deposit: r.deposit ? r.deposit / 1e9 : null,
-          time: r.time ?? null,
-        });
-        return "confirmed";
-      }
-      if (waited > 90_000 && !slow) {
-        slow = true;
-        update({ state: "slow" });
-      }
-      if (waited > 240_000) return "slow";
-      await new Promise((done) => setTimeout(done, waited > 90_000 ? 4000 : 1500));
+    const { outcome, answer } = await watchTx(signature, entry.address, mints, () => update({ state: "slow" }));
+    if (outcome === "failed") update({ state: "failed", reason: answer?.reason, fee: lamportsToSol(answer?.fee) });
+    if (outcome === "confirmed") {
+      const paid = movedAmount(answer, pay.mint, pay.decimals, money) ?? "Not read";
+      const tokens = movedAmount(answer, token.address, token.decimals, token.symbol) ?? "Not read";
+      update({
+        state: "confirmed",
+        lines: side === "buy" ? [{ label: "You paid", value: paid }, { label: "You got", value: tokens, good: true }] : [{ label: "You sold", value: tokens }, { label: "You got", value: paid, good: true }],
+        fee: lamportsToSol(answer?.fee),
+        deposit: lamportsToSol(answer?.deposit || null),
+        time: answer?.time ?? null,
+      });
     }
+    return outcome;
   }
 
   async function confirm() {
@@ -363,7 +340,14 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
     setResults(Object.fromEntries(chosen.map((e) => [e.id, { status: "waiting" } satisfies Result])));
     // The receipt opens with the first signature and follows every wallet until Solana has answered for each.
     const rows: ReceiptRow[] = chosen.map((e) => ({ id: e.id, wallet: e.name, state: "signing" }));
-    const show = () => setReceipt({ side, symbol: token.symbol, rows: rows.map((r) => ({ ...r })) });
+    const show = () =>
+      setReceipt({
+        kind: side,
+        doing: `${side === "buy" ? "Buying" : "Selling"} ${token.symbol}.`,
+        done: `${side === "buy" ? "Bought" : "Sold"} ${token.symbol}, checked against the Solana network.`,
+        depositNote: `A new ${token.symbol} account in your wallet holds this. You get it back when the account is closed.`,
+        rows: rows.map((r) => ({ ...r })),
+      });
     const patch = (id: string) => (p: Partial<ReceiptRow>) => {
       const row = rows.find((r) => r.id === id);
       if (row) Object.assign(row, p);
@@ -553,7 +537,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
                 <span className="text-muted">
                   {many ? "Smallest balance" : "Available"}:{" "}
                   <span className="font-semibold text-text">
-                    {available == null ? "…" : `${available.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${money}`}
+                    {available == null ? "..." : `${available.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${money}`}
                   </span>
                   {available != null && moneyPrice && money === "SOL" ? ` (${(available * moneyPrice).toLocaleString("en-US", { style: "currency", currency: "USD" })})` : ""}
                 </span>
@@ -801,7 +785,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
           )}
         </ul>
       )}
-      {receipt && receiptOpen && <TxReceipt side={receipt.side} symbol={receipt.symbol} rows={receipt.rows} onClose={() => setReceiptOpen(false)} />}
+      {receipt && receiptOpen && <TxReceipt {...receipt} onClose={() => setReceiptOpen(false)} />}
 
       {tooMuch && step.name !== "running" && step.name !== "finished" && (
         <p role="status" className="mt-4 rounded-xl bg-raised p-3 text-sm">

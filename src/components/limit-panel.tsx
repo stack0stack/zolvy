@@ -3,6 +3,8 @@
 import { Target, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usd } from "@/lib/format";
+import { movedAmount } from "@/lib/tx-watch";
+import { useTxReceipt } from "./tx-receipt";
 import { useWallet } from "./wallet-provider";
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -26,6 +28,7 @@ const digits = (v: string, max: number) => v.replace(/[^0-9.]/g, "").slice(0, ma
  */
 export function LimitPanel({ token, price }: { token: Token; price: number | null }) {
   const { active, signAndSend, vault } = useWallet();
+  const receipt = useTxReceipt();
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [target, setTarget] = useState("");
@@ -82,6 +85,24 @@ export function LimitPanel({ token, price }: { token: Token; price: number | nul
           : { inputMint: token.address, outputMint: USDC, makingAmount: selling.toString(), takingAmount: String(Math.floor(sellingUnits * level * 1e6)) };
       const built = await api<{ transaction: string }>("/api/limit", post({ action: "create", maker: address, ...body }));
       const signature = await sign(built.transaction, "Sign in your wallet");
+      setStep({ name: "working", note: "Confirming on Solana" });
+      const what = `${side === "buy" ? "Buy" : "Sell"} ${token.symbol} at ${usd(level)}`;
+      const putIn = side === "buy" ? { mint: USDC, decimals: 6, symbol: "USDC", planned: `${spend} USDC` } : { mint: token.address, decimals: token.decimals, symbol: token.symbol, planned: `${sellingUnits.toLocaleString("en-US", { maximumSignificantDigits: 6 })} ${token.symbol}` };
+      const { outcome, answer } = await receipt.follow({
+        kind: "limit",
+        doing: `Placing the order: ${what}.`,
+        done: `${what}. It waits at Jupiter and fills when the price gets there.`,
+        depositNote: "Held by the order's own account. It comes back when the order fills or is cancelled.",
+        wallet: active?.name ?? "Wallet",
+        owner: address,
+        signature,
+        mints: [putIn.mint],
+        lines: (a) => [
+          { label: "Order", value: what },
+          { label: "Order size", value: movedAmount(a, putIn.mint, putIn.decimals, putIn.symbol) ?? putIn.planned },
+        ],
+      });
+      if (outcome === "failed") throw new Error(`${answer?.reason ?? "Solana rejected the order."} The order was not placed.`);
       setStep({ name: "done", signature, what: `${side === "buy" ? "Buy" : "Sell"} order placed at ${usd(level)}.` });
       setRound((n) => n + 1);
     } catch (e) {
@@ -95,6 +116,19 @@ export function LimitPanel({ token, price }: { token: Token; price: number | nul
     try {
       const built = await api<{ transaction: string }>("/api/limit", post({ action: "cancel", maker: address, order: order.key }));
       const signature = await sign(built.transaction, "Sign the cancel in your wallet");
+      setStep({ name: "working", note: "Confirming on Solana" });
+      const back = order.inputMint === USDC ? { decimals: 6, symbol: "USDC" } : order.inputMint === token.address ? { decimals: token.decimals, symbol: token.symbol } : { decimals: 9, symbol: "SOL" };
+      const { outcome, answer } = await receipt.follow({
+        kind: "cancel",
+        doing: "Cancelling the order.",
+        done: "What the order held is back in your wallet, checked against the Solana network.",
+        wallet: active?.name ?? "Wallet",
+        owner: address,
+        signature,
+        mints: [order.inputMint],
+        lines: (a) => [{ label: "Back in your wallet", value: movedAmount(a, order.inputMint, back.decimals, back.symbol) ?? "Not read", good: true }],
+      });
+      if (outcome === "failed") throw new Error(`${answer?.reason ?? "Solana rejected the cancel."} The order is still open.`);
       setStep({ name: "done", signature, what: "Order cancelled. What it held is back in your wallet." });
       setRound((n) => n + 1);
     } catch (e) {
@@ -192,6 +226,12 @@ export function LimitPanel({ token, price }: { token: Token; price: number | nul
             </p>
           )}
           {step.name === "error" && <p role="alert" className="mt-2 text-sm text-down">{step.message}</p>}
+          {receipt.saved && step.name !== "working" && (
+            <button type="button" onClick={receipt.reopen} className="press mt-2 min-h-10 rounded-full bg-raised px-4 text-sm font-semibold">
+              Open the receipt
+            </button>
+          )}
+          {receipt.view}
 
           <h3 className="mt-4 text-sm font-semibold">Open orders for {token.symbol}</h3>
           {!address ? (

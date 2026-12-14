@@ -2,7 +2,10 @@
 
 import { PiggyBank } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SOL_MINT } from "@/lib/address";
 import { buildCloseAccounts, toBase64 } from "@/lib/keys";
+import { movedAmount } from "@/lib/tx-watch";
+import { useTxReceipt } from "./tx-receipt";
 import { useWallet, type Entry } from "./wallet-provider";
 
 type Empty = { address: string; mint: string; program: string; lamports: number };
@@ -23,6 +26,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
  */
 export function Reclaim({ entry }: { entry: Entry }) {
   const { signAndSend, vault } = useWallet();
+  const receipt = useTxReceipt();
   const [found, setFound] = useState<{ address: string; data: Found | null } | null>(null);
   const [step, setStep] = useState<Step>({ name: "idle" });
   const [round, setRound] = useState(0);
@@ -55,7 +59,24 @@ export function Reclaim({ entry }: { entry: Entry }) {
       if (dry.ok === false) throw new Error(`${dry.reason ?? "The network rejected this in a dry run."} Nothing was sent.`);
       setStep({ name: "working", note: "Sign in your wallet" });
       const signature = await signAndSend(tx, entry.id);
-      setStep({ name: "done", signature, closed: batch.length, sol });
+      setStep({ name: "working", note: "Confirming on Solana" });
+      const closed = batch.length;
+      const accounts = `${closed} empty ${closed === 1 ? "account" : "accounts"}`;
+      const { outcome, answer } = await receipt.follow({
+        kind: "reclaim",
+        doing: `Closing ${accounts}.`,
+        done: `Closed ${accounts}, checked against the Solana network.`,
+        wallet: entry.name,
+        owner: entry.address,
+        signature,
+        mints: [SOL_MINT],
+        lines: (a) => [
+          { label: "Accounts closed", value: String(closed) },
+          { label: "SOL back", value: movedAmount(a, SOL_MINT, 9, "SOL") ?? `${sol.toLocaleString("en-US", { maximumFractionDigits: 6 })} SOL`, good: true },
+        ],
+      });
+      if (outcome === "failed") throw new Error(`${answer?.reason ?? "Solana rejected it."} Nothing was closed.`);
+      setStep({ name: "done", signature, closed, sol });
       setRound((n) => n + 1);
     } catch (e) {
       setStep({ name: "error", message: e instanceof Error && e.message.length < 200 ? e.message : "Nothing was closed. Try again." });
@@ -99,6 +120,12 @@ export function Reclaim({ entry }: { entry: Entry }) {
         </p>
       )}
       {step.name === "error" && <p role="alert" className="mt-2 text-sm text-down">{step.message}</p>}
+      {receipt.saved && step.name !== "working" && (
+        <button type="button" onClick={receipt.reopen} className="press mt-2 min-h-10 rounded-full bg-raised px-4 text-sm font-semibold">
+          Open the receipt
+        </button>
+      )}
+      {receipt.view}
     </section>
   );
 }

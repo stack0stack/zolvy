@@ -1,24 +1,49 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the receipt's confirmed state)
 import { Check, Copy, ExternalLink, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lamportsToSol, watchTx, type TxAnswer, type TxOutcome } from "@/lib/tx-watch";
 
-/** One wallet's swap, from the moment it was signed to what Solana says about it. */
+/** What the transaction did. It names the receipt once Solana has confirmed it. */
+export type ReceiptKind = "buy" | "sell" | "send" | "limit" | "cancel" | "reclaim";
+/** One line of what happened, as read from the confirmed transaction. good marks what arrived in the wallet. */
+export type ReceiptLine = { label: string; value: string; good?: boolean };
+
+/** One wallet's transaction, from the moment it was signed to what Solana says about it. */
 export type ReceiptRow = {
   id: string;
   wallet: string;
   state: "signing" | "confirming" | "confirmed" | "failed" | "slow";
   signature?: string;
-  /** What left the wallet and what arrived, as read from the confirmed transaction */
-  out?: string;
-  in?: string;
-  /** Network fee and the refundable deposit for a new token account, in SOL */
+  lines?: ReceiptLine[];
+  /** Network fee and the deposit a new account took, in SOL */
   fee?: number | null;
   deposit?: number | null;
   /** Unix seconds when the block was made */
   time?: number | null;
   reason?: string;
+};
+
+export type ReceiptState = {
+  kind: ReceiptKind;
+  /** Under the title while Solana confirms, such as "Buying JUP." */
+  doing: string;
+  /** Under the title once confirmed, such as "Bought JUP, checked against the Solana network." */
+  done: string;
+  /** Whose account a deposit sits in and when it comes back */
+  depositNote?: string;
+  rows: ReceiptRow[];
+};
+
+const DONE_TITLE: Record<ReceiptKind, string> = {
+  buy: "Buy confirmed",
+  sell: "Sell confirmed",
+  send: "Send confirmed",
+  limit: "Limit order placed",
+  cancel: "Order cancelled",
+  reclaim: "SOL reclaimed",
 };
 
 const sol = (v: number) => `${v.toLocaleString("en-US", { maximumSignificantDigits: 4 })} SOL`;
@@ -28,14 +53,14 @@ const when = (t: number) =>
 const solscan = (s: string) => `https://solscan.io/tx/${s}`;
 
 /** The headline for all the rows together: done only when every wallet is done. */
-function headline(side: "buy" | "sell", rows: ReceiptRow[]): { title: string; tone: "up" | "down" | "wait" } {
+function headline(kind: ReceiptKind, rows: ReceiptRow[]): { title: string; tone: "up" | "down" | "wait" } {
   const done = rows.filter((r) => r.state === "confirmed").length;
   const failed = rows.filter((r) => r.state === "failed").length;
-  if (done === rows.length) return { title: side === "buy" ? "Buy confirmed" : "Sell confirmed", tone: "up" };
-  if (failed === rows.length) return { title: "Swap failed on Solana", tone: "down" };
+  if (done === rows.length) return { title: DONE_TITLE[kind], tone: "up" };
+  if (failed === rows.length) return { title: "Failed on Solana", tone: "down" };
   if (rows.some((r) => r.state === "signing" || r.state === "confirming")) return { title: "Confirming on Solana", tone: "wait" };
   if (rows.some((r) => r.state === "slow")) return { title: "Sent. Solana has not confirmed it yet", tone: "wait" };
-  return { title: `${done} of ${rows.length} swaps confirmed`, tone: done ? "up" : "down" };
+  return { title: `${done} of ${rows.length} confirmed`, tone: done ? "up" : "down" };
 }
 
 function CopySignature({ signature }: { signature: string }) {
@@ -57,7 +82,7 @@ function CopySignature({ signature }: { signature: string }) {
   );
 }
 
-function Row({ row, side, symbol, many }: { row: ReceiptRow; side: "buy" | "sell"; symbol: string; many: boolean }) {
+function Row({ row, depositNote, many }: { row: ReceiptRow; depositNote?: string; many: boolean }) {
   return (
     <div className={many ? "rounded-xl bg-raised/60 p-3" : ""}>
       {many && <p className="mb-2 text-sm font-semibold">{row.wallet}</p>}
@@ -69,10 +94,12 @@ function Row({ row, side, symbol, many }: { row: ReceiptRow; side: "buy" | "sell
       )}
       {row.state === "confirmed" && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
-          <dt className="text-muted">{side === "buy" ? "You paid" : `You sold`}</dt>
-          <dd className="text-right font-semibold tabular-nums">{row.out ?? "Not read"}</dd>
-          <dt className="text-muted">You got</dt>
-          <dd className="text-right font-semibold tabular-nums text-up">{row.in ?? "Not read"}</dd>
+          {(row.lines ?? []).map((line) => (
+            <div key={line.label} className="contents">
+              <dt className="text-muted">{line.label}</dt>
+              <dd className={`text-right font-semibold tabular-nums ${line.good ? "text-up" : ""}`}>{line.value}</dd>
+            </div>
+          ))}
           {row.fee != null && (
             <>
               <dt className="text-muted">Network fee</dt>
@@ -83,7 +110,7 @@ function Row({ row, side, symbol, many }: { row: ReceiptRow; side: "buy" | "sell
             <>
               <dt className="text-muted">Account deposit</dt>
               <dd className="text-right tabular-nums">{sol(row.deposit)}</dd>
-              <dd className="col-span-2 -mt-1 text-[13px] text-muted">A new {symbol} account in your wallet holds this. You get it back when the account is closed.</dd>
+              {depositNote && <dd className="col-span-2 -mt-1 text-[13px] text-muted">{depositNote}</dd>}
             </>
           ) : null}
           {row.time ? (
@@ -99,7 +126,7 @@ function Row({ row, side, symbol, many }: { row: ReceiptRow; side: "buy" | "sell
           <p className="font-semibold text-down">{row.reason ?? "Solana rejected this transaction."}</p>
           <p className="mt-1 text-sm text-muted">
             {row.signature
-              ? `The tokens were not swapped.${row.fee ? ` The network still took its fee of ${sol(row.fee)}.` : ""}`
+              ? `Nothing moved${row.fee ? ` except the network fee of ${sol(row.fee)}` : ""}.`
               : "Nothing was sent from this wallet, so no fee was taken."}
           </p>
         </div>
@@ -130,16 +157,15 @@ function Row({ row, side, symbol, many }: { row: ReceiptRow; side: "buy" | "sell
 }
 
 /**
- * The receipt over the page after a swap is sent: it waits for Solana's confirmation and then shows what really moved, the
- * fee, the time and the transaction, with Solscan as the proof. Escape, Done or a tap outside closes it.
+ * The receipt over the page after a transaction is sent: it waits for Solana's confirmation and then shows what really
+ * moved, the fee, the time and the transaction, with Solscan as the proof. Escape, Done or a tap outside closes it.
  */
-export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell"; symbol: string; rows: ReceiptRow[]; onClose: () => void }) {
+export function TxReceipt({ kind, doing, done, depositNote, rows, onClose }: ReceiptState & { onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
-  const { title, tone } = headline(side, rows);
+  const { title, tone } = headline(kind, rows);
   const first = rows.find((r) => r.signature)?.signature;
   const many = rows.length > 1;
-
   // Kept in a ref: the rows change every second or two while Solana confirms, and focus must not jump each time.
   const close = useRef(onClose);
   useEffect(() => {
@@ -171,7 +197,7 @@ export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell
     };
   }, []);
 
-  // Drawn at the end of the page body: the swap panel sits in a sticky column, which would trap the receipt under the chart.
+  // Drawn at the end of the page body: the panels sit in sticky columns, which would trap the receipt under the chart.
   return createPortal(
     <div
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center"
@@ -191,15 +217,13 @@ export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell
             <h2 id="receipt-title" className="font-display text-[22px] leading-tight font-bold tracking-tight">
               {title}
             </h2>
-            <p className="mt-0.5 text-sm text-muted">
-              {tone === "up" ? `${side === "buy" ? "Bought" : "Sold"} ${symbol}, checked against the Solana network.` : tone === "down" ? "Read from the Solana network." : `${side === "buy" ? "Buying" : "Selling"} ${symbol}.`}
-            </p>
+            <p className="mt-0.5 text-sm text-muted">{tone === "up" ? done : tone === "down" ? "Read from the Solana network." : doing}</p>
           </div>
         </div>
 
         <div className="mt-5 flex flex-col gap-3">
           {rows.map((row) => (
-            <Row key={row.id} row={row} side={side} symbol={symbol} many={many} />
+            <Row key={row.id} row={row} depositNote={depositNote} many={many} />
           ))}
         </div>
 
@@ -235,4 +259,48 @@ export function TxReceipt({ side, symbol, rows, onClose }: { side: "buy" | "sell
     </div>,
     document.body,
   );
+}
+
+/** One sent transaction to follow: what it is, how to word it, and how to read its lines from the confirmed transaction. */
+export type Follow = {
+  kind: ReceiptKind;
+  doing: string;
+  done: string;
+  depositNote?: string;
+  wallet: string;
+  owner: string;
+  signature: string;
+  mints: string[];
+  lines: (answer: TxAnswer | null) => ReceiptLine[];
+};
+
+/**
+ * The receipt for a part of the app that sends one transaction at a time (send, limit order, cancel, reclaim). follow()
+ * opens it at once and follows the transaction on Solana; it answers how it ended. view goes anywhere in the part's JSX.
+ */
+export function useTxReceipt() {
+  const [state, setState] = useState<ReceiptState | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const follow = useCallback(async (f: Follow): Promise<{ outcome: TxOutcome; answer: TxAnswer | null }> => {
+    const id = f.signature;
+    setState({ kind: f.kind, doing: f.doing, done: f.done, depositNote: f.depositNote, rows: [{ id, wallet: f.wallet, state: "confirming", signature: f.signature }] });
+    setOpen(true);
+    const update = (p: Partial<ReceiptRow>) => setState((prev) => (prev ? { ...prev, rows: prev.rows.map((r) => (r.id === id ? { ...r, ...p } : r)) } : prev));
+    const result = await watchTx(f.signature, f.owner, f.mints, () => update({ state: "slow" }));
+    if (result.outcome === "failed") update({ state: "failed", reason: result.answer?.reason, fee: lamportsToSol(result.answer?.fee) });
+    if (result.outcome === "confirmed") {
+      update({
+        state: "confirmed",
+        lines: f.lines(result.answer),
+        fee: lamportsToSol(result.answer?.fee),
+        deposit: lamportsToSol(result.answer?.deposit || null),
+        time: result.answer?.time ?? null,
+      });
+    }
+    return result;
+  }, []);
+  const reopen = useCallback(() => setOpen(true), []);
+  const view = state && open ? <TxReceipt {...state} onClose={() => setOpen(false)} /> : null;
+  return { follow, view, saved: state != null, reopen };
 }

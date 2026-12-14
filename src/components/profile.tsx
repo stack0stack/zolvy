@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeftRight, CalendarDays, Copy, QrCode, Send as SendIcon, Wallet, type LucideIcon } from "lucide-react";
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the receipt's confirmed state)
+import { ArrowLeftRight, CalendarDays, Check, Copy, QrCode, Send as SendIcon, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -9,7 +10,9 @@ import { addressOf, buildSolTransfer, buildTokenTransfer, newPhrase, seedFromTex
 import { isAddress, SOL_MINT } from "@/lib/address";
 import type { WalletReport } from "@/lib/traders";
 import { describeMinutes, useSettings } from "@/lib/settings";
+import { movedAmount } from "@/lib/tx-watch";
 import { AddressBook } from "./address-book";
+import { useTxReceipt } from "./tx-receipt";
 import { Reclaim } from "./reclaim";
 import { Toc } from "./toc";
 import { WorthTrend } from "./worth-trend";
@@ -476,6 +479,7 @@ function Deposit({ address }: { address: string }) {
 
 function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; onSent: () => void }) {
   const { signAndSend } = useWallet();
+  const receipt = useTxReceipt();
   const [mint, setMint] = useState(SOL_MINT);
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
@@ -495,6 +499,7 @@ function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; 
       const hash = (await fresh.json()) as { blockhash?: string; error?: string };
       if (!hash.blockhash) throw new Error(hash.error ?? "The Solana network did not answer. Try again.");
       let tx: Uint8Array;
+      let decimals = 9;
       if (asset.address === SOL_MINT) {
         const lamports = toRawAmount(amount, 9);
         if (!lamports) throw new Error("Enter an amount above zero.");
@@ -506,10 +511,28 @@ function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; 
         const raw = toRawAmount(amount, info.decimals);
         if (!raw) throw new Error("Enter an amount above zero.");
         if (raw > BigInt(info.raw)) throw new Error(`This wallet holds less ${asset.symbol} than that.`);
+        decimals = info.decimals;
         tx = buildTokenTransfer({ owner: entry.address, source: info.source, to: dest, mint: asset.address, tokenProgram: info.program, amount: raw, decimals: info.decimals, blockhash: hash.blockhash });
       }
       const signature = await signAndSend(tx, entry.id);
-      setStep({ name: "done", signature, what: `${amount} ${asset.symbol}` });
+      const what = `${amount} ${asset.symbol}`;
+      const toShort = `${dest.slice(0, 4)}...${dest.slice(-4)}`;
+      const { outcome, answer } = await receipt.follow({
+        kind: "send",
+        doing: `Sending ${what}.`,
+        done: `Sent ${what} to ${toShort}, checked against the Solana network.`,
+        depositNote: `A new ${asset.symbol} account for the receiver, paid by this wallet. It belongs to the receiver.`,
+        wallet: entry.name,
+        owner: entry.address,
+        signature,
+        mints: [asset.address],
+        lines: (a) => [
+          { label: "You sent", value: movedAmount(a, asset.address, decimals, asset.symbol) ?? what },
+          { label: "To", value: toShort },
+        ],
+      });
+      if (outcome === "failed") throw new Error(`${answer?.reason ?? "Solana rejected the transfer."} Nothing was sent.`);
+      setStep({ name: "done", signature, what });
       onSent();
     } catch (err) {
       const message = err instanceof Error && err.message.length < 160 ? err.message : "";
@@ -520,13 +543,17 @@ function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; 
   if (step.name === "done") {
     return (
       <div role="status">
-        <p className="font-semibold text-up">✓ Sent {step.what}</p>
+        <p className="flex items-center gap-1.5 font-semibold text-up">
+          <Check aria-hidden="true" className="size-4" strokeWidth={2.6} />
+          Sent {step.what}, confirmed on Solana
+        </p>
         <a className="mt-1 inline-block text-brand-text underline underline-offset-2" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noopener">
           View the transaction on Solscan
         </a>
         <button type="button" onClick={() => { setStep({ name: "idle" }); setAmount(""); }} className={`${BTN} mt-3 block w-full bg-raised`}>
           Send again
         </button>
+        {receipt.view}
       </div>
     );
   }
@@ -570,8 +597,9 @@ function Send({ entry, holdings, onSent }: { entry: Entry; holdings: Holding[]; 
       {step.name === "error" && <p role="alert" className="text-sm text-down">{step.message}</p>}
       <button type="submit" disabled={!valid || blocked || step.name === "sending"} className={`${BTN} flex items-center justify-center gap-2 bg-brand text-white disabled:opacity-50`}>
         {step.name === "sending" && <span className="spinner" />}
-        {step.name === "sending" ? "Waiting for signature" : `Send ${asset.symbol}`}
+        {step.name === "sending" ? "Sending and confirming" : `Send ${asset.symbol}`}
       </button>
+      {receipt.view}
     </form>
   );
 }
@@ -738,7 +766,7 @@ function AllWallets({ entries }: { entries: Entry[] }) {
           <li key={e.id} className="flex min-h-10 items-center gap-2 text-sm">
             <WalletAvatar address={e.address} size={22} />
             <span className="min-w-0 flex-1 truncate">{e.name}</span>
-            <span className="font-semibold">{values ? (values[e.address] != null ? usd(values[e.address]) : "Did not load") : "…"}</span>
+            <span className="font-semibold">{values ? (values[e.address] != null ? usd(values[e.address]) : "Did not load") : "..."}</span>
           </li>
         ))}
       </ul>
