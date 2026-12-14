@@ -201,7 +201,7 @@ const span = (minutes: number) => {
   return `${Math.round(minutes / 1440)} days`;
 };
 
-/** How the wallet trades: size, pace, hold time and the hours it is active, from its latest 500 token trades. */
+/** How the wallet trades: size, pace, hold time and the hours it is active, from its token trades of the last 30 days. */
 async function Style({ address }: { address: string }) {
   const style = await getTraderStyle(address).catch(() => null);
   if (!style || style.trades === 0) {

@@ -394,16 +394,23 @@ export type PnlCalendar = { address: string; days: PnlDay[]; from: string | null
 
 type Move = { id: string; at: string; side: "buy" | "sell"; token: string; usd: number; amount: number | null };
 
-/** A wallet's latest token trades, up to 500, newest first. Swaps between two kinds of money are left out. */
+/**
+ * A wallet's token trades over the last 30 days, up to 1,500, newest first. Swaps between two kinds of money are left
+ * out. CoinGecko answers only the last 7 days unless a window is given, and a window may span at most 30 days.
+ */
 async function walletHistory(address: string): Promise<Move[]> {
   "use cache";
   cacheLife("mood");
   const seen = new Set<string>();
   const moves: Move[] = [];
   let cursor: string | null = null;
+  // Rounded to the minute and a minute back: CoinGecko refuses a window that ends in the future.
+  const to = Math.floor(Date.now() / 60_000) * 60 - 60;
+  const from = to - 30 * 86_400 + 60;
   for (let page = 0; page < 5; page++) {
     const res: { data: RawTrade[]; meta?: { next_cursor?: string | null } } | null = await cg<{ data: RawTrade[]; meta?: { next_cursor?: string | null } }>(
-      `${NET}/wallets/${address}/trades${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+      `${NET}/wallets/${address}/trades?from=${from}&to=${to}&per_page=300${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      20_000,
     ).catch(orElse(null));
     if (!res) break;
     const page = rowsOf<RawTrade>(res);
@@ -427,7 +434,7 @@ async function walletHistory(address: string): Promise<Move[]> {
 /**
  * Realised profit per day for one wallet. Each sale is compared with the wallet's average buy price
  * for that token (from CoinGecko's wallet PnL). Sales of tokens with no known buy price are counted
- * but not priced. Looks back over the wallet's latest 500 trades.
+ * but not priced. Looks back over the last 30 days (up to 1,500 trades).
  */
 export async function getPnlCalendar(address: string): Promise<PnlCalendar> {
   "use cache";
@@ -484,7 +491,7 @@ const median = (values: number[]) => {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
-/** How a wallet trades, read from its latest 500 token trades: size, pace, hold time and hours of the day. */
+/** How a wallet trades, read from its token trades of the last 30 days: size, pace, hold time and hours of the day. */
 export async function getTraderStyle(address: string): Promise<TraderStyle> {
   "use cache";
   cacheLife("mood");

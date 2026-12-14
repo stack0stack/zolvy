@@ -210,7 +210,7 @@ export function PnlBoard({ wallets, names = {}, single = false }: { wallets: Wal
         </ol>
         <p className="mt-3 text-[13px] text-muted">
           Days are in UTC. Estimated: each sale is compared with that wallet&apos;s average buy price for the token, from CoinGecko wallet data.
-          {from ? ` Covers ${single ? "the wallet's" : "each wallet's"} latest 500 trades, back to ${from}.` : ""}
+          {from ? ` Covers ${single ? "the wallet's" : "each wallet's"} trades of the last 30 days (up to 1,500), back to ${from}.` : ""}
           {unpriced > 0 ? ` ${unpriced} sale${unpriced === 1 ? "" : "s"} had no known buy price and count as zero.` : ""}
         </p>
       </section>

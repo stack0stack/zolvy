@@ -30,7 +30,7 @@ export type Digest = {
   weekAgoUsd: number | null;
   holdings: DigestHolding[];
   week: { buys: number; sells: number; boughtUsd: number; soldUsd: number; realizedUsd: number; days: number };
-  /** Set when the wallet trades so much that its latest 500 trades start inside the week: the day they start */
+  /** Set when the wallet trades so much that its latest 1,500 trades start inside the week: the day they start */
   tradesFrom: string | null;
   unrealizedUsd: number | null;
   realizedUsd: number | null;
@@ -125,7 +125,7 @@ export async function getDigest(address: string): Promise<Digest> {
       realizedUsd: days.reduce((s, d) => s + d.realizedUsd, 0),
       days: days.length,
     },
-    tradesFrom: calendar?.from && calendar.from > sinceDay && (calendar.trades ?? 0) >= 450 ? calendar.from : null,
+    tradesFrom: calendar?.from && calendar.from > sinceDay && (calendar.trades ?? 0) >= 1_400 ? calendar.from : null,
     unrealizedUsd: report?.unrealizedUsd ?? null,
     realizedUsd: report?.realizedUsd ?? null,
     thin: holdings.filter((h) => h.liquidity != null && h.liquidity < 50_000 && h.valueUsd >= 5).map((h) => ({ symbol: h.symbol, valueUsd: h.valueUsd })),
