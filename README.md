@@ -73,8 +73,11 @@ Someone who was sent a token address in a chat and wants to know, before putting
 Checking a token is the start. Zolvy also helps people pay, save and understand their money, every day.
 
 - **Get paid in any token** (`/pay`). A shop or a person sets a price in their own money: EUR, GBP, CAD, AUD, MYR, NGN, PHP, IDR and 12 more. The customer scans the QR code and pays with whatever Solana token they hold. Zolvy quotes the live rate from CoinGecko, checks that the token has enough pool money to swap (a token with under $5,000 in its pools, or a price impact over 5%, is refused before anything is signed), and swaps it on the way with Jupiter so the shop receives exactly the price in USDC. The shop's page watches Solana and turns to **Paid** when the money lands. Nothing is stored on a server: the link holds the request, and the payment is found by a four digit tag in the USDC amount below one cent.
-- **Split the bill.** One price split between up to 10 people, each with their own link and their own "Paid" check.
+- **Split the bill and tip jars.** One price split between up to 10 people, each with their own link and their own "Paid" check, or a link where the customer types the amount (tips, donations), with quick picks near 1, 2, 5 and 10 dollars in the shop's money.
 - **A QR poster for the counter**, a **Solana Pay code** for wallet apps (Phantom, Solflare), a **Blink** that shows the price and pay buttons right inside an X post, and a **pay button** for any website.
+- **Your money everywhere.** Pick your money once in Settings: the wallet on Home, your week, the tax report, the savings plan, the converter and every token page show amounts in it ("About Rp 3.703" under JUP's price), at CoinGecko's live rate.
+- **Home that knows your week.** With a wallet connected, Home shows the wallet in your money, a **Your week** card (the 7 day change and what happened, marked "New this week" until read) and a **savings goal** ("Goal: a new phone, Rp 79.825 of Rp 5.000.000, 1.6% there"). Once a week a notice says the weekly digest is ready.
+- **Send money home** (`/remit`). What your family receives in their own money when you send it as USDC on Solana, at live rates for both moneys, with the network fee in yours, and one USDC in 20 currencies with its 24 hour move.
 - **Your week** (`/digest`). A wallet's last seven days in plain sentences: what it is worth against the same tokens a week ago, which token lifted it and which dragged, what was traded and what that made, open profit, and holdings that would be hard to sell. Copy it, share it, or add a weekly reminder to your own calendar.
 - **Tax report** (`/tax`). Every swap priced at the moment it happened and turned into your money at that day's rate. Gains and losses for the year by first in, first out or average cost, sales with no earlier buy flagged, and two CSV downloads for an accountant or a tax tool.
 - **Price against the real thing** (`/stocks`). Gold and silver tokens against the metal's spot price, xStocks against other issuers' tokens of the same share, and stablecoins against the money they track, each with how easily it can be sold again on Solana.
@@ -92,7 +95,7 @@ Checking a token is the start. Zolvy also helps people pay, save and understand 
 6. Open **Ask Zolvy** and ask "Is BONK safe to buy?", "How much SOL is 50 euros?" or "How did my wallet do this week?". Each step it takes shows as it happens, then a short answer with the token's card and Buy, Watch and Open the full check under it.
 7. Tap **Get the extension** at the top, download **Zolvy Check** and add it to Chrome, Edge or Brave. Every token address and ticker on a page gets a small Zolvy button with the answer; tap it for the full panel.
 
-That is the whole product for a newcomer. It is called the **simple view**: eleven menu entries and short pages, including Get paid and Your week.
+That is the whole product for a newcomer. It is called the **simple view**: twelve menu entries and short pages, including Get paid, Your week and Send money home.
 
 The **full view** is for people who trade every day. It adds live boards of new tokens, the launchpad, top traders, copy trading, a PnL calendar, a tax report, limit orders and about 27 more pages. The choice can be changed any time from the side menu, the phone menu or Settings. It is kept in a cookie, so the server builds only the chosen view: the simple view never fetches, renders or sends the full view's data.
 
@@ -264,7 +267,7 @@ CoinGecko is the only source of market, token, pool, holder, trade and wallet da
 | Holders over the token's whole life | `tokens/{address}/holders_chart?days=max` |
 | Who made money on this token, and whether they still hold it | `tokens/{address}/top_traders` |
 | Search that lists matches from the first letter | `coins/markets`, `onchain/pools/megafilter`, `trending_pools`, `search`, `search/trending` |
-| Your wallet in dollars, profit per token, PnL calendar | `onchain/wallets/{address}/balances`, `onchain/wallets/{address}/pnl`, `onchain/networks/solana/wallets/{address}/trades` |
+| Your wallet in dollars, profit per token, PnL calendar (the last 30 days) | `onchain/wallets/{address}/balances`, `onchain/wallets/{address}/pnl`, `onchain/networks/solana/wallets/{address}/trades?from=&to=` |
 | Watchlist and alert prices | `onchain/networks/solana/tokens/multi/{addresses}` |
 | Pulse, Launchpad, Trade ideas (full view) | `onchain/pools/megafilter`, `new_pools`, `trending_pools`, `dexes/{dex}/pools` |
 | Top traders, smart money, copy trade feed (full view) | `tokens/{address}/top_traders`, `wallets/{address}/trades`, `pools/{pool}/trades` |
@@ -274,6 +277,7 @@ CoinGecko is the only source of market, token, pool, holder, trade and wallet da
 | Tax report: two years of swaps, each priced at its time, in your money | `onchain/networks/solana/wallets/{address}/trades?from=&to=` (30 day windows), `coins/usd-coin/market_chart/range` in USD and the chosen money |
 | Price against the real thing | `exchange_rates` (gold XAU, silver XAG, EUR), `coins/markets` for `tokenized-gold`, `tokenized-silver`, `xstocks-ecosystem`, `tokenized-stock`, `bstocks-ecosystem`, `coins/list?include_platform=true`, `onchain/networks/solana/tokens/multi/{addresses}` |
 | Savings plan | `coins/{id}/market_chart?days=max&interval=daily` in the reader's money |
+| Send money home, your money across the app, tip jar quick amounts | `simple/price?ids=usd-coin,solana&vs_currencies=...&include_24hr_change=true` |
 | Token card widget | `onchain/networks/solana/tokens/{address}` |
 | The extension on CoinGecko coin pages and GeckoTerminal pool pages | `coins/{id}` (the coin's Solana address), `onchain/networks/solana/pools/{pool}` (the token a pool trades) |
 | Spot coins, categories, heatmap, global stats, company treasuries, news (full view) | `coins/markets`, `coins/{id}`, `coins/{id}/ohlc`, `coins/{id}/market_chart`, `coins/{id}/tickers`, `coins/top_gainers_losers`, `coins/list/new`, `coins/categories`, `global`, `companies/public_treasury/{coin}`, `news`, `simple/price` |
