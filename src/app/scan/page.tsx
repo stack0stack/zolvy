@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 
 const TONE = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
 const ANSWERS = [
-  { label: "Clear", tone: "text-up", mark: "✓", text: "Nothing worrying was found. Prices can still fall." },
+  { label: "Clear", tone: "text-up", mark: "✓", text: "No problems were found. Prices can still fall." },
   { label: "Slow down", tone: "text-caution", mark: "!", text: "Something needs a second look before you put money in." },
-  { label: "Walk away", tone: "text-down", mark: "✕", text: "A serious problem was found, or the pool is too small to sell into." },
+  { label: "Walk away", tone: "text-down", mark: "✕", text: "A serious problem was found, or it would be hard to sell again." },
 ];
 const BANDS: { band: RiskBand; range: string }[] = [
   { band: "Low", range: "0 to 11" },

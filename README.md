@@ -25,7 +25,7 @@ Entry for the Superteam track **Long Tail: Consumer Apps with CoinGecko Data**.
 
 </div>
 
-Paste the address someone sent you and get one answer in plain words. Behind it is a risk score from 0 to 100 and 19 checks, each with a sentence on why it matters. Then buy with your own wallet, watch the token, or set an alert.
+Paste the address someone sent you and get one answer in plain words. Behind it is a risk score from 0 to 100 and up to 19 checks, each with a sentence on why it matters. Then buy with your own wallet, watch the token, or set an alert.
 
 The answer comes three ways: the **app**, **Ask Zolvy** (ask in your own words; an AI agent answers from the same checks), and **Zolvy Check**, a browser extension that puts a small Zolvy button next to every Solana token address and ticker on any site (X, pump.fun, GMGN, DEX Screener, Telegram Web and the rest). A tap opens the answer, the reasons, a quote, alerts and Ask Zolvy on the spot.
 
@@ -286,7 +286,7 @@ CoinGecko is the only source of market, token, pool, holder, trade and wallet da
 
 How the data is handled:
 
-- **The risk score is worked out in this app**, in `src/lib/checks.ts`, from the CoinGecko fields above. Each check has a weight. A problem counts in full, a "look twice" counts half, a check with no data is left out, and a few findings set a floor (a token that cannot be sold can never read as low risk). The page shows the rule for every check.
+- **The risk score is worked out in this app**, in `src/lib/checks.ts`, from the CoinGecko fields above. Each check has a weight. A problem counts in full, a "look twice" counts half, a check with no data is left out, and a few findings set a floor (a token that cannot be sold can never read as low risk, and one that fell 90% or more in a day always reads Walk away). On a Clear token, the answer still says how many points are worth a second look. The page shows the rule for every check.
 - **Calls are steady**, in `src/lib/net.ts`: they wait their turn so a burst stays under the plan's limit, a call that hangs is given up on, and a failure that usually passes is tried again.
 - **A 404 from CoinGecko is treated as a real answer** ("nothing on record"), and any other failure as a fault that passes, so "no data" is never remembered for long because of one bad second.
 - **Answers are cached on the server** for 30 seconds (prices, pools) to 10 minutes (wallet reports), so many readers cost few calls.

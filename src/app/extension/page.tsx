@@ -111,7 +111,7 @@ const FAQ = [
   { q: "Which browsers does it work in?", a: "Chrome, Edge and Brave on a computer. Phones do not run browser extensions, so on a phone use the Zolvy app itself." },
   { q: "Why is it not in the Chrome Web Store yet?", a: "It is new. Until it is listed, it is added by hand with Load unpacked, which takes about a minute with the steps above." },
   { q: "Can it see my wallet or move my money?", a: "No. It reads token addresses on the page. To show your balance in Trade it uses your wallet's public address, only if you add it, and it never signs or sends anything." },
-  { q: "Where do the answers come from?", a: "Zolvy runs 19 checks on data from the CoinGecko API (pools, holders, token security and trades) and from Solana itself. The app and Ask Zolvy use the same checks." },
+  { q: "Where do the answers come from?", a: "Zolvy runs up to 19 checks on data from the CoinGecko API (pools, holders, token security and trades) and from Solana itself. The app and Ask Zolvy use the same checks." },
   { q: "How do I turn it off on a site?", a: "Open Zolvy Check from the toolbar, go to Settings and switch off that site, or every site." },
   { q: "Is an answer advice?", a: "No. It describes what was found. A token that gets Clear can still fall in price." },
 ];

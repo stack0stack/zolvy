@@ -14,7 +14,7 @@ import { getTrendingChecks } from "@/lib/samples";
 import { PoweredBy } from "@/components/powered-by";
 
 const ANSWERS = [
-  { label: "Clear", tone: "text-up", mark: "✓", text: "Nothing worrying was found. Prices can still fall." },
+  { label: "Clear", tone: "text-up", mark: "✓", text: "No problems were found. Prices can still fall." },
   { label: "Slow down", tone: "text-caution", mark: "!", text: "Something needs a second look before you put money in." },
   { label: "Walk away", tone: "text-down", mark: "✕", text: "A serious problem was found, or it would be hard to sell again." },
 ];

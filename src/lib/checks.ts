@@ -134,7 +134,7 @@ export const CHECK_INFO: Record<string, CheckInfo> = {
   swing: {
     group: "price", title: "24 hour move", weight: 5,
     why: "A token that lost half its value in a day is usually being left, not discounted. One that rose many times over is often bought at the top.",
-    rule: "Problem when the price fell 50% or more in 24 hours. Look twice when it fell 25% or more, or rose 500% or more.",
+    rule: "Problem when the price fell 50% or more in 24 hours. Look twice when it fell 25% or more, or rose 500% or more. A fall of 90% or more in a day is always Walk away.",
     tip: "Look at the chart on the 1 hour setting to see whether the move is over or still going.",
   },
   hour: {
@@ -290,6 +290,7 @@ export function runChecks(token: TokenDetail): { checks: Check[]; verdict: Verdi
 
   const day = pool?.change.h24;
   if (day == null) add("swing", "nodata", "No 24 hour price change on record.");
+  else if (day <= -90) add("swing", "bad", `The price fell ${Math.abs(day).toFixed(0)}% in 24 hours. A fall this deep usually means the money has left the token.`);
   else if (day <= -50) add("swing", "bad", `The price fell ${Math.abs(day).toFixed(0)}% in 24 hours.`);
   else if (day <= -25) add("swing", "warn", `The price fell ${Math.abs(day).toFixed(0)}% in 24 hours.`);
   else if (day >= 500) add("swing", "warn", `The price rose ${day.toFixed(0)}% in 24 hours. Rises this sharp are often followed by sharp falls.`);
@@ -337,6 +338,9 @@ export function runChecks(token: TokenDetail): { checks: Check[]; verdict: Verdi
   if (bad.length > 0 || thin) floor = 12;
   if (bad.length >= 2) floor = 35;
   if (liq != null && liq < 10_000) floor = 60;
+  // A token that lost 90% or more in a day has usually been left by its money, whatever its other checks say.
+  const crash = day != null && day <= -90 ? checks.find((c) => c.id === "swing") : undefined;
+  if (crash) floor = Math.max(floor, 35);
   if (bad.some((c) => c.id === "freeze")) floor = 80;
   if (bad.some((c) => c.id === "honeypot")) floor = 90;
   const risk = Math.min(100, Math.max(floor, possible > 0 ? Math.round((points / possible) * 100) : 0));
@@ -345,7 +349,9 @@ export function runChecks(token: TokenDetail): { checks: Check[]; verdict: Verdi
 
   let verdict: Verdict;
   if (risk >= 35) {
-    verdict = { level: "walk", label: "Walk away", summary: bad[0]?.text ?? warn[0]?.text ?? "Several checks came back with a problem.", ...shared };
+    // The headline is the heaviest problem, except that a crash comes before everything but a failed sell test or frozen accounts.
+    const gravest = bad.find((c) => c.id === "honeypot" || c.id === "freeze");
+    verdict = { level: "walk", label: "Walk away", summary: (gravest ?? crash ?? bad[0])?.text ?? warn[0]?.text ?? "Several checks came back with a problem.", ...shared };
   } else if (risk >= 12) {
     const first = bad[0] ?? warn[0];
     verdict = {
@@ -354,7 +360,9 @@ export function runChecks(token: TokenDetail): { checks: Check[]; verdict: Verdi
       ...shared,
     };
   } else {
-    verdict = { level: "clear", label: "Clear", summary: "Nothing worrying was found in these checks. Prices can still fall.", ...shared };
+    // A Clear token can still have points worth a second look; the summary says so instead of "nothing worrying".
+    const second = warn.length === 0 ? "" : ` ${warn.length === 1 ? "One point is" : `${warn.length} points are`} worth a second look.`;
+    verdict = { level: "clear", label: "Clear", summary: `No problems were found in these checks.${second} Prices can still fall.`, ...shared };
   }
   return { checks, verdict };
 }
@@ -375,7 +383,7 @@ export function summarize(token: TokenDetail, checks: Check[], verdict: Verdict)
   );
   if (money != null) parts.push(`${usdCompact(money)} sits in its pools${cap ? `, against a market cap of ${usdCompact(cap)}` : ""}.`);
   if (day != null) parts.push(Math.abs(day) < 0.05 ? "The price has not moved in 24 hours." : `The price is ${day > 0 ? "up" : "down"} ${Math.abs(day).toFixed(1)}% in 24 hours.`);
-  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const count = (n: number, one: string, many: string) => (n === 0 ? `none ${one}` : `${n} ${n === 1 ? one : many}`);
   parts.push(
     `Of ${verdict.counted} checks with data, ${count(bad.length, "came back with a problem", "came back with a problem")} and ${count(warn.length, "needs a second look", "need a second look")}, which makes a risk score of ${verdict.score} of 100 (${verdict.band.toLowerCase()}).`,
   );

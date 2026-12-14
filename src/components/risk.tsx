@@ -61,7 +61,7 @@ export function CheckTally({ checks }: { checks: Check[] }) {
         <li key={s} className="flex items-center gap-1.5 rounded-full bg-raised px-2.5 py-1">
           <span aria-hidden="true" className={`font-bold ${STATUS[s].tone}`}>{STATUS[s].mark}</span>
           <span className="font-semibold">{count(s)}</span>
-          <span className="text-muted">{STATUS[s].word.toLowerCase()}</span>
+          <span className="text-muted">{s === "bad" && count(s) !== 1 ? "problems" : STATUS[s].word.toLowerCase()}</span>
         </li>
       ))}
     </ul>
@@ -144,7 +144,7 @@ export function ScoreNote() {
       </summary>
       <p className="pb-3 text-sm text-muted">
         Every check can add a set number of points. A problem adds all of them, a look twice adds half, fine adds none. Checks with no data are left out and the total is scaled to 100. Two or more problems
-        always make it High. A failed sell test, a freeze power or pools under $10K each set a higher minimum on their own. Under 12 is Low, under 35 Moderate, under 65 High, and 65 or more is Severe. The score describes what was
+        always make it High. A failed sell test, a freeze power, pools under $10K or a fall of 90% or more in a day each set a higher minimum on their own. Under 12 is Low, under 35 Moderate, under 65 High, and 65 or more is Severe. The score describes what was
         found. It cannot see what the data does not show.
       </p>
     </details>
