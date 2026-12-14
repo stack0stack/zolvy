@@ -380,7 +380,12 @@ USDC. Two screens, one job each.
 - **Your money.** One choice for the whole app, in Settings at the top ("Your money", a select that takes effect at once,
   with today's rate beside it) and as "Show in" on the pages that sum things up. It changes the wallet on Home (the big
   number in that money, dollars under it), Your week, the tax report, the savings plan, the converter ("About Rp 3.250"
-  under the dollar price) and the token page (the same line under the live price). Board prices stay in dollars.
+  under the dollar price), the token page (the same line under the live price) and price alerts. Board prices stay in dollars.
+- **Price alerts in your money.** With a money other than dollars chosen, the Alert panel's "Rises to" and "Falls to" show
+  the price now in that money, the box is labelled with its code (IDR), the quick steps work from it, and a line under the
+  box shows the amount as it will be kept ("Alert at Rp 4.000"), so a reader who types 4.000 for four thousand sees it read
+  as four. The check turns the live dollar price into that money at CoinGecko's rate each time, so a move in the rate
+  counts too. The notice and the Alerts page name the price in that money. Pool alerts stay in dollars.
 - **Home with a wallet** gets two more cards under the wallet: **Your week** (the 7 day change with its arrow, two
   sentences from the digest and "Read your week"; a Brand "New this week" pill until the week's digest is read) and
   **Goal** (a goal in the reader's money: a progress bar that grows in, "Rp 1.200.000 of Rp 5.000.000, 24% there", what

@@ -5,25 +5,37 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Verdict } from "@/lib/checks";
 import { usd, usdCompact } from "@/lib/format";
+import { moneyPrice, type CurrencyCode } from "@/lib/pay";
+import { useLocalMoney } from "./local-money";
 import { useStoredList } from "@/lib/store";
 import { ListSkeleton, useWatchlist } from "./watchlist";
 import { getJson } from "@/lib/get-json";
 
 export type AlertKind = "above" | "below" | "pool";
-export type Alert = { id: string; address: string; symbol: string; kind: AlertKind; value: number; madeAt: string; firedAt?: string; firedValue?: number };
+/**
+ * A price alert can be set in the reader's own money (`cur`, such as IDR). Its value and the value it fired at are then in
+ * that money, and the live dollar price is turned into it at CoinGecko's rate each time it is checked. Pool alerts and
+ * alerts without `cur` are in dollars.
+ */
+export type Alert = { id: string; address: string; symbol: string; kind: AlertKind; value: number; cur?: CurrencyCode; madeAt: string; firedAt?: string; firedValue?: number };
 const KEY = "zolvy.alerts.v1";
 const LEVELS = "zolvy.verdicts.v1";
 export const ALERT_LIMIT = 30;
 
 const WORDS: Record<AlertKind, string> = { above: "Price rises to", below: "Price falls to", pool: "Pool money falls below" };
-const show = (a: Pick<Alert, "kind" | "value">) => (a.kind === "pool" ? usdCompact(a.value) : usd(a.value));
+const inMoney = (v: number, kind: AlertKind, cur?: CurrencyCode) => (kind === "pool" ? usdCompact(v) : cur && cur !== "USD" ? moneyPrice(v, cur) : usd(v));
+const show = (a: Pick<Alert, "kind" | "value" | "cur">) => inMoney(a.value, a.kind, a.cur);
+type Rates = { rates: Partial<Record<CurrencyCode, number>> };
 
 export function useAlerts() {
   const { list, update, ready } = useStoredList<Alert>(KEY, ALERT_LIMIT);
   return {
     alerts: list,
     ready,
-    add: (a: Omit<Alert, "id" | "madeAt">) => update((current) => [{ ...a, id: `${a.address}:${a.kind}:${a.value}`, madeAt: new Date().toISOString() }, ...current.filter((x) => x.id !== `${a.address}:${a.kind}:${a.value}`)]),
+    add: (a: Omit<Alert, "id" | "madeAt">) => {
+      const id = `${a.address}:${a.kind}:${a.value}${a.cur && a.cur !== "USD" ? `:${a.cur}` : ""}`;
+      update((current) => [{ ...a, id, madeAt: new Date().toISOString() }, ...current.filter((x) => x.id !== id)]);
+    },
     remove: (id: string) => update((current) => current.filter((x) => x.id !== id)),
     update,
   };
@@ -50,11 +62,15 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<AlertKind>("above");
   const [text, setText] = useState("");
+  const money = useLocalMoney();
+  // Price alerts are set in the reader's money once its rate is known; pool alerts stay in dollars.
+  const cur: CurrencyCode = kind !== "pool" && money.cur !== "USD" && money.per != null ? money.cur : "USD";
+  const per = cur === "USD" ? 1 : money.per!;
   const mine = alerts.filter((a) => a.address === address);
   const live = mine.filter((a) => !a.firedAt).length;
-  const base = kind === "pool" ? liquidity : price;
+  const base = kind === "pool" ? liquidity : price != null ? price * per : null;
   const steps = kind === "above" ? [1.1, 1.25, 2] : kind === "below" ? [0.9, 0.75, 0.5] : [0.75, 0.5, 0.25];
-  const value = Number(text);
+  const value = Number(text.replace(",", "."));
   const wrongSide = base != null && value > 0 && (kind === "above" ? value <= base : value >= base);
   const full = alerts.length >= ALERT_LIMIT;
 
@@ -90,12 +106,14 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
             ))}
           </div>
           <label htmlFor="alert-value" className="mt-3 block text-sm text-muted">
-            {WORDS[kind]} (now {base == null ? "no data" : kind === "pool" ? usdCompact(base) : usd(base)})
+            {WORDS[kind]} (now {base == null ? "no data" : inMoney(base, kind, cur)})
           </label>
           <div className="mt-1 flex items-center rounded-[14px] border border-line bg-canvas px-3 focus-within:border-brand-text">
-            <span aria-hidden="true" className="text-muted">$</span>
-            <input id="alert-value" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value.replace(/[^0-9.]/g, "").slice(0, 20))} placeholder="0.00" className="min-h-11 w-full bg-transparent px-2 text-base outline-none" />
+            <span aria-hidden="true" className="text-muted">{cur === "USD" ? "$" : cur}</span>
+            <input id="alert-value" inputMode="decimal" value={text} onChange={(e) => setText(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 20))} placeholder="0.00" className="min-h-11 w-full bg-transparent px-2 text-base outline-none" />
           </div>
+          {/* The amount as it will be kept, so a reader who types 4.000 for four thousand rupiah sees it is read as four. */}
+          {value > 0 && cur !== "USD" && <p className="mt-1 text-sm text-muted tabular-nums">Alert at {inMoney(value, kind, cur)}</p>}
           {base != null && (
             <div className="mt-2 flex gap-1.5">
               {steps.map((s) => (
@@ -110,7 +128,7 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
             type="button"
             disabled={!(value > 0) || full}
             onClick={() => {
-              add({ address, symbol, kind, value });
+              add({ address, symbol, kind, value, ...(cur !== "USD" ? { cur } : {}) });
               setText("");
             }}
             className="press mt-3 min-h-11 w-full rounded-full bg-brand font-semibold text-white disabled:opacity-50"
@@ -132,7 +150,10 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[12px] text-muted">Checked every 30 seconds while Zolvy is open in a tab. It cannot reach you when the app is closed.</p>
+          <p className="mt-2 text-[12px] text-muted">
+            {cur !== "USD" ? `Prices in ${cur} at CoinGecko's live rate, so a move in the rate counts too. ` : kind !== "pool" ? "Prices in dollars. Pick your money in Settings to set alerts in it. " : ""}
+            Checked every 30 seconds while Zolvy is open in a tab. It cannot reach you when the app is closed.
+          </p>
         </div>
       )}
     </div>
@@ -151,25 +172,33 @@ export function AlertsWatcher() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const live = alerts.filter((a) => !a.firedAt);
   const addresses = [...new Set(live.map((a) => a.address))].slice(0, 30).join(",");
+  const needsRates = live.some((a) => a.kind !== "pool" && a.cur && a.cur !== "USD");
   const watchKey = watched.map((w) => w.address).slice(0, 12).join(",");
 
   useEffect(() => {
     if (!addresses) return;
     let cancelled = false;
     const check = () =>
-      getJson(`/api/prices?addresses=${addresses}`)
-        .then((json: { prices: Record<string, { price: number | null; liquidity: number | null }> }) => {
+      Promise.all([
+        getJson<{ prices: Record<string, { price: number | null; liquidity: number | null }> }>(`/api/prices?addresses=${addresses}`),
+        needsRates ? getJson<Rates>("/api/pay/rates").catch(() => null) : Promise.resolve(null),
+      ])
+        .then(([json, rates]) => {
           if (cancelled) return;
+          // Dollars to the alert's money. With no rate this time, an alert in another money waits for the next check.
+          const perUsd = (cur?: CurrencyCode) => (!cur || cur === "USD" ? 1 : rates?.rates[cur] && rates.rates.USD ? rates.rates[cur]! / rates.rates.USD! : null);
           const fired: Notice[] = [];
           update((current) =>
             current.map((a) => {
               if (a.firedAt) return a;
               const now = json.prices[a.address];
-              const value = a.kind === "pool" ? now?.liquidity : now?.price;
-              if (value == null) return a;
+              const per = a.kind === "pool" ? 1 : perUsd(a.cur);
+              const raw = a.kind === "pool" ? now?.liquidity : now?.price;
+              if (raw == null || per == null) return a;
+              const value = raw * per;
               const hit = a.kind === "above" ? value >= a.value : value <= a.value;
               if (!hit) return a;
-              const title = `${a.symbol}: ${a.kind === "above" ? "price reached" : a.kind === "below" ? "price fell to" : "pool money fell to"} ${a.kind === "pool" ? usdCompact(value) : usd(value)}`;
+              const title = `${a.symbol}: ${a.kind === "above" ? "price reached" : a.kind === "below" ? "price fell to" : "pool money fell to"} ${inMoney(value, a.kind, a.cur)}`;
               fired.push({ id: a.id, title, body: `Your alert was ${WORDS[a.kind].toLowerCase()} ${show(a)}.`, href: `/t/${a.address}` });
               return { ...a, firedAt: new Date().toISOString(), firedValue: value };
             }),
@@ -186,7 +215,7 @@ export function AlertsWatcher() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [addresses, update]);
+  }, [addresses, needsRates, update]);
 
   useEffect(() => {
     if (!watchKey) return;
@@ -279,7 +308,7 @@ export function AlertsList() {
           {a.symbol} <span className="font-normal text-muted">{WORDS[a.kind].toLowerCase()}</span> {show(a)}
         </span>
         <span className="block truncate text-[13px] text-muted">
-          {a.firedAt ? `Reached ${a.firedAt.slice(0, 16).replace("T", " ")} UTC${a.firedValue != null ? ` at ${a.kind === "pool" ? usdCompact(a.firedValue) : usd(a.firedValue)}` : ""}` : `Set ${a.madeAt.slice(0, 10)}`}
+          {a.firedAt ? `Reached ${a.firedAt.slice(0, 16).replace("T", " ")} UTC${a.firedValue != null ? ` at ${inMoney(a.firedValue, a.kind, a.cur)}` : ""}` : `Set ${a.madeAt.slice(0, 10)}`}
         </span>
       </Link>
       <button type="button" aria-label={`Remove the alert for ${a.symbol}`} onClick={() => remove(a.id)} className="press grid size-10 shrink-0 place-items-center rounded-full bg-raised">
