@@ -64,14 +64,14 @@ is easy to get out of.
 
 The app has one job for a newcomer: check a token before buying it. Everything else is for people who ask for more.
 
-- **Simple** is what every new visitor gets. The menu has eleven entries under plain names: Home, Check a token, Ask Zolvy,
-  Watchlist, Alerts, Wallet, Get paid, Your week, Browser extension, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist,
+- **Simple** is what every new visitor gets. The menu has twelve entries under plain names: Home, Check a token, Ask Zolvy,
+  Watchlist, Alerts, Wallet, Get paid, Your week, Send money home, Browser extension, Learn the words, Settings. The phone tabs are Home, Check, Ask, Watchlist,
   Wallet.
 - Home in the simple view is one headline, one box to type a name or paste an address, the three possible answers, live
   examples of the answer, the wallet in dollars and the three things to do with an answer. No boards, no tables.
 - A token page in the simple view is the answer, the chart, buy or sell, "At a glance", the checks and "About". It ends with a
   card that says what the full view adds and a "Show the full view" button.
-- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 38 menu entries in five groups.
+- **Full** adds the live boards, the trader tools, limit orders and every detail on a token page: 39 menu entries in five groups.
 - **First visit.** A new visitor is asked once, in a dialog over the page: "How do you want to use Zolvy?" Two large choices,
   Simple first with "Best if you are new to crypto" and the focus on it, Full second. Under them: "You can switch any time in
   the menu or in Settings." Escape, or a tap outside the dialog, keeps Simple. The dialog is in the page from the first byte
@@ -374,6 +374,27 @@ USDC. Two screens, one job each.
   `/widget/t/<address>`: logo, symbol, price, 24 hour move with an SVG arrow and sign, the check's answer as a pill in its
   colour, the Exit label and "Checked by Zolvy. Powered by CoinGecko API.". It follows the visitor's theme unless told,
   reloads every minute and opens the token in Zolvy.
+
+## Your money, Home cards and money tools
+
+- **Your money.** One choice for the whole app, in Settings at the top ("Your money", a select that takes effect at once,
+  with today's rate beside it) and as "Show in" on the pages that sum things up. It changes the wallet on Home (the big
+  number in that money, dollars under it), Your week, the tax report, the savings plan, the converter ("About Rp 3.250"
+  under the dollar price) and the token page (the same line under the live price). Board prices stay in dollars.
+- **Home with a wallet** gets two more cards under the wallet: **Your week** (the 7 day change with its arrow, two
+  sentences from the digest and "Read your week"; a Brand "New this week" pill until the week's digest is read) and
+  **Goal** (a goal in the reader's money: a progress bar that grows in, "Rp 1.200.000 of Rp 5.000.000, 24% there", what
+  is left, Change and Remove; "Reached" on a 15% Up tint at 100%). Without a goal it is a short form: what for and how much.
+- **Weekly digest notice.** Once a week, when a wallet is connected and the week's digest has not been read, a card at the
+  top right (top of the screen on a phone) says "Your weekly digest is ready" with the week's change in one line. Reading
+  the digest or dismissing the card keeps it away until next Monday. It appears a moment after the page settles.
+- **Send money home** (`/remit`). You send (amount and money), they get it in (money), a "Swap the two" button. The result:
+  what they receive in Unbounded 40, then three numbered steps (into USDC at its rate, sent on Solana with the network fee in
+  the sender's money, out of USDC at its rate) and two buttons, "Send USDC from my wallet" and "Ask someone to pay me".
+  Under it, "One USDC around the world": every money with what one USDC buys and its 24 hour move.
+- **Tip jars.** On Get paid, a switch "Customer chooses the amount" hides the price and the split. The checkout then opens
+  with an amount box in the shop's money (Unbounded 28) and quick picks near 1, 2, 5 and 10 dollars in that money
+  ("Rp 20.000"), and the quote starts once an amount is typed. Its Blink asks for the amount too.
 
 ## Signature detail: the Exit meter
 
