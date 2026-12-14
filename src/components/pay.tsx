@@ -334,7 +334,7 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
           <p className="font-display text-[28px] leading-tight font-bold tabular-nums">{money(link.amount, link.cur)}</p>
           {link.item && <p className="mt-1 text-sm">For {link.item}</p>}
           <p className="mt-2 text-sm text-muted">Scan with a phone camera to open the checkout. The customer picks any token they hold.</p>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 [&>*]:px-3 [&>*]:whitespace-nowrap">
+          <div className="mt-4 flex flex-wrap gap-2 [&>*]:flex-[1_1_auto] [&>*]:px-4 [&>*]:whitespace-nowrap">
             <button
               type="button"
               onClick={async () => {

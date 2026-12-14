@@ -315,8 +315,10 @@ On 14 December 2026 every money path was run with real SOL through the app, from
 | Sell on a phone-sized screen | [4PXzir...2PgJYE](https://solscan.io/tx/4PXzirwDTSLxSS9F1bNWSyf1a5QHtrwZ9QcXHLAsZDkLEyPk99yzKavj1ZPBqGdUbUR8sMniUGR1EtbLH32PgJYE) |
 | Send 0.001 SOL to a new wallet | [JRFy57...ZQ5m6h](https://solscan.io/tx/JRFy57wEKGZyBtJDFs3WaZr8x3REVF27EfrTiEfz4RLe27529dSz63RgM9o6botiQc96V1qFqkvY7SBsbZQ5m6h) |
 | Close the empty JUP account and get its deposit back | [3RjW1e...21S7Dw](https://solscan.io/tx/3RjW1etTgbC8WjXNGzj4jRjTtxqC4wGgKw8nkyakdRj1ixC3urPyBfVP7JPbx4Av6HoPydjYByxjiHrApN21S7Dw) |
+| Get paid: open a USDC account for a shop wallet from the Get paid page | [5V6AhK...W8xBT](https://solscan.io/tx/5V6AhKf25EXjj7zTFXf15TaiNid3g2i4CNfxheaJ59adkH3Fz5cGofRPKMwbi2VNFaTPKcqjVhCMyKEThhW8xBT) |
+| Pay a 0.10 EUR payment link with SOL: the shop received exactly 0.112022 USDC and its page turned to Paid by itself | [4oiXKB...hL5nJ4](https://solscan.io/tx/4oiXKBEV1dYT959tQQJfn32rhwfWNaMxHrHwt6AU5tTpQ6z7XQznJ8RboY4v2mEuJkuX3xSMjCd2sZrjE7hL5nJ4) |
 
-The new money paths were run as mainnet dry runs (`simulateTransaction`, nothing signed or sent): paying 0.50 EUR with SOL to a shop's USDC account (the swap delivers exactly 0.544821 USDC) passed, and removing permissions built by the app passed. The checkout was also opened with the test wallet in Brave up to the Pay button, and its balance was unchanged.
+The payment was made on the live site in Brave: the shop page made the link, the checkout quoted it at CoinGecko's rate and paid it with SOL through a Jupiter ExactOut swap into the shop's USDC account, the receipt read the amounts back from the confirmed transaction, and the shop's page found the payment on chain by its tag (`2022`, the last four digits of 112022) about ten seconds later. Removing token permissions was run as a mainnet dry run (`simulateTransaction`) and passed; the test wallet had no permission to remove.
 
 The Blink was asked for a $5 buy of a Clear token and built the transaction (not signed), and refused a Walk away token. Limit orders were not placed: the test wallet held less than Jupiter's $5 minimum.
 
