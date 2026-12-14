@@ -75,12 +75,24 @@ const FEATURES = [
     points: ["Only Clear filters the trending list", "Alerts arrive as a notice on this computer", "Settings switch it off for any site"],
     alt: "The Zolvy Check popup: typing bonk lists matches, the Bonk check opens, then the Trending tab fills with answers",
   },
+  {
+    gif: "week", width: 400, height: 590, narrow: true,
+    title: "Your week, in your money",
+    text: "Pick your money once, in Zolvy or in the popup's Settings. With your wallet's public address saved, the popup opens with what it is worth in that money, the change over 7 days, the week's trades and whether any app can still move your tokens.",
+    points: ["IDR, EUR, NGN, PHP and 16 more, at CoinGecko's rate", "A notice once a week when your digest is ready", "Links to Get paid, Send money home and the tax report"],
+    alt: "In the Zolvy Check popup, Settings switches the money to IDR, then the Check tab shows the wallet's week: Rp 80.372, down Rp 4.862 in 7 days, 12 trades and no app able to move its tokens",
+  },
+  {
+    gif: "money", width: 400, height: 590, narrow: true,
+    title: "Prices and alerts in your money",
+    text: "The token panel shows the price in your money under the dollar price. Price alerts are set in it, with quick steps from today's price, and checked in it every minute, so a move in the rate counts too.",
+    points: ["About Rp 3.730 under $0.2025", "+10% fills Rp 4.103 for you", "The watchlist lists the alert in rupiah"],
+    alt: "In the popup, typing JUP opens its panel with About Rp 3.730 under the dollar price; Alerts and more fills Rp 4.103 with +10%, the alert is saved, and the watchlist shows above Rp 4.103",
+  },
 ];
 
-/** New in 0.4: the extension follows the reader's money, and the popup knows their week. Text only until a clip is recorded. */
+/** Also new in 0.4. These happen in the browser's own menu and notices, which a page recording cannot show, so they are text. */
 const NEW = [
-  { title: "Prices and alerts in your money", text: "The token panel shows the price in your money under the dollar price, and price alerts are set and checked in it (IDR, EUR, NGN, PHP and 16 more). Picking your money in Zolvy sets it in the extension too." },
-  { title: "Your week in the toolbar", text: "With your wallet's public address saved, the popup shows what it is worth in your money, the 7 day change and whether any app can still move your tokens. Once a week a notice says your weekly digest is ready." },
   { title: "Convert any amount you select", text: "Select $25, 25 EUR, Rp 50.000 or 0.5 SOL on any page, right click and pick Convert with Zolvy: a notice gives it in your money, in dollars and in SOL at CoinGecko's rate." },
   { title: "A number on the icon", text: "When an alert fires or a watched token's answer changes, the toolbar icon counts it until you open the popup. The popup also links to Get paid, Send money home, Your week, the tax report and the savings plan." },
 ];
@@ -176,7 +188,7 @@ export default function Page() {
       </div>
 
       <section aria-labelledby="new-title" className="mt-14 rounded-card bg-card p-5">
-        <h2 id="new-title" className="font-display text-[22px] leading-tight font-bold tracking-tight">New in version 0.4</h2>
+        <h2 id="new-title" className="font-display text-[22px] leading-tight font-bold tracking-tight">Also new in version 0.4</h2>
         <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {NEW.map((n) => (
             <li key={n.title} className="min-w-0">
