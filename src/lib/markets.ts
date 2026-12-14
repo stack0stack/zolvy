@@ -52,6 +52,11 @@ export async function getCoins(category: string | null, order: "market_cap_desc"
   return listOf<Raw>(rows).map(toRow);
 }
 
+/** Rows from any /coins/markets answer, in the shape every coin list uses. */
+export function toCoinRows(rows: unknown): CoinRow[] {
+  return listOf<Raw>(rows).map(toRow);
+}
+
 /** Biggest 24 hour risers or fallers inside a list. Coins trading under $50k a day are left out. */
 export function movers(rows: CoinRow[], direction: "up" | "down", count = 25): CoinRow[] {
   const sign = direction === "up" ? 1 : -1;

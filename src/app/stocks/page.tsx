@@ -4,10 +4,12 @@ import { CoinTable, type CoinTab } from "@/components/coin-table";
 import { getCoins, movers, type CoinRow } from "@/lib/markets";
 import { DidNotLoad } from "@/components/did-not-load";
 import { PoweredBy } from "@/components/powered-by";
+import { RwaReference } from "@/components/rwa-board";
+import { getRwaBoard } from "@/lib/rwa";
 
 export const metadata: Metadata = {
   title: "Tokenized stocks and real world assets",
-  description: "Tokens that follow company shares, treasuries, gold and other real world assets, priced in US dollars.",
+  description: "Tokenized shares, gold, silver and stablecoins, each priced against the real thing it follows, with how easily it trades on Solana.",
 };
 
 export default function Page() {
@@ -17,12 +19,21 @@ export default function Page() {
       <p className="mt-1 mb-3 max-w-[72ch] text-muted">
         Tokens tied to something outside crypto. A tokenized share follows the price of the real share, but it is not the share itself: read what backs each one before you buy.
       </p>
+      <Suspense fallback={<div className="skeleton mb-6 h-[520px] w-full rounded-[14px]" aria-label="Loading reference prices" />}>
+        <Reference />
+      </Suspense>
       <Suspense fallback={<div className="skeleton h-[560px] w-full rounded-[14px]" aria-label="Loading tokens" />}>
         <Lists />
       </Suspense>
       <p className="mt-3 text-sm text-muted"><PoweredBy /></p>
     </main>
   );
+}
+
+async function Reference() {
+  const board = await getRwaBoard().catch(() => null);
+  if (!board) return <DidNotLoad className="mb-6 rounded-card bg-card p-5">Reference prices did not load.</DidNotLoad>;
+  return <RwaReference board={board} />;
 }
 
 const none = (): CoinRow[] => [];
