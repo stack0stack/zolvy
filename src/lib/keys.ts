@@ -212,3 +212,24 @@ export function buildCloseAccounts(owner: string, accounts: { address: string; p
   return Uint8Array.from([1, ...new Array<number>(64).fill(0), ...message]);
 }
 
+/**
+ * Unsigned transaction that takes back the permission an app was given to move tokens out of the owner's token
+ * accounts (an SPL "delegate"). Nothing moves: only the permission is removed. Up to 12 accounts fit in one transaction.
+ */
+export function buildRevoke(owner: string, accounts: { address: string; program: string }[], blockhash: string): Uint8Array {
+  const list = accounts.slice(0, 12);
+  const programs = [...new Set(list.map((a) => a.program))];
+  const keys = [owner, ...list.map((a) => a.address), ...programs];
+  const instructions = list.flatMap((a, i) => [
+    [1 + list.length + programs.indexOf(a.program)], // the token program this account belongs to
+    [2, 1 + i, 0], // the token account, then its owner, who signs
+    [1, 5], // one byte of data: Revoke
+  ]);
+  const message = [
+    [1, 0, programs.length],
+    [keys.length], ...keys.map((k) => [...base58.decode(k)]),
+    [...base58.decode(blockhash)],
+    [list.length], ...instructions,
+  ].flat();
+  return Uint8Array.from([1, ...new Array<number>(64).fill(0), ...message]);
+}
