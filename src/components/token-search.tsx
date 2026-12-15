@@ -18,6 +18,9 @@ function findAddress(text: string): string | null {
   return match && isAddress(match[0]) ? match[0] : null;
 }
 
+/** From longest to shortest; the longest that fits the box is shown, so a phone never cuts one off mid-word. */
+const HINTS = ["Type a letter, a name, or paste an address", "A token name or address", "Name or address"] as const;
+
 export function TokenSearch() {
   const navigate = useNavigate();
   const [text, setText] = useState(useSearchParams().get("q") ?? "");
@@ -75,7 +78,7 @@ export function TokenSearch() {
         id="scan-input"
         label="Token name or address"
         labelClass="font-semibold"
-        placeholder="Type a letter, a name, or paste an address"
+        placeholder={HINTS}
         value={text}
         onValue={setText}
         extract={findAddress}

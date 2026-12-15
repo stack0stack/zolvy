@@ -25,6 +25,8 @@ import { PoweredBy } from "@/components/powered-by";
 import { LocalPrice } from "./local-money";
 
 const INPUT = "min-h-12 w-full rounded-[14px] border border-line bg-canvas px-4 text-base outline-none focus-visible:border-brand-text";
+/** From longest to shortest; the longest that fits the box is shown. */
+const PICK_HINTS = ["Type a letter, a name, or paste an address", "A token name or address", "Name or address"] as const;
 const BTN = "press min-h-12 rounded-full px-5 font-semibold";
 const TONE = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
 const VERDICT_TONE: Record<Verdict["level"], string> = { clear: "text-up", slow: "text-caution", walk: "text-down" };
@@ -73,7 +75,7 @@ const dayOf = (i: Loaded) => (i.kind === "token" ? (i.token.pool?.change.h24 ?? 
 function Picker({ id, label, picked, side, onPick }: { id: string; label: string; picked: Subject | null; side: Load<Loaded>; onPick: (s: Subject | null) => void }) {
   return (
     <div>
-      <TokenInput id={id} label={label} kinds={["coin", "token"]} placeholder="Type a letter, a name, or paste an address" onPick={(p) => onPick(toSubject(p))} />
+      <TokenInput id={id} label={label} kinds={["coin", "token"]} placeholder={PICK_HINTS} onPick={(p) => onPick(toSubject(p))} />
       {picked ? (
         <div className="mt-2 flex min-h-12 items-center gap-2.5 rounded-xl bg-raised px-3">
           {side.status === "ok" ? <Logo image={imageOf(side.data)} letter={symbolOf(side.data).slice(0, 1)} size={28} /> : <span className="skeleton size-7 rounded-full" />}
@@ -635,10 +637,11 @@ export function SettingsForm() {
         </div>
 
         <h2 id="theme" className="mt-6 font-semibold">Theme</h2>
+        <p className="mt-1 text-sm text-muted">Auto uses the light or dark setting of your phone or computer.</p>
         <div role="group" aria-label="Theme" className="mt-2 grid grid-cols-3 gap-2">
           {(["system", "light", "dark"] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={form.theme === t} onClick={() => setDraft({ ...form, theme: t })} className={`press min-h-11 rounded-full font-semibold ${form.theme === t ? "bg-text text-canvas" : "bg-raised"}`}>
-              {t === "system" ? "Match device" : t === "light" ? "Light" : "Dark"}
+            <button key={t} type="button" aria-pressed={form.theme === t} onClick={() => setDraft({ ...form, theme: t })} className={`press min-h-11 rounded-full px-3 font-semibold ${form.theme === t ? "bg-text text-canvas" : "bg-raised"}`}>
+              {t === "system" ? "Auto" : t === "light" ? "Light" : "Dark"}
             </button>
           ))}
         </div>
@@ -658,7 +661,7 @@ export function SettingsForm() {
             {vault === "open"
               ? `Saved wallets are unlocked${lockAt ? ` until ${new Date(lockAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}` : ""}.`
               : vault === "locked"
-                ? "Saved wallets are locked. Unlock them in Profile."
+                ? "Saved wallets are locked. Unlock them on the Wallet page."
                 : "You have no wallet saved on this device yet."}
           </p>
           {vault === "open" && (
@@ -667,13 +670,14 @@ export function SettingsForm() {
             </button>
           )}
           <Link href="/profile#wallets" className="mt-2 flex min-h-11 items-center font-semibold text-brand-text">
-            Open Profile
+            Open Wallet
           </Link>
         </section>
 
         <Prefs />
         <DeviceData />
-        <section aria-labelledby="keys-title" className="rounded-card bg-card p-5">
+        {/* Keyboard shortcuts mean nothing on a touch screen, so a phone does not show them. */}
+        <section aria-labelledby="keys-title" className="rounded-card bg-card p-5 pointer-coarse:hidden">
           <h2 id="keys-title" className="font-semibold">On a keyboard</h2>
           <dl className="mt-2 text-sm">
             {KEYS.map((k) => (

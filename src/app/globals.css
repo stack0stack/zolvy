@@ -12,6 +12,7 @@
   --up: #0b7a4b;
   --down: #c4283a;
   --caution: #8a5a00;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a5f7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +28,7 @@
     --up: #3dcb8a;
     --down: #f0616d;
     --caution: #f2c14b;
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea3bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
 
@@ -44,6 +46,7 @@
   --up: #0b7a4b;
   --down: #c4283a;
   --caution: #8a5a00;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a5f7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -58,6 +61,7 @@
   --up: #3dcb8a;
   --down: #f0616d;
   --caution: #f2c14b;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ea3bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* The order flow card on the token page can be switched off from the page or in Settings. */
@@ -87,9 +91,13 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Jump links land below the sticky top bar and the "On this page" row. */
+/* Jump links land below the sticky top bar and the "On this page" row. The top bar grows by the notch on an iPhone
+   opened from the home screen, so the same inset is added here (see --top-bar). */
+:root {
+  --top-bar: calc(52px + max(8px, env(safe-area-inset-top)));
+}
 [id] {
-  scroll-margin-top: 124px;
+  scroll-margin-top: calc(var(--top-bar) + 64px);
 }
 
 body {
@@ -97,6 +105,18 @@ body {
   color: var(--text);
   font-family: var(--font-figtree), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+/* Every select draws the app's own chevron instead of the system's grey box, which iPhones put as a square around a
+   rounded field. The chevron follows the theme. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  padding-right: 36px;
 }
 
 /* Older Android browsers drop Tailwind's color-mix placeholder, so set it plainly. */

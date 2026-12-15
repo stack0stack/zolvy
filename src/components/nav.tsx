@@ -13,7 +13,7 @@ import { useWallet } from "./wallet-provider";
 import { PoweredBy } from "@/components/powered-by";
 
 const BAR = ["/", "/markets", "/pulse", "/copy", "/profile"].map((href) => PAGES.find((i) => i.href === href) as MenuItem);
-const BAR_LABEL: Record<string, string> = { "/markets": "Markets", "/copy": "Copy", "/profile": "Profile" };
+const BAR_LABEL: Record<string, string> = { "/markets": "Markets", "/copy": "Copy", "/profile": "Wallet" };
 const MEGA = ["Live", "Tools", "Follow"];
 /** The short menu of the simple view: the pages a newcomer needs, under plain names. */
 const SIMPLE: MenuItem[] = (
@@ -90,7 +90,7 @@ function UserLogo() {
   return (
     <Link
       href="/profile"
-      aria-label={active ? `Your profile, wallet ${active.name}` : "Your profile. No wallet added yet"}
+      aria-label={active ? `Wallet page, wallet ${active.name}` : "Wallet page. No wallet added yet"}
       className="press grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-card"
     >
       {ready && active ? <WalletAvatar address={active.address} size={44} /> : <User aria-hidden="true" className="size-5" />}

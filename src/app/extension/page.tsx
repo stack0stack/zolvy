@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { Download, MousePointerClick, PlugZap, ShieldCheck } from "lucide-react";
+import { MousePointerClick, PlugZap, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { ExtensionConnect } from "@/components/extension-connect";
+import { Clip, GetExtension } from "@/components/extension-get";
 import { PoweredBy } from "@/components/powered-by";
 
 export const metadata: Metadata = {
@@ -20,16 +21,6 @@ function download(): { version: string | null; size: string | null } {
   } catch {
     return { version: null, size: null };
   }
-}
-
-/** A GIF recorded from the extension. Readers who turn motion off get its last frame as a still picture. */
-function Clip({ name, width, height, alt, eager = false }: { name: string; width: number; height: number; alt: string; eager?: boolean }) {
-  return (
-    <picture>
-      <source srcSet={`/extension/${name}.png`} media="(prefers-reduced-motion: reduce)" />
-      <img src={`/extension/${name}.gif`} width={width} height={height} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="block h-auto w-full" />
-    </picture>
-  );
 }
 
 const FEATURES = [
@@ -98,7 +89,7 @@ const NEW = [
 ];
 
 const STEPS = [
-  { title: "Download the file", text: "Tap Download and unzip it. You get a folder called zolvy-check." },
+  { title: "Download the file", text: "On your computer, press Download and unzip it. You get a folder called zolvy-check." },
   { title: "Open the extensions page", text: "In Chrome, Edge or Brave, type chrome://extensions in the address bar (edge://extensions in Edge, brave://extensions in Brave) and switch on Developer mode at the top right." },
   { title: "Load the folder", text: "Press Load unpacked and pick the zolvy-check folder. Pin Zolvy Check from the puzzle icon so it is one tap away." },
   { title: "Open any page with a token", text: "A small Zolvy button shows next to each Solana address and ticker. Tap it. You can also select an address, or right click it and pick Check on Zolvy." },
@@ -115,20 +106,6 @@ const FAQ = [
   { q: "How do I turn it off on a site?", a: "Open Zolvy Check from the toolbar, go to Settings and switch off that site, or every site." },
   { q: "Is an answer advice?", a: "No. It describes what was found. A token that gets Clear can still fall in price." },
 ];
-
-function DownloadButton({ version, size }: { version: string | null; size: string | null }) {
-  return (
-    <div>
-      <a href="/zolvy-check.zip" download className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 font-semibold text-white">
-        <Download aria-hidden="true" className="size-4" />
-        Download Zolvy Check
-      </a>
-      <p className="mt-2 text-[13px] text-muted">
-        {[version && `Version ${version}`, size, "Chrome, Edge and Brave on a computer"].filter(Boolean).join(", ")}
-      </p>
-    </div>
-  );
-}
 
 export default function Page() {
   const file = download();
@@ -147,7 +124,7 @@ export default function Page() {
             Someone posts a token on X, or you open one on pump.fun. A small Zolvy button sits right next to it and already says Clear, Slow down or Walk away. Tap it and the reasons open on the spot, with the chart, a quote, alerts and Ask Zolvy.
           </p>
           <div className="mt-5 flex flex-wrap items-start gap-3">
-            <DownloadButton version={file.version} size={file.size} />
+            <GetExtension version={file.version} size={file.size} />
             <a href="#install" className="press inline-flex min-h-12 items-center rounded-full bg-card px-5 font-semibold">How to add it</a>
           </div>
           <p className="mt-3 flex items-center gap-2 text-sm text-muted">
@@ -200,7 +177,7 @@ export default function Page() {
       </section>
 
       <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_340px] md:items-start">
-        <section id="install" aria-labelledby="steps-title" className="scroll-mt-20 rounded-card bg-card px-5 py-4">
+        <section id="install" aria-labelledby="steps-title" className="scroll-mt-[calc(var(--top-bar)+20px)] rounded-card bg-card px-5 py-4">
           <h2 id="steps-title" className="font-semibold">Add it in four steps</h2>
           <ol className="mt-2">
             {STEPS.map((s, i) => (
@@ -214,7 +191,7 @@ export default function Page() {
             ))}
           </ol>
           <div className="mt-3">
-            <DownloadButton version={file.version} size={file.size} />
+            <GetExtension version={file.version} size={file.size} />
           </div>
           <ExtensionConnect />
         </section>
@@ -247,7 +224,7 @@ export default function Page() {
         <div className="mt-3 divide-y divide-line rounded-card bg-card">
           {FAQ.map((f) => (
             <details key={f.q} className="group px-5 py-1">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-45">+</span>
               </summary>

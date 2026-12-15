@@ -15,6 +15,14 @@ const FIELD = "mt-1 min-h-12 w-full rounded-[14px] border border-line bg-canvas 
 /** A Solana transfer of a token costs 5,000 lamports in fees, plus a priority tip that is rarely above this. */
 const FEE_SOL = 0.00001;
 
+/** The network fee in the sender's money: "about Rp 25", or "under $0.01" when it rounds to nothing. */
+function feeText(fee: number | null, code: CurrencyCode): string {
+  if (fee == null) return "a fraction of a cent";
+  if (/[1-9]/.test(money(fee, code))) return `about ${money(fee, code)}`;
+  const cent = money(0.01, code);
+  return `under ${/[1-9]/.test(cent) ? cent : money(1, code)}`;
+}
+
 function MoneyPick({ label, value, onChange }: { label: string; value: CurrencyCode; onChange: (c: CurrencyCode) => void }) {
   return (
     <label className="block text-sm font-semibold">
@@ -63,6 +71,14 @@ export function Remit() {
             You send
             <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className={`${FIELD} tabular-nums`} />
           </label>
+          {/* The answer right under the amount, so a phone shows it change while typing. From a laptop up it sits in the card beside. */}
+          <p aria-live="polite" className="-mt-2 rounded-xl bg-raised px-3 py-2 text-sm tabular-nums lg:hidden">
+            {!r ? "Loading the rates." : receive == null ? "Enter an amount above zero." : (
+              <>
+                They receive about <strong className="text-base">{money(receive, to)}</strong> <span className="text-muted">({CURRENCIES.find((c) => c.code === to)?.name})</span>
+              </>
+            )}
+          </p>
           <MoneyPick label="In" value={from} onChange={setFrom} />
           <button type="button" onClick={() => { setFrom(to); setTo(from); saveTo(from); }} className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-raised px-4 text-sm font-semibold">
             <ArrowDownUp aria-hidden="true" className="size-4" /> Swap the two
@@ -87,7 +103,7 @@ export function Remit() {
               <ol className="mt-4 space-y-3">
                 {[
                   ["Turn your money into USDC", `1 USDC = ${money(a!, from)}. An app or exchange that sells USDC charges its own fee on top.`],
-                  ["Send it on Solana", `Arrives in seconds. The network fee is about ${fee != null ? money(fee, from) : "a fraction of a cent"}, whatever the amount.`],
+                  ["Send it on Solana", `Arrives in seconds. The network fee is ${feeText(fee, from)}, whatever the amount.`],
                   ["They turn USDC into their money", `1 USDC = ${money(b!, to)}. Or they keep USDC, which holds its value in dollars.`],
                 ].map(([title, text], i) => (
                   <li key={title} className="flex gap-3">
@@ -116,11 +132,10 @@ export function Remit() {
       {r && (
         <section aria-labelledby="usdc-world" className="rounded-card bg-card p-5">
           <h2 id="usdc-world" className="text-lg font-bold">One USDC around the world</h2>
-          <p className="mt-1 text-sm text-muted">What one USDC (one US dollar) buys in each money today, and how that moved in 24 hours. A rise means that money got weaker against the dollar.</p>
+          <p className="mt-1 text-sm text-muted">What one USDC (one US dollar) buys in each money today, and how that moved in 24 hours. A rise means that money got weaker against the dollar, so the moves are not coloured as good or bad.</p>
           <ul className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {CURRENCIES.filter((c) => c.code !== "USD" && r.rates[c.code]).map((c) => {
               const ch = r.changes[c.code] ?? null;
-              const tone = ch == null || Math.abs(ch) < 0.05 ? "text-muted" : ch > 0 ? "text-up" : "text-down";
               return (
                 <li key={c.code} className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-sm">
                   <span className="min-w-0">
@@ -128,7 +143,7 @@ export function Remit() {
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     {money(r.rates[c.code]!, c.code)}
-                    <span className={`ml-2 ${tone}`}>{ch == null ? "" : `${ch > 0 ? "+" : ch < 0 ? "-" : ""}${Math.abs(ch).toFixed(2)}%`}</span>
+                    <span className="ml-2 text-muted">{ch == null ? "" : `${ch > 0 ? "+" : ch < 0 ? "-" : ""}${Math.abs(ch).toFixed(2)}%`}</span>
                   </span>
                 </li>
               );

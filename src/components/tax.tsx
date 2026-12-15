@@ -2,7 +2,7 @@
 
 import { Download, FileSpreadsheet } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { isAddress } from "@/lib/address";
 import { shortAddress } from "@/lib/format";
 import { money, type CurrencyCode } from "@/lib/pay";
@@ -11,6 +11,10 @@ import { MoneySelect, useLocalMoney } from "./local-money";
 import { PoweredBy } from "./powered-by";
 import { StillTrying, useLoad } from "./use-load";
 import { useWallet } from "./wallet-provider";
+import { useFitPlaceholder } from "./fit-placeholder";
+
+/** From longest to shortest; the longest that fits the box is shown. */
+const HINTS = ["Paste any Solana wallet address", "Paste a wallet address", "Wallet address"] as const;
 
 type Data = { address: string; year: number; cur: CurrencyCode; trades: TaxTrade[]; symbols: Record<string, string>; oldest: string | null; capped: boolean; rates: Record<string, number> };
 
@@ -31,6 +35,8 @@ function download(name: string, text: string) {
 export function TaxReport({ initial }: { initial?: string }) {
   const { entries, active } = useWallet();
   const [typed, setTyped] = useState(initial ?? "");
+  const field = useRef<HTMLInputElement>(null);
+  const hint = useFitPlaceholder(field, HINTS);
   const [picked, setAddress] = useState<string | null>(initial && isAddress(initial) ? initial : null);
   const address = picked ?? active?.address ?? null;
   const [year, setYear] = useState(THIS_YEAR);
@@ -79,7 +85,7 @@ export function TaxReport({ initial }: { initial?: string }) {
         }}
       >
         <label className="sr-only" htmlFor="tax-address">Wallet address</label>
-        <input id="tax-address" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Paste any Solana wallet address" spellCheck={false} autoComplete="off" className="min-h-12 min-w-0 flex-[1_1_320px] rounded-full border border-line bg-card px-4 font-mono text-[15px] outline-none focus-visible:border-brand-text" />
+        <input ref={field} id="tax-address" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={hint} spellCheck={false} autoComplete="off" className="min-h-12 min-w-0 flex-[1_1_320px] rounded-full border border-line bg-card px-4 font-mono text-base outline-none focus-visible:border-brand-text" />
         <button type="submit" disabled={!isAddress(typed.trim())} className="press min-h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-white disabled:opacity-50">Show the report</button>
       </form>
       <div className="flex flex-wrap items-center gap-3">

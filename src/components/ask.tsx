@@ -10,6 +10,7 @@ import { percent, shortAddress, usd, usdCompact } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
 import { PoweredBy } from "./powered-by";
 import { WalletAvatar } from "./wallet-avatar";
+import { useFitPlaceholder } from "./fit-placeholder";
 import { useWallet } from "./wallet-provider";
 import { WatchButton } from "./watchlist";
 import { LEVEL_STATUS, Mark } from "./risk";
@@ -78,10 +79,11 @@ function TokenAnswer({ card, buyUsd }: { card: TokenCardData; buyUsd: number }) 
           <span className="block text-[12px] text-muted">Risk {v.score} of 100</span>
         </span>
       </div>
-      <dl className="mt-2 grid grid-cols-3 gap-2 text-[13px]">
-        <div className="min-w-0 rounded-lg bg-raised px-2 py-1.5">
+      {/* On a phone the price has a row of its own, so a long one ($0.000001816) is shown whole. */}
+      <dl className="mt-2 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-3">
+        <div className="col-span-2 min-w-0 rounded-lg bg-raised px-2 py-1.5 sm:col-span-1">
           <dt className="text-muted">Price</dt>
-          <dd className="truncate font-semibold">{usd(card.price)}</dd>
+          <dd className="font-semibold [overflow-wrap:anywhere]">{usd(card.price)}</dd>
         </div>
         <div className="min-w-0 rounded-lg bg-raised px-2 py-1.5">
           <dt className="text-muted">24 hours</dt>
@@ -185,6 +187,8 @@ function Steps({ steps }: { steps: Step[] }) {
   );
 }
 
+const PLACEHOLDERS = ["Ask about a token, your wallet or the market", "Ask about a token or a wallet", "Ask a question"] as const;
+
 const EXAMPLES = [
   { text: "Is this token safe to buy? ", fill: true },
   { text: "What is trending on Solana that passes the checks?" },
@@ -206,6 +210,7 @@ export function Ask() {
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const hint = useFitPlaceholder(box, PLACEHOLDERS);
 
   const patch = useCallback((id: number, change: (r: Reply) => Reply) => setItems((all) => all.map((it) => (it.id === id ? { ...it, reply: change(it.reply) } : it))), []);
 
@@ -270,9 +275,22 @@ export function Ask() {
     void send(q, []);
   }, [params, send]);
 
+  // The newest answer is scrolled into view as it grows. The marker under it carries a bottom margin as tall as the
+  // question box and the tab bar, so the Buy button and the note under an answer land above them, not behind them.
+  // Pictures in the cards load a moment later and push the end down, so the scroll runs once more after that.
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    const again = setTimeout(() => end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), 400);
+    return () => clearTimeout(again);
   }, [items]);
+
+  // Safari cannot size a text box to its text (field-sizing), so there it grows here, up to the max height.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || CSS.supports("field-sizing", "content")) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [text]);
 
   const examples = EXAMPLES.filter((e) => !e.wallet || active);
   const last = items[items.length - 1];
@@ -347,7 +365,7 @@ export function Ask() {
             </section>
           </div>
         ))}
-        <div ref={end} />
+        <div ref={end} className="scroll-mb-[calc(150px+env(safe-area-inset-bottom))] lg:scroll-mb-24" />
       </div>
 
       <form
@@ -371,7 +389,7 @@ export function Ask() {
               void send(text, items);
             }
           }}
-          placeholder="Ask about a token, your wallet or the market"
+          placeholder={hint}
           className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base outline-none [field-sizing:content]"
         />
         {busy ? (

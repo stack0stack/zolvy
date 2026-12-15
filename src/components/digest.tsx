@@ -2,7 +2,7 @@
 
 import { CalendarPlus, Copy, Share2, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isAddress } from "@/lib/address";
 import type { Digest } from "@/lib/digest";
 import { digestWords } from "@/lib/digest-words";
@@ -13,6 +13,10 @@ import { Logo } from "./token-input";
 import { StillTrying, useLoad } from "./use-load";
 import { useWallet } from "./wallet-provider";
 import { useDigestSeen } from "./week-home";
+import { useFitPlaceholder } from "./fit-placeholder";
+
+/** From longest to shortest; the longest that fits the box is shown. */
+const HINTS = ["Paste any Solana wallet address", "Paste a wallet address", "Wallet address"] as const;
 
 const BTN = "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-raised px-4 font-semibold whitespace-nowrap";
 const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(1)}%`;
@@ -37,6 +41,8 @@ function reminderFile(address: string): string {
 export function WeeklyDigest({ initial }: { initial?: string }) {
   const { entries, active } = useWallet();
   const [typed, setTyped] = useState(initial ?? "");
+  const field = useRef<HTMLInputElement>(null);
+  const hint = useFitPlaceholder(field, HINTS);
   const [picked, setAddress] = useState<string | null>(initial && isAddress(initial) ? initial : null);
   const address = picked ?? active?.address ?? null;
   const money = useLocalMoney();
@@ -65,7 +71,7 @@ export function WeeklyDigest({ initial }: { initial?: string }) {
           }}
         >
           <label className="sr-only" htmlFor="digest-address">Wallet address</label>
-          <input id="digest-address" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Paste any Solana wallet address" spellCheck={false} autoComplete="off" className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-card px-4 font-mono text-[15px] outline-none focus-visible:border-brand-text" />
+          <input ref={field} id="digest-address" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={hint} spellCheck={false} autoComplete="off" className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-card px-4 font-mono text-base outline-none focus-visible:border-brand-text" />
           <button type="submit" disabled={!isAddress(typed.trim())} className="press min-h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-white disabled:opacity-50">Show the week</button>
         </form>
         <MoneySelect cur={money.cur} onChange={money.setCur} />

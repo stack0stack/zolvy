@@ -1,20 +1,14 @@
-const SUB = "₀₁₂₃₄₅₆₇₈₉";
-
-/** USD price. Tiny prices use compact zeros: $0.0₅1876 */
+/**
+ * USD price. Prices under a dollar keep four significant digits and are written out in full ($0.000001816),
+ * so nobody has to count zeros or read a small subscript number. The minus sign goes before the dollar sign.
+ */
 export function usd(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return "No price";
   const abs = Math.abs(value);
   if (abs === 0) return "$0.00";
-  if (abs >= 1) {
-    return value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-  if (abs >= 0.0001) {
-    return "$" + value.toLocaleString("en-US", { minimumSignificantDigits: 4, maximumSignificantDigits: 4 });
-  }
-  const zeros = Math.max(0, -Math.floor(Math.log10(abs)) - 1);
-  const digits = Math.round(abs * 10 ** (zeros + 4)).toString().padStart(4, "0").slice(0, 4);
-  const sub = String(zeros).split("").map((d) => SUB[Number(d)]).join("");
-  return `${value < 0 ? "-" : ""}$0.0${sub}${digits}`;
+  const sign = value < 0 ? "-" : "";
+  if (abs >= 1) return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${sign}$${abs.toLocaleString("en-US", { minimumSignificantDigits: 4, maximumSignificantDigits: 4 })}`;
 }
 
 /** Compact USD for summaries: $1.24M */

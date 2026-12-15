@@ -561,7 +561,7 @@ export function CopyDesk({ compact = false, sample }: { compact?: boolean; sampl
                     <Link href={`/w/${f.address}`} className="font-mono text-[12px] text-brand-text underline underline-offset-2">
                       {shortAddress(f.address)}
                     </Link>
-                    <select value={f.tag ?? ""} onChange={(e) => setTag(f.address, e.target.value)} aria-label={`Tag for ${f.name}`} className="min-h-7 rounded-md bg-raised px-1.5 text-[12px] font-semibold">
+                    <select value={f.tag ?? ""} onChange={(e) => setTag(f.address, e.target.value)} aria-label={`Tag for ${f.name}`} className="min-h-7 rounded-md bg-raised px-1.5 text-[12px] font-semibold pointer-coarse:min-h-9 pointer-coarse:text-base">
                       <option value="">No tag</option>
                       {TAGS.map((name) => (
                         <option key={name} value={name}>{name}</option>

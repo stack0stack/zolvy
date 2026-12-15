@@ -54,8 +54,9 @@ async function Popular() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{r.symbol}</span>
-              <span className="block truncate text-[12px] text-muted">
-                {usd(r.price)} <span className={TONE[direction(r.h24)]}>{percent(r.h24)}</span>, {(exitLevel(r.liquidity)?.label ?? "No pool data").toLowerCase()}
+              {/* How easy it is to sell again comes first: it is the part a newcomer needs, and the line may wrap rather than be cut. */}
+              <span className="block text-[12px] text-muted">
+                {exitLevel(r.liquidity)?.label ?? "No pool data"}, {usd(r.price)} <span className={`whitespace-nowrap ${TONE[direction(r.h24)]}`}>{percent(r.h24)} in 24h</span>
               </span>
             </span>
           </Link>

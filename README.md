@@ -68,6 +68,18 @@ More GIFs of the extension are on its page in the app: [zolvy-production.up.rail
 
 Someone who was sent a token address in a chat and wants to know, before putting money in: can I sell this again, who controls it, and is anyone actually trading it? They should not need to know what a liquidity pool or a mint authority is to get an answer.
 
+## The track's five suggested ideas, all built
+
+The Consumer Apps track suggests five ideas. Zolvy builds all five, and they share the same checks, prices and wallet.
+
+| Suggested idea | Where it is in Zolvy | What a person gets |
+| --- | --- | --- |
+| Pre-swap token check | **Check a token** (`/scan` and the token page `/t/<address>`), the **Zolvy Check** browser extension, and **Ask Zolvy** (`/ask`) | One answer, **Clear**, **Slow down** or **Walk away**, with a risk score and up to 19 checks. It is on the token page next to the Buy box, at the top of the quick buy sheet, next to every token address and ticker on other sites, and on the token card in Ask's answer. |
+| Pay with any token | **Get paid** (`/pay`), the checkout page (`/pay/c`), a **Blink** of the same link, and a **pay button** for any website (`/widgets`) | A price in your own money (20 currencies). The customer pays with any Solana token they hold, it is swapped with Jupiter on the way, and you receive exactly the price in USDC. The page turns to **Paid** when it lands. |
+| Weekly wallet digest | **Your week** (`/digest`) and the Your week card on Home | A wallet's last seven days in plain sentences, in your own money: what it is worth against a week ago, which token moved it, the week's trades and open profit. Copy it, share it, or add a Monday reminder to your calendar. |
+| Crypto tax tool for Solana and beyond | **Tax report** (`/tax`, in the full view and linked from Your week) | Every swap of a wallet priced at the moment it happened and turned into your money at that day's rate, gains by first in, first out or average cost, and two CSV files. It reads Solana wallets only; other chains are not covered yet. |
+| Tokenized stocks and RWA app | **Stocks and RWA** (`/stocks`, in the full view) | Gold and silver tokens against the metal's spot price, tokenized shares against other issuers' tokens of the same share, and stablecoins against the money they track, each with how easily it can be sold again on Solana. |
+
 ## For everyday money
 
 Checking a token is the start. Zolvy also helps people pay, save and understand their money, every day.
@@ -146,7 +158,7 @@ Every page, and which ones the simple view keeps:
 |  | Watchlist | Tokens you are watching | Yes |
 |  | Alerts | Told when a price or pool level is reached | Yes |
 |  | News | The latest crypto headlines | Full only |
-| You | Wallet (Profile and wallets) | Connect, create, import, send, receive | Yes |
+| You | Wallet | Connect, create, import, send, receive | Yes |
 |  | Get paid | Price in your money, paid in any token, received as USDC | Yes |
 |  | Send money home | What they receive abroad, sent as USDC on Solana | Yes |
 |  | Your week (Weekly digest) | Your wallet's week in plain words | Yes |
@@ -351,6 +363,7 @@ Stated plainly, so nothing here reads as more than it is:
 
 The app's version is in `package.json`. Zolvy Check has its own, in `extension/manifest.json`.
 
+- **0.1.5** (December 15, 2026): fixes from a review on three phones (iPhone 13, iPhone SE and Pixel 7, plus 320 pixels wide). Tiny prices are written out in full ($0.000001816) instead of a small number counting the zeros. Every text box on a phone is at least 16 pixels, so an iPhone no longer zooms in on it. The section chips and the alert box sit below the top bar when Zolvy is opened from an iPhone home screen. Send money home shows what they receive right under the amount. The Buy button and the AI note under an Ask answer are no longer hidden behind the question box. The Pulse board fits a phone and its button says Buy. The alert box dims the page, closes on a tap outside or Escape, and holds the page still. On a phone, the extension page offers to send its link to your computer and loads still pictures until you tap Play. One look for every list box, a neutral headline price, search that puts Solana tokens first and leaves out same-named coins on other chains in the simple view, one format for money and dates, larger tap targets, and the name Wallet everywhere.
 - **0.1.4** (December 15, 2026): every GIF on the extension page recorded again with the current Zolvy Check, and a demo feed of made-up accounts for the ones that need a social feed. Zolvy Check 0.4.3: the alert step that doubles the price reads 2x.
 - **0.1.3** (December 15, 2026): keyboard characters only in figures. Negative numbers use a plain minus sign, and price changes no longer start with a triangle (the sign and the colour show the direction). Zolvy Check 0.4.2 does the same.
 - **0.1.2** (December 15, 2026): keyboard characters only. Raised dots between short facts are now commas or semicolons, and the tick and cross next to Clear and Walk away are drawn icons, in the app and in Zolvy Check 0.4.1.

@@ -1,7 +1,7 @@
 "use client";
 
 // avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the paid state)
-import { Check, Copy, ExternalLink, Printer, QrCode as QrIcon, Share2, Store, Users, Wallet } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Printer, QrCode as QrIcon, Share2, Store, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useEffect, useMemo, useState } from "react";
@@ -9,7 +9,7 @@ import { isAddress, SOL_MINT } from "@/lib/address";
 import { exitLevel } from "@/lib/exit";
 import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { getJson } from "@/lib/get-json";
-import { CURRENCIES, isCurrency, isOpenAmount, money, newTag, quickAmounts, payQuery, solanaPayUrl, TOKEN_PROGRAM, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
+import { CURRENCIES, isCurrency, isOpenAmount, money, moneyPrice, newTag, quickAmounts, payQuery, solanaPayUrl, TOKEN_PROGRAM, USDC_MINT, usdcRaw, usdcText, type CurrencyCode, type PayCheck, type PayLink } from "@/lib/pay";
 import { buildOpenTokenAccount, toBase64 } from "@/lib/keys";
 import { useOrigin, useStoredList, useStoredText } from "@/lib/store";
 import { movedAmount } from "@/lib/tx-watch";
@@ -18,6 +18,7 @@ import { PoweredBy } from "./powered-by";
 import { useTxReceipt } from "./tx-receipt";
 import { useLoad } from "./use-load";
 import { useWallet } from "./wallet-provider";
+import { Switch } from "./small";
 
 const BTN = "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold";
 const INPUT = "mt-1 min-h-12 w-full rounded-[14px] border border-line bg-canvas px-4 text-base outline-none focus-visible:border-brand-text";
@@ -182,7 +183,7 @@ export function PayMaker() {
         </label>
         <label className={`${LABEL} mt-4`}>
           Wallet that receives USDC
-          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={active ? `${shortAddress(active.address)} (your active wallet)` : "Solana wallet address"} spellCheck={false} autoComplete="off" className={`${INPUT} font-mono text-[15px]`} />
+          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={active ? `${shortAddress(active.address)} (your active wallet)` : "Solana wallet address"} spellCheck={false} autoComplete="off" className={`${INPUT} font-mono`} />
         </label>
         {rates.data?.receiver && !rates.data.receiver.ready && <OpenUsdc owner={wallet} deposit={rates.data.receiver.deposit} onOpened={rates.retry} />}
         <div className="mt-4 flex items-center justify-between gap-3">
@@ -190,11 +191,10 @@ export function PayMaker() {
             <span className="block font-semibold">Customer chooses the amount</span>
             <span className="block text-muted">For tips and donations</span>
           </span>
-          <button type="button" role="switch" aria-checked={open} aria-labelledby="open-label" onClick={() => setOpen(!open)} className={`press relative h-7 w-12 shrink-0 rounded-full transition-colors ${open ? "bg-brand" : "bg-raised"}`}>
-            <span aria-hidden="true" className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${open ? "translate-x-5" : ""}`} />
-          </button>
+          <Switch on={open} aria-labelledby="open-label" onChange={setOpen} />
         </div>
-        <div className={`mt-4 grid grid-cols-2 gap-2 ${open ? "hidden" : ""}`}>
+        {/* Side by side only where the money's full name fits next to the price ("IDR Indonesian rupiah"). */}
+        <div className={`mt-4 grid grid-cols-1 gap-x-2 gap-y-4 sm:grid-cols-2 lg:grid-cols-1 ${open ? "hidden" : ""}`}>
           <label className={LABEL}>
             Price
             <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="12.50" className={`${INPUT} tabular-nums`} />
@@ -245,7 +245,7 @@ export function PayMaker() {
           <QrIcon aria-hidden="true" className="size-4" /> {!open && people > 1 ? `Make ${people} payment links` : open ? "Make the tip link" : "Make the payment link"}
         </button>
         <p className="mt-4 text-sm text-muted tabular-nums">
-          {rate ? `1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${cur}` : rates.failed ? "The rate is slow to load. Still trying." : "Loading the rate."}
+          {rate ? `1 USDC = ${moneyPrice(rate, cur)}` : rates.failed ? "The rate is slow to load. Still trying." : "Loading the rate."}
           {rates.data?.at ? `, updated ${time(rates.data.at)}. ` : ". "}
           <PoweredBy />
         </p>
@@ -309,7 +309,7 @@ function OpenUsdc({ owner, deposit, onOpened }: { owner: string; deposit?: numbe
           {step.name === "working" ? "Opening" : `Open its USDC account for ${cost} from ${active.name}`}
         </button>
       ) : (
-        <p className="mt-1 text-muted">{active ? "Unlock your saved wallet in Profile to open it from here." : `Connect a wallet to open it from here, for ${cost}.`}</p>
+        <p className="mt-1 text-muted">{active ? "Unlock your saved wallet on the Wallet page to open it from here." : `Connect a wallet to open it from here, for ${cost}.`}</p>
       )}
       {step.name === "error" && <p role="alert" className="mt-2 font-semibold text-down">{step.message}</p>}
       {receipt.view}
@@ -351,7 +351,7 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paid]);
   return (
-    <section id="pay-link" className="scroll-mt-24 rounded-card bg-card p-5" aria-label="Payment link">
+    <section id="pay-link" className="scroll-mt-[calc(var(--top-bar)+36px)] rounded-card bg-card p-5" aria-label="Payment link">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_minmax(0,1fr)]">
         <QrCode text={url} label={`QR code to pay ${link.label}`} className="mx-auto max-w-[220px]" />
         <div className="min-w-0">
@@ -396,14 +396,19 @@ function LinkCard({ link, known, onPaid }: { link: PayLink; known?: Paid; onPaid
         {paid ? (
           <PaidCard paid={paid} link={link} />
         ) : (
-          <p className="flex items-center gap-2 font-semibold" role="status">
-            <span aria-hidden="true" className="live-dot" /> Waiting for payment.
-            <span className="font-normal text-muted">{slow ? "Solana is slow to answer. Still checking." : "This updates by itself."}</span>
-          </p>
+          <div role="status">
+            <p className="flex items-center gap-2 font-semibold">
+              <span aria-hidden="true" className="live-dot" /> Waiting for payment.
+            </p>
+            <p className="mt-1 text-sm text-muted">{slow ? "Solana is slow to answer. Still checking." : "This updates by itself."}</p>
+          </div>
         )}
       </div>
-      <details className="mt-4">
-        <summary className="cursor-pointer text-sm font-semibold text-brand-text">Paying from a wallet app (Phantom, Solflare)</summary>
+      <details className="group mt-4">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-text [&::-webkit-details-marker]:hidden">
+          Paying from a wallet app (Phantom, Solflare)
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
         <div className="mt-3 grid grid-cols-1 items-center gap-4 sm:grid-cols-[160px_minmax(0,1fr)]">
           <QrCode text={solanaPayUrl(origin(), link, SOL_MINT)} label="Solana Pay QR code to pay with SOL" className="mx-auto max-w-[160px]" />
           <p className="text-sm text-muted">
@@ -600,7 +605,7 @@ export function Checkout({ link: base }: { link: PayLink }) {
       )}
       {link.item && <p className="mt-1">For {link.item}</p>}
       <p className="mt-2 text-sm text-muted tabular-nums">
-        {rate && link.amount > 0 ? `They receive ${usdcText(usdcRaw(link.amount, rate, link.tag))} at 1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${link.cur}. ` : rate ? `1 USDC = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${link.cur}. ` : "Loading the live rate. "}
+        {rate && link.amount > 0 ? `They receive ${usdcText(usdcRaw(link.amount, rate, link.tag))} at 1 USDC = ${moneyPrice(rate, link.cur)}. ` : rate ? `1 USDC = ${moneyPrice(rate, link.cur)}. ` : "Loading the live rate. "}
         To {shortAddress(link.to)}. <PoweredBy />
       </p>
     </div>
@@ -713,7 +718,7 @@ export function Checkout({ link: base }: { link: PayLink }) {
             {own && <p className="mt-3 text-sm font-semibold text-down">This is the shop&apos;s own wallet. Switch to another wallet to pay.</p>}
             {locked && (
               <p className="mt-3 rounded-xl bg-raised p-3 text-sm">
-                Your saved wallet is locked. <Link href="/profile#wallets" className="font-semibold text-brand-text underline underline-offset-2">Unlock it in Profile</Link>, then come back.
+                Your saved wallet is locked. <Link href="/profile#wallets" className="font-semibold text-brand-text underline underline-offset-2">Unlock it on the Wallet page</Link>, then come back.
               </p>
             )}
             {short && q && <p className="mt-3 text-sm font-semibold text-down">You hold {holds.toLocaleString("en-US", { maximumSignificantDigits: 6 })} {q.token.symbol}. This payment needs up to {needMax.toLocaleString("en-US", { maximumSignificantDigits: 6 })}{token === SOL_MINT ? " plus the network fee" : ""}. Pick another token.</p>}

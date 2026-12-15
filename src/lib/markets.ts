@@ -288,8 +288,9 @@ export async function getCoinMarkets(id: string): Promise<ExchangeMarket[]> {
   }));
 }
 
+/** A coin's `solana` is its address on Solana, null when it lives on another chain only, and missing when that is not known yet. */
 export type Suggestion =
-  | { kind: "coin"; id: string; symbol: string; name: string; image: string | null; rank: number | null; price?: number | null }
+  | { kind: "coin"; id: string; symbol: string; name: string; image: string | null; rank: number | null; price?: number | null; solana?: string | null }
   | { kind: "token"; address: string; symbol: string; name: string; image: string | null; price: number | null; liquidity: number | null };
 type TokenSuggestion = Extract<Suggestion, { kind: "token" }>;
 
@@ -338,6 +339,30 @@ export async function suggest(query: string): Promise<Suggestion[]> {
     .sort((a, b) => closeness(query, a) - closeness(query, b) || (b.liquidity ?? 0) - (a.liquidity ?? 0))
     .slice(0, 12);
   return [...coinRows, ...tokenRows];
+}
+
+/**
+ * Every coin that lives on Solana, by CoinGecko id, with its Solana address, read from the full coin list and kept for
+ * ten minutes. Search uses it to tell a Solana coin from a coin of the same name on another chain.
+ */
+async function solanaCoins(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("mood");
+  type Listed = { id: string; platforms?: Record<string, string | null> };
+  const list = listOf<Listed>(await cg<Listed[]>("/coins/list?include_platform=true", 30_000).catch(orElse(null)));
+  const out: Record<string, string> = { solana: "So11111111111111111111111111111111111111112" };
+  for (const c of list) if (c.platforms?.solana) out[c.id] = c.platforms.solana;
+  return out;
+}
+
+/**
+ * Marks each coin in a list of suggestions with where it lives (see Suggestion). The coin list is big, so a search waits
+ * at most a moment for it; until it has arrived the coins are left unmarked and every one is shown.
+ */
+export async function markChains(rows: Suggestion[]): Promise<Suggestion[]> {
+  const known = await Promise.race([solanaCoins().catch(() => null), new Promise<null>((done) => setTimeout(() => done(null), 1500))]);
+  if (!known || Object.keys(known).length < 2) return rows;
+  return rows.map((s) => (s.kind === "coin" ? { ...s, solana: known[s.id] ?? null } : s));
 }
 
 /** What to list before anything is typed: the Solana tokens trading most right now and the coins people search for most. */

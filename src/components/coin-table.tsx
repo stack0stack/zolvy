@@ -132,13 +132,14 @@ export function CoinTable({ tabs, limit, moreHref }: { tabs: CoinTab[]; limit?: 
             <table className="w-full min-w-[320px] text-sm">
               <thead>
                 <tr className="text-[12px] text-muted">
-                  <th scope="col" aria-sort={sort?.key === "rank" ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className="hidden w-12 py-2 pl-4 text-left font-medium sm:table-cell">
-                    <button type="button" onClick={() => toggle("rank")} className="min-h-9">#{mark("rank")}</button>
+                  <th scope="col" aria-sort={sort?.key === "rank" ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className="hidden w-12 py-0.5 pl-4 text-left font-medium sm:table-cell">
+                    <button type="button" onClick={() => toggle("rank")} className="-ml-2 inline-flex min-h-11 min-w-11 items-center px-2">#{mark("rank")}</button>
                   </th>
                   <th scope="col" className="py-2 pr-2 pl-4 text-left font-medium sm:pl-2">Coin</th>
                   {COLUMNS.map((c) => (
-                    <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className={`px-2 py-2 text-right font-medium ${c.show}`}>
-                      <button type="button" onClick={() => toggle(c.key)} className="min-h-9 whitespace-nowrap">
+                    <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className={`px-2 py-0.5 text-right font-medium ${c.show}`}>
+                      {/* A 44px target, pulled out to the right so the label still lines up with the numbers under it. */}
+                      <button type="button" onClick={() => toggle(c.key)} className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-end px-2 whitespace-nowrap">
                         {c.label}
                         {mark(c.key)}
                       </button>

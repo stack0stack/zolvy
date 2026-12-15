@@ -2,7 +2,7 @@
 
 import { Bell, BellRing, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Verdict } from "@/lib/checks";
 import { usd, usdCompact } from "@/lib/format";
 import { moneyPrice, type CurrencyCode } from "@/lib/pay";
@@ -25,6 +25,9 @@ export const ALERT_LIMIT = 30;
 const WORDS: Record<AlertKind, string> = { above: "Price rises to", below: "Price falls to", pool: "Pool money falls below" };
 const inMoney = (v: number, kind: AlertKind, cur?: CurrencyCode) => (kind === "pool" ? usdCompact(v) : cur && cur !== "USD" ? moneyPrice(v, cur) : usd(v));
 const show = (a: Pick<Alert, "kind" | "value" | "cur">) => inMoney(a.value, a.kind, a.cur);
+/** A stored time in the reader's own clock, in words: "Dec 15, 2026" or "Dec 15, 2026, 8:15 PM". */
+const when = (iso: string, withTime = false) =>
+  new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}) }).replace(/[\u00a0\u202f]/g, " ");
 type Rates = { rates: Partial<Record<CurrencyCode, number>> };
 
 export function useAlerts() {
@@ -73,19 +76,42 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
   const value = Number(text.replace(",", "."));
   const wrongSide = base != null && value > 0 && (kind === "above" ? value <= base : value >= base);
   const full = alerts.length >= ALERT_LIMIT;
+  const opener = useRef<HTMLButtonElement>(null);
+
+  // While the box is open, Escape closes it, and on a phone the page behind it stays still.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      opener.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    const before = document.body.style.overflow;
+    if (phone) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (phone) document.body.style.overflow = before;
+    };
+  }, [open]);
 
   return (
     <div className="relative">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="press flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-raised px-4 font-semibold">
+      <button ref={opener} type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="press flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-raised px-4 font-semibold">
         {live > 0 ? <BellRing aria-hidden="true" className="size-4 text-brand-text" /> : <Bell aria-hidden="true" className="size-4" />}
         Alert{live > 0 ? ` ${live}` : ""}
       </button>
       {open && (
-        // On a phone the panel is pinned across the screen under the top bar, so it can never open past an edge. From a tablet up it drops from the button.
-        <div role="dialog" aria-label={`Alerts for ${symbol}`} className="pop-in fixed inset-x-3 top-[68px] z-30 max-h-[calc(100dvh-150px)] overflow-y-auto rounded-card border border-line bg-card p-4 shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:max-h-none sm:w-[340px] sm:overflow-visible">
+        // A tap anywhere outside the box closes it. On a phone the page behind is dimmed, so it is clear the box is on top.
+        <div aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-black/45 sm:bg-transparent" />
+      )}
+      {open && (
+        // On a phone the panel is pinned across the screen under the top bar (taller with an iPhone notch), so it can never open past an edge. From a tablet up it drops from the button.
+        <div role="dialog" aria-label={`Alerts for ${symbol}`} className="pop-in fixed inset-x-3 top-[calc(var(--top-bar)+8px)] z-40 max-h-[calc(100dvh-var(--top-bar)-90px-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-card border border-line bg-card p-4 shadow-xl sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:max-h-none sm:w-[340px] sm:overflow-visible">
           <div className="flex items-center justify-between gap-2">
             <p className="font-semibold">Tell me when {symbol}</p>
-            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="press grid size-9 place-items-center rounded-full bg-raised">
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="press grid size-11 shrink-0 place-items-center rounded-full bg-raised">
               <X aria-hidden="true" className="size-4" />
             </button>
           </div>
@@ -99,7 +125,7 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
                   setKind(k);
                   setText("");
                 }}
-                className={`press min-h-10 rounded-lg px-1 font-semibold ${kind === k ? "bg-card" : "text-muted"}`}
+                className={`press min-h-11 rounded-lg px-1 font-semibold ${kind === k ? "bg-card" : "text-muted"}`}
               >
                 {k === "above" ? "Rises to" : k === "below" ? "Falls to" : "Pool drops"}
               </button>
@@ -118,7 +144,7 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
           {base != null && (
             <div className="mt-2 flex gap-1.5">
               {steps.map((s) => (
-                <button key={s} type="button" onClick={() => setText(String(Number((base * s).toPrecision(4))))} className="press min-h-9 flex-1 rounded-full bg-raised text-[13px] font-semibold">
+                <button key={s} type="button" onClick={() => setText(String(Number((base * s).toPrecision(4))))} className="press min-h-11 flex-1 rounded-full bg-raised text-[13px] font-semibold">
                   {s === 2 ? "2x" : `${s > 1 ? "+" : "-"}${Math.round(Math.abs(s - 1) * 100)}%`}
                 </button>
               ))}
@@ -140,11 +166,11 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
           {mine.length > 0 && (
             <ul className="mt-3 border-t border-line pt-2">
               {mine.map((a) => (
-                <li key={a.id} className="flex min-h-10 items-center justify-between gap-2 text-sm">
+                <li key={a.id} className="flex min-h-11 items-center justify-between gap-2 text-sm">
                   <span className={a.firedAt ? "text-muted line-through" : ""}>
                     {WORDS[a.kind]} {show(a)}
                   </span>
-                  <button type="button" aria-label="Remove this alert" onClick={() => remove(a.id)} className="press grid size-8 place-items-center rounded-full bg-raised">
+                  <button type="button" aria-label="Remove this alert" onClick={() => remove(a.id)} className="press grid size-11 shrink-0 place-items-center rounded-full bg-raised">
                     <Trash2 aria-hidden="true" className="size-3.5" />
                   </button>
                 </li>
@@ -263,7 +289,7 @@ export function AlertsWatcher() {
 
   if (notices.length === 0) return null;
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-3 top-[72px] z-40 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-[360px]">
+    <div role="status" aria-live="polite" className="fixed inset-x-3 top-[calc(var(--top-bar)+12px)] z-40 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-[360px]">
       {notices.map((n) => (
         <div key={n.id} className="sheet-in flex items-start gap-3 rounded-card border border-line bg-card p-3 shadow-xl">
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
@@ -309,10 +335,10 @@ export function AlertsList() {
           {a.symbol} <span className="font-normal text-muted">{WORDS[a.kind].toLowerCase()}</span> {show(a)}
         </span>
         <span className="block truncate text-[13px] text-muted">
-          {a.firedAt ? `Reached ${a.firedAt.slice(0, 16).replace("T", " ")} UTC${a.firedValue != null ? ` at ${inMoney(a.firedValue, a.kind, a.cur)}` : ""}` : `Set ${a.madeAt.slice(0, 10)}`}
+          {a.firedAt ? `Reached ${when(a.firedAt, true)}${a.firedValue != null ? ` at ${inMoney(a.firedValue, a.kind, a.cur)}` : ""}` : `Set ${when(a.madeAt)}`}
         </span>
       </Link>
-      <button type="button" aria-label={`Remove the alert for ${a.symbol}`} onClick={() => remove(a.id)} className="press grid size-10 shrink-0 place-items-center rounded-full bg-raised">
+      <button type="button" aria-label={`Remove the alert for ${a.symbol}`} onClick={() => remove(a.id)} className="press grid size-11 shrink-0 place-items-center rounded-full bg-raised">
         <Trash2 aria-hidden="true" className="size-4" />
       </button>
     </li>
@@ -328,7 +354,7 @@ export function AlertsList() {
         <div className="flex items-center justify-between gap-3">
           <h2 id="fired-title" className="font-semibold">Reached ({fired.length})</h2>
           {fired.length > 0 && (
-            <button type="button" onClick={() => update((current) => current.filter((a) => !a.firedAt))} className="press min-h-9 rounded-full bg-raised px-3 text-sm font-semibold">
+            <button type="button" onClick={() => update((current) => current.filter((a) => !a.firedAt))} className="press min-h-11 rounded-full bg-raised px-4 text-sm font-semibold">
               Clear these
             </button>
           )}

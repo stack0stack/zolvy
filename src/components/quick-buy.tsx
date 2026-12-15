@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; the lightning marks a quick buy across the app)
 import { X, Zap } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
@@ -27,12 +28,12 @@ function subscribe(notify: () => void) {
   };
 }
 
-/** A Buy button that opens the swap in a sheet, so the list behind it stays where it was. */
+/** A Buy button that opens the swap in a sheet, so the list behind it stays where it was. It says Buy on every screen. */
 export function QuickBuy({ address, symbol }: Target) {
   return (
-    <button type="button" aria-label={`Buy ${symbol}`} onClick={() => show({ address, symbol })} className="press inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-full bg-raised text-[13px] font-semibold sm:px-3">
-      <Zap aria-hidden="true" className="size-3.5 text-caution" />
-      <span className="hidden sm:inline">Buy</span>
+    <button type="button" aria-label={`Buy ${symbol}`} onClick={() => show({ address, symbol })} className="press inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full bg-raised px-2.5 text-[13px] font-semibold sm:px-3">
+      <Zap aria-hidden="true" className="size-3.5 text-caution max-[359px]:hidden" />
+      Buy
     </button>
   );
 }

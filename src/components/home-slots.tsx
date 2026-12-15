@@ -3,6 +3,7 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { useSettings, writeSettings } from "@/lib/settings";
+import { Switch } from "./small";
 
 export const HOME_CARDS: { id: string; label: string }[] = [
   { id: "today", label: "Today in three lines" },
@@ -53,9 +54,7 @@ export function HomeCustomize() {
                 return (
                   <li key={c.id} className="flex min-h-12 items-center justify-between gap-3 border-b border-line last:border-b-0">
                     <span id={`card-${c.id}`} className="font-semibold">{c.label}</span>
-                    <button type="button" role="switch" aria-checked={on} aria-labelledby={`card-${c.id}`} onClick={() => toggle(c.id)} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-raised"}`}>
-                      <i aria-hidden="true" className={`absolute top-1 block size-5 rounded-full bg-white transition-transform ${on ? "translate-x-6" : "translate-x-1"}`} />
-                    </button>
+                    <Switch on={on} aria-labelledby={`card-${c.id}`} onChange={() => toggle(c.id)} />
                   </li>
                 );
               })}

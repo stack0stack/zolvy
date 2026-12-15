@@ -267,10 +267,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const signAndSend = useCallback(
     async (transaction: Uint8Array, id?: string) => {
       const targetId = id ?? active?.id;
-      if (!targetId) throw new Error("Add a wallet in Profile first.");
+      if (!targetId) throw new Error("Add a wallet on the Wallet page first.");
       const local = locals.find((w) => w.id === targetId);
       if (local) {
-        if (!vaultKey.current) throw new Error("This wallet is locked. Unlock it in Profile with your password.");
+        if (!vaultKey.current) throw new Error("This wallet is locked. Unlock it on the Wallet page with your password.");
         const seed = await openSeed(vaultKey.current, local);
         try {
           const signature = await broadcast(signTransaction(transaction, seed));
@@ -281,7 +281,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         }
       }
       const link = linked[targetId];
-      if (!link) throw new Error("That wallet is not connected any more. Connect it again in Profile.");
+      if (!link) throw new Error("That wallet is not connected any more. Connect it again on the Wallet page.");
       const input: TxInput = { account: link.account, chain: CHAIN, transaction };
       const direct = link.wallet.features["solana:signAndSendTransaction"] as SignAndSendFeature | undefined;
       if (direct) {

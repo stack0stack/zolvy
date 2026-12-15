@@ -92,8 +92,9 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
       layout: { background: { color: "transparent" }, textColor: cssVar("--muted"), fontFamily: "inherit", attributionLogo: false },
       grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--line") } },
       rightPriceScale: { borderVisible: false },
-      // A small least gap between candles lets All show a whole life of candles on a phone.
-      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, minBarSpacing: 0.05 },
+      // A small least gap between candles lets All show a whole life of candles on a phone. The first candle stays at the
+      // left edge, which also keeps the first date label whole ("2023", not a cut "23"); dragging to that edge still loads older candles.
+      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, minBarSpacing: 0.05, fixLeftEdge: true },
       // Up and down swipes and the mouse wheel scroll the page. Drag sideways to pan, pinch or drag the time axis to zoom.
       handleScroll: { vertTouchDrag: false, mouseWheel: false },
       handleScale: { mouseWheel: false },
@@ -125,11 +126,14 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
     const s = series.current;
     if (!c || !s || candles.length === 0) return;
     const last = candles[candles.length - 1].close * factor;
+    // The zero line gets no label: for a token that fell close to zero, the live price tag sits on it and would cover
+    // it half way, which reads as a smudge on a phone. A label made only of zeros is that line.
+    const unlessZero = (text: string) => (/[1-9]/.test(text) ? text : "");
     if (factor !== 1) {
-      s.applyOptions({ priceFormat: { type: "custom", minMove: Math.max(last / 1e6, 1e-9), formatter: compact } });
+      s.applyOptions({ priceFormat: { type: "custom", minMove: Math.max(last / 1e6, 1e-9), formatter: (p: number) => unlessZero(compact(p)) } });
     } else {
       const precision = last >= 1 ? 2 : Math.min(12, Math.ceil(-Math.log10(last)) + 3);
-      s.applyOptions({ priceFormat: { type: "price", precision, minMove: 1 / 10 ** precision } });
+      s.applyOptions({ priceFormat: { type: "custom", minMove: 1 / 10 ** precision, formatter: (p: number) => unlessZero(p.toFixed(precision)) } });
     }
     place(c, () => s.setData(candles.map((k) => ({ time: k.time as UTCTimestamp, open: k.open * factor, high: k.high * factor, low: k.low * factor, close: k.close * factor }))));
   }, [candles, factor, place]);
@@ -189,7 +193,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
   }, [candles, mine, factor]);
 
   if (pools.length === 0) return <p className="rounded-card bg-card p-5 text-muted">This token has no trading pool yet, so there is no chart.</p>;
-  const chip = (on: boolean) => `press min-h-10 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors ${on ? "bg-brand text-white" : "bg-raised text-muted"}`;
+  const chip = (on: boolean) => `press min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors ${on ? "bg-brand text-white" : "bg-raised text-muted"}`;
 
   return (
     <section aria-label="Price chart" className="rounded-card bg-card p-4">
@@ -201,7 +205,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
               type="button"
               aria-pressed={f === frame}
               onClick={() => setFrame(f)}
-              className={`press min-h-10 min-w-11 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors ${f === frame ? "bg-text text-canvas" : "bg-raised text-muted"}`}
+              className={`press min-h-11 min-w-11 shrink-0 rounded-full px-3 text-sm font-semibold transition-colors ${f === frame ? "bg-text text-canvas" : "bg-raised text-muted"}`}
             >
               {f}
             </button>
@@ -218,14 +222,14 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
           </button>
         </div>
         {capFactor != null && (
-          <div role="group" aria-label="Show" className="ml-auto flex gap-1 rounded-full bg-raised p-1">
+          <div role="group" aria-label="Show" className="ml-auto flex rounded-full bg-raised">
             {[false, true].map((cap) => (
               <button
                 key={String(cap)}
                 type="button"
                 aria-pressed={asCap === cap}
                 onClick={() => setAsCap(cap)}
-                className={`press min-h-8 rounded-full px-3 text-[13px] font-semibold ${asCap === cap ? "bg-card" : "text-muted"}`}
+                className={`press min-h-11 rounded-full px-4 text-[13px] font-semibold ${asCap === cap ? "bg-card ring-2 ring-raised ring-inset" : "text-muted"}`}
               >
                 {cap ? "Market cap" : "Price"}
               </button>
@@ -238,7 +242,7 @@ export function PriceChart({ pools, token, capFactor }: { pools: Pool[]; token: 
             <select
               value={pool}
               onChange={(e) => setPool(e.target.value)}
-              className="min-h-10 max-w-[180px] rounded-full bg-raised px-3 text-sm font-semibold text-text"
+              className="min-h-11 max-w-[200px] rounded-full bg-raised px-3 text-base font-semibold text-text"
             >
               {pools.map((p) => (
                 <option key={p.address} value={p.address}>

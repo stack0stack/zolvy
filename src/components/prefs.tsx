@@ -4,13 +4,15 @@ import { Bell, Contrast, Layers, Lock, Rows3, Volume2, type LucideIcon } from "l
 import { useState } from "react";
 import { useSettings, writeSettings, type Settings } from "@/lib/settings";
 import { ModeSwitch } from "./mode";
+import { Switch } from "./small";
 
 type Flag = "dense" | "safeColors" | "lockOnHide" | "sound";
-const SWITCHES: { key: Flag; title: string; text: string; icon: LucideIcon }[] = [
+/** A switch marked full is about a page only the full view has, so the simple view does not show it. */
+const SWITCHES: { key: Flag; title: string; text: string; icon: LucideIcon; full?: boolean }[] = [
   { key: "dense", title: "Compact rows", text: "Tighter tables and lists, to fit more on one screen.", icon: Rows3 },
   { key: "safeColors", title: "Blue and orange instead of green and red", text: "Easier to read if red and green look alike to you. Arrows and signs stay.", icon: Contrast },
   { key: "lockOnHide", title: "Lock when the tab is hidden", text: "Saved wallets lock the moment you switch tab or the screen turns off.", icon: Lock },
-  { key: "sound", title: "Sound for new pairs", text: "A short tone, and a buzz on phones, when Pulse gets a new token.", icon: Volume2 },
+  { key: "sound", title: "Sound for new pairs", text: "A short tone, and a buzz on phones, when Pulse gets a new token.", icon: Volume2, full: true },
 ];
 
 /** Switches that take effect the moment they are tapped. Each one is saved on this device. */
@@ -41,7 +43,7 @@ export function Prefs() {
         {SWITCHES.map((s) => {
           const on = settings[s.key];
           return (
-            <li key={s.key} className="flex items-center gap-3 border-b border-line py-2.5">
+            <li key={s.key} className={`flex items-center gap-3 border-b border-line py-2.5 ${s.full ? "full-only" : ""}`}>
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-raised">
                 <s.icon className="size-[18px] text-muted" />
               </span>
@@ -49,16 +51,7 @@ export function Prefs() {
                 <span id={`pref-${s.key}`} className="block font-semibold">{s.title}</span>
                 <span className="block text-sm text-muted">{s.text}</span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-labelledby={`pref-${s.key}`}
-                onClick={() => writeSettings({ [s.key]: !on } as Partial<Settings>)}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-raised"}`}
-              >
-                <i aria-hidden="true" className={`absolute top-1 block size-5 rounded-full bg-white transition-transform ${on ? "translate-x-6" : "translate-x-1"}`} />
-              </button>
+              <Switch on={on} aria-labelledby={`pref-${s.key}`} onChange={(next) => writeSettings({ [s.key]: next } as Partial<Settings>)} />
             </li>
           );
         })}
@@ -70,7 +63,7 @@ export function Prefs() {
             <span className="block font-semibold">Notifications for alerts</span>
             <span className="block text-sm text-muted">{notify ?? "Alerts show inside Zolvy. Allow notifications to also see them when the tab is in the background."}</span>
           </span>
-          <button type="button" onClick={allowNotices} className="press min-h-10 shrink-0 rounded-full bg-raised px-4 text-sm font-semibold">
+          <button type="button" onClick={allowNotices} className="press min-h-11 shrink-0 rounded-full bg-raised px-4 text-sm font-semibold">
             Allow
           </button>
         </li>

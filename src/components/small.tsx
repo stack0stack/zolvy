@@ -6,6 +6,20 @@ import { useEffect, useState } from "react";
 import { shareCard, type ShareCard } from "@/lib/share-card";
 import { useStoredList } from "@/lib/store";
 
+/**
+ * An on/off switch. The drawn track is 48 by 28, and the button around it is 44 tall so a thumb can hit it.
+ * Name it with aria-labelledby (the row's title) or aria-label.
+ */
+export function Switch({ on, onChange, ...name }: { on: boolean; onChange: (next: boolean) => void } & Pick<React.AriaAttributes, "aria-label" | "aria-labelledby">) {
+  return (
+    <button type="button" role="switch" aria-checked={on} {...name} onClick={() => onChange(!on)} className="press grid h-11 w-14 shrink-0 place-items-center rounded-full">
+      <span aria-hidden="true" className={`relative block h-7 w-12 rounded-full transition-colors ${on ? "bg-brand" : "bg-raised"}`}>
+        <i className={`absolute top-1 left-0 block size-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-6" : "translate-x-1"}`} />
+      </span>
+    </button>
+  );
+}
+
 /** Copies a value and says so for a moment. */
 export function CopyText({ value, label, className = "" }: { value: string; label: string; className?: string }) {
   const [copied, setCopied] = useState(false);

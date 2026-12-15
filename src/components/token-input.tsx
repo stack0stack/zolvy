@@ -7,6 +7,7 @@ import { shortAddress, usd, usdCompact } from "@/lib/format";
 import { keyOf } from "@/lib/match";
 import type { Suggestion } from "@/lib/markets";
 import { useSuggestions } from "./suggest";
+import { useFitPlaceholder } from "./fit-placeholder";
 import { PoweredBy } from "@/components/powered-by";
 
 export type Picked = Suggestion | { kind: "address"; address: string };
@@ -15,7 +16,8 @@ type Kind = "token" | "coin";
 type Props = {
   id: string;
   label: string;
-  placeholder?: string;
+  /** One hint, or several from longest to shortest: the longest that fits the box is shown. */
+  placeholder?: string | readonly string[];
   /** What to list, in the order the groups should appear */
   kinds?: Kind[];
   onPick: (picked: Picked) => void;
@@ -41,6 +43,8 @@ export function TokenInput({ id, label, placeholder = "Type a name or paste an a
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const hint = useFitPlaceholder(box, typeof placeholder === "string" ? [placeholder] : placeholder);
   const query = text.trim().toLowerCase().slice(0, 40);
   const address = extract ? extract(text) : isAddress(text.trim()) ? text.trim() : null;
   const found = useSuggestions(address ? "" : text, open && !address);
@@ -74,6 +78,7 @@ export function TokenInput({ id, label, placeholder = "Type a name or paste an a
       <div className="relative mt-1.5">
         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted" />
         <input
+          ref={box}
           id={id}
           value={text}
           role="combobox"
@@ -81,7 +86,7 @@ export function TokenInput({ id, label, placeholder = "Type a name or paste an a
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={open && count > 0 ? `${id}-opt-${active}` : undefined}
-          placeholder={placeholder}
+          placeholder={hint}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

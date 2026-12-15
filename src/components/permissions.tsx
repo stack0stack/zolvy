@@ -114,7 +114,7 @@ export function Permissions() {
               </li>
             ))}
           </ul>
-          {locked && <p className="mt-3 rounded-xl bg-raised p-3 text-sm">Your saved wallet is locked. <Link href="/profile#wallets" className="font-semibold text-brand-text underline underline-offset-2">Unlock it in Profile</Link>, then come back.</p>}
+          {locked && <p className="mt-3 rounded-xl bg-raised p-3 text-sm">Your saved wallet is locked. <Link href="/profile#wallets" className="font-semibold text-brand-text underline underline-offset-2">Unlock it on the Wallet page</Link>, then come back.</p>}
           {step.name === "error" && <p role="alert" className="mt-3 text-sm font-semibold text-down">{step.message}</p>}
           <button type="button" onClick={revoke} disabled={locked || step.name === "working"} className="press mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 font-semibold text-white disabled:opacity-50 sm:w-auto">
             {step.name === "working" && <span aria-hidden="true" className="spinner" />}

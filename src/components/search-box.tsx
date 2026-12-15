@@ -8,10 +8,13 @@ import { isAddress } from "@/lib/address";
 import { shortAddress, usd } from "@/lib/format";
 import type { Suggestion } from "@/lib/markets";
 import { PAGES } from "./menu";
+import { useView } from "./mode";
+import { useFitPlaceholder } from "./fit-placeholder";
 import { useSuggestions } from "./suggest";
 import { PoweredBy } from "@/components/powered-by";
 
 type Item = { key: string; href: string; group: string; symbol: string; name: string; image: string | null; side: string };
+const HINTS = ["Search coins, tokens, pages or paste an address", "Search or paste an address", "Search tokens", "Search"] as const;
 
 function toItem(s: Suggestion): Item {
   return s.kind === "coin"
@@ -28,6 +31,8 @@ export function SearchBox() {
   const [index, setIndex] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const hint = useFitPlaceholder(input, HINTS);
+  const view = useView();
   const query = text.trim();
   const direct: boolean = isAddress(query);
 
@@ -57,6 +62,14 @@ export function SearchBox() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Solana tokens come first: this is a Solana app. The simple view leaves out coins that live only on another chain
+  // (a "BONK" on Base or Ethereum), unless they are among the 100 biggest, and coins already listed as a Solana token.
+  const tokens = found.rows.filter((r) => r.kind === "token").slice(0, 7);
+  const listed = new Set(tokens.map((t) => (t.kind === "token" ? t.address : "")));
+  const coins = found.rows
+    .filter((r) => r.kind === "coin")
+    .filter((r) => view === "full" || r.kind !== "coin" || (r.solana ? !listed.has(r.solana) : r.solana === undefined || (r.rank != null && r.rank <= 100)))
+    .slice(0, 7);
   const needle = query.toLowerCase();
   const pages: Item[] = needle
     ? PAGES.filter((p) => p.label.toLowerCase().includes(needle) || p.note.toLowerCase().includes(needle))
@@ -68,7 +81,7 @@ export function SearchBox() {
         { key: `a:${query}`, href: `/t/${query}`, group: "Address", symbol: "Open this token", name: shortAddress(query), image: null, side: "" },
         { key: `w:${query}`, href: `/w/${query}`, group: "Address", symbol: "Open this wallet", name: shortAddress(query), image: null, side: "" },
       ]
-    : [...pages, ...(query ? [...found.rows.filter((r) => r.kind === "coin").slice(0, 7), ...found.rows.filter((r) => r.kind === "token").slice(0, 7)].map(toItem) : [])];
+    : [...pages, ...(query ? [...tokens, ...coins].map(toItem) : [])];
   const failed = !direct && query.length > 0 && found.failed && items.length === 0;
   const loading = !direct && query.length > 0 && found.waiting && items.length === 0;
   const active = Math.min(index, Math.max(0, items.length - 1));
@@ -107,7 +120,7 @@ export function SearchBox() {
           aria-autocomplete="list"
           aria-activedescendant={items[active] ? `sr-${active}` : undefined}
           aria-label="Search coins, tokens and pages, or paste an address"
-          placeholder="Search coins, tokens, pages or paste an address"
+          placeholder={hint}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -136,7 +149,8 @@ export function SearchBox() {
       </form>
 
       {open && query.length > 0 && (
-        <div id="search-results" role="listbox" aria-label="Search results" className="pop-in absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto rounded-card border border-line bg-card p-1.5 shadow-xl">
+        // On a phone the list spans the screen under the top bar, wider than the box, so names and prices are not cut.
+        <div id="search-results" role="listbox" aria-label="Search results" className="pop-in fixed inset-x-3 top-[calc(var(--top-bar)+4px)] z-30 max-h-[calc(100dvh-var(--top-bar)-90px-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-card border border-line bg-card p-1.5 shadow-xl sm:absolute sm:inset-x-0 sm:top-full sm:mt-2 sm:max-h-[70vh]">
           {loading && (
             <div aria-label="Searching" className="space-y-2 p-2">
               <div className="skeleton h-9 w-full" />

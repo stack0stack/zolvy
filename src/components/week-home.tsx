@@ -121,7 +121,7 @@ export function WeekNotice() {
       ? "What your wallet is worth, what moved it and what you traded, in plain words."
       : `${active?.name ?? "Your wallet"} is ${Math.abs(change) < 0.01 ? "about level" : `${change > 0 ? "up" : "down"} ${money.fmt(Math.abs(change))}`} on a week ago. See what moved it.`;
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-3 top-[72px] z-30 sm:inset-x-auto sm:right-4 sm:w-[360px]">
+    <div role="status" aria-live="polite" className="fixed inset-x-3 top-[calc(var(--top-bar)+12px)] z-30 sm:inset-x-auto sm:right-4 sm:w-[360px]">
       <div className="sheet-in flex items-start gap-3 rounded-card border border-line bg-card p-3 shadow-xl">
         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
           <ScrollText className="size-4" />

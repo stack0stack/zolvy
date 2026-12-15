@@ -289,17 +289,21 @@ export function PulseBoard({ initial = "new", limit }: { initial?: BoardKind; li
                 <tr className="text-left text-[12px] text-muted">
                   <th scope="col" aria-label="Watch" className="w-10 py-2 pl-3 font-medium" />
                   <th scope="col" className="py-2 pr-2 font-medium">Token</th>
-                  <th scope="col" className="px-2 py-2 text-right font-medium">Price</th>
+                  <th scope="col" className="py-2 pr-1.5 pl-1 text-right font-medium sm:px-2">
+                    Price
+                    {/* On a phone the 1 hour move sits under the price, so the row fits the screen. */}
+                    <span className="block font-normal sm:hidden">1h</span>
+                  </th>
                   {!compact && <th scope="col" className="hidden px-2 py-2 text-right font-medium lg:table-cell">Market cap</th>}
                   <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell">5m</th>
-                  <th scope="col" className={`px-2 py-2 text-right font-medium ${checksOn ? "hidden sm:table-cell" : ""}`}>1h</th>
+                  <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell">1h</th>
                   {!compact && <th scope="col" className="hidden px-2 py-2 text-right font-medium xl:table-cell">6h</th>}
                   <th scope="col" className="hidden px-2 py-2 text-right font-medium md:table-cell">24h</th>
                   <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell">Pool money</th>
                   {!compact && <th scope="col" className="hidden px-2 py-2 text-right font-medium xl:table-cell">Traded 24h</th>}
                   <th scope="col" className="hidden px-2 py-2 text-right font-medium md:table-cell">Buys / sells</th>
                   {checksOn && <th scope="col" className="px-2 py-2 text-right font-medium">Check</th>}
-                  <th scope="col" aria-label="Buy" className="py-2 pr-3 pl-2 text-right font-medium" />
+                  <th scope="col" aria-label="Buy" className="sticky right-0 bg-card py-2 pr-1.5 pl-0.5 text-right font-medium sm:pr-3 sm:pl-2" />
                 </tr>
               </thead>
               <tbody>
@@ -310,26 +314,32 @@ export function PulseBoard({ initial = "new", limit }: { initial?: BoardKind; li
                   const flash = current?.flash[r.address];
                   return (
                     <tr key={r.address} className="anim-in border-t border-line" style={{ "--i": i % 20 } as React.CSSProperties}>
-                      <td className="py-1 pl-1 sm:pl-3">
-                        <button type="button" aria-pressed={starred} aria-label={starred ? `Stop watching ${r.symbol}` : `Watch ${r.symbol}`} onClick={() => toggle({ address: r.address, symbol: r.symbol, name: r.name, image: r.image })} className="press grid size-9 place-items-center rounded-full">
+                      <td className="py-1 pl-0.5 sm:pl-3">
+                        <button type="button" aria-pressed={starred} aria-label={starred ? `Stop watching ${r.symbol}` : `Watch ${r.symbol}`} onClick={() => toggle({ address: r.address, symbol: r.symbol, name: r.name, image: r.image })} className="press grid size-11 place-items-center rounded-full">
                           <Star aria-hidden="true" className={`size-[18px] ${starred ? "fill-caution text-caution" : "text-muted"}`} />
                         </button>
                       </td>
                       <td className="py-1.5 pr-2">
                         <Link href={`/t/${r.address}`} className="flex min-h-11 items-center gap-2.5">
-                          <Logo image={r.image} letter={r.symbol.slice(0, 1)} />
+                          {/* Under 400px wide the logo makes way for the price and the Buy button. */}
+                          <span className="hidden min-[400px]:contents">
+                            <Logo image={r.image} letter={r.symbol.slice(0, 1)} />
+                          </span>
                           <span className="min-w-0">
-                            <span className="block max-w-[92px] truncate font-semibold sm:max-w-[150px]">{r.symbol}</span>
-                            <span className="block max-w-[92px] truncate text-[12px] text-muted sm:max-w-[150px]">
+                            <span className="block max-w-[76px] truncate font-semibold max-[359px]:max-w-[60px] min-[400px]:max-w-[92px] sm:max-w-[150px]">{r.symbol}</span>
+                            <span className="block max-w-[76px] truncate text-[12px] text-muted max-[359px]:max-w-[60px] min-[400px]:max-w-[92px] sm:max-w-[150px]">
                               {now ? age(r.createdAt, now) : "..."} old{exit ? `, ${exit.label.toLowerCase()}` : ""}
                             </span>
                           </span>
                         </Link>
                       </td>
-                      <td key={`${r.price}`} className={`rounded-md px-2 py-2 text-right font-semibold whitespace-nowrap ${flash ? `flash-${flash}` : ""}`}>{usd(r.price)}</td>
+                      <td key={`${r.price}`} className={`rounded-md py-2 pr-1.5 pl-1 text-right font-semibold whitespace-nowrap max-[359px]:text-[13px] sm:px-2 ${flash ? `flash-${flash}` : ""}`}>
+                        {usd(r.price)}
+                        <span className={`block text-[12px] font-normal sm:hidden ${TONE[direction(r.h1)]}`}>{percent(r.h1)}</span>
+                      </td>
                       {!compact && <td className="hidden px-2 py-2 text-right whitespace-nowrap lg:table-cell">{usdCompact(r.marketCap)}</td>}
                       <td className={`hidden px-2 py-2 text-right whitespace-nowrap sm:table-cell ${TONE[direction(r.m5)]}`}>{percent(r.m5)}</td>
-                      <td className={`px-2 py-2 text-right whitespace-nowrap ${checksOn ? "hidden sm:table-cell" : ""} ${TONE[direction(r.h1)]}`}>{percent(r.h1)}</td>
+                      <td className={`hidden px-2 py-2 text-right whitespace-nowrap sm:table-cell ${TONE[direction(r.h1)]}`}>{percent(r.h1)}</td>
                       {!compact && <td className={`hidden px-2 py-2 text-right whitespace-nowrap xl:table-cell ${TONE[direction(r.h6)]}`}>{percent(r.h6)}</td>}
                       <td className={`hidden px-2 py-2 text-right whitespace-nowrap md:table-cell ${TONE[direction(r.h24)]}`}>{percent(r.h24)}</td>
                       <td className="hidden px-2 py-2 text-right whitespace-nowrap sm:table-cell">{usdCompact(r.liquidity)}</td>
@@ -347,7 +357,8 @@ export function PulseBoard({ initial = "new", limit }: { initial?: BoardKind; li
                           {!(r.address in verdicts) ? <span className="skeleton inline-block h-4 w-14" aria-label="Checking" /> : verdicts[r.address] ? <span className={VERDICT_TONE[verdicts[r.address]!.level]}>{verdicts[r.address]!.label}<span className="ml-1.5 text-[12px] font-normal text-muted">risk {verdicts[r.address]!.score}</span></span> : <span className="text-muted">No data</span>}
                         </td>
                       )}
-                      <td className="py-1 pr-2 pl-1 text-right sm:pr-3 sm:pl-2">
+                      {/* The Buy button stays pinned at the right edge, so a very long price can never push it out of sight. */}
+                      <td className="sticky right-0 bg-card py-1 pr-1.5 pl-0.5 text-right sm:pr-3 sm:pl-2">
                         <QuickBuy address={r.address} symbol={r.symbol} />
                       </td>
                     </tr>

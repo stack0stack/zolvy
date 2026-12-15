@@ -44,7 +44,7 @@ export function WidgetMaker() {
         <p className="mt-1 text-sm text-muted">Price, 24 hour move and Zolvy&apos;s answer before buying, for a blog, a community page or a project site. It updates every minute.</p>
         <label className="mt-4 block text-sm font-semibold">
           Token address
-          <input value={address} onChange={(e) => setAddress(e.target.value)} spellCheck={false} autoComplete="off" className={`${INPUT} mt-1 font-mono text-[15px]`} />
+          <input value={address} onChange={(e) => setAddress(e.target.value)} spellCheck={false} autoComplete="off" className={`${INPUT} mt-1 font-mono`} />
         </label>
         <div className="mt-2 flex flex-wrap gap-2">
           {EXAMPLES.map((x) => (
@@ -78,7 +78,7 @@ export function WidgetMaker() {
         </p>
         <label className="mt-4 block text-sm font-semibold">
           Your payment link
-          <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={`${origin}/pay/c?to=...`} spellCheck={false} autoComplete="off" className={`${INPUT} mt-1 font-mono text-[15px]`} />
+          <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={`${origin}/pay/c?to=...`} spellCheck={false} autoComplete="off" className={`${INPUT} mt-1 font-mono`} />
         </label>
         {payOk ? (
           <>

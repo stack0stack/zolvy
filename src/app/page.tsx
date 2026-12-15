@@ -120,7 +120,7 @@ function FullHome() {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{t.label}</span>
-                        <span className="block truncate text-[13px] text-muted">{t.note}</span>
+                        <span className="line-clamp-2 block text-[13px] leading-snug text-muted">{t.note}</span>
                       </span>
                     </Link>
                   </li>

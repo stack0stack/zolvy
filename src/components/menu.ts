@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import {
   Activity, AppWindow, ArrowLeftRight, Bell, BookOpen, Building2, CalendarDays, ChartColumn, Copy, Eye, Fish, Globe, Grid3x3, HandCoins, Home, Landmark, LayoutGrid, Lightbulb,
   MessageCircleQuestion, Monitor, PiggyBank, PlugZap, Newspaper, QrCode, Radar, Radio, Receipt, Rocket, Scale, ScanLine, ScrollText, Settings, ShieldCheck, Smile, SquareCode, Star, Swords, User, Users, type LucideIcon,
@@ -57,7 +58,7 @@ export const GROUPS: { title: string; items: MenuItem[] }[] = [
   {
     title: "You",
     items: [
-      { href: "/profile", label: "Profile and wallets", icon: User, note: "Connect, create, import, send, receive" },
+      { href: "/profile", label: "Wallet", icon: User, note: "Connect, create, import, send, receive" },
       { href: "/pay", label: "Get paid", icon: QrCode, note: "Price in your money, paid in any token, received as USDC" },
       { href: "/remit", label: "Send money home", icon: HandCoins, note: "What they receive abroad, sent as USDC on Solana" },
       { href: "/digest", label: "Weekly digest", icon: ScrollText, note: "Your wallet's week in plain words" },

@@ -72,7 +72,8 @@ async function Coin({ params }: { params: Props["params"] }) {
             <p className="truncate text-[13px] text-muted">{coin.name}{coin.rank ? `, rank ${coin.rank}` : ""}</p>
           </div>
         </div>
-        <p className={`font-display text-2xl font-bold tracking-tight ${TONE[direction(coin.h24)]}`}>{usd(coin.price)}</p>
+        {/* Neutral like the token page: only the change is coloured, so a falling price does not read as a warning. */}
+        <p className="font-display text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">{usd(coin.price)}</p>
         <dl className="order-last flex w-full gap-x-6 overflow-x-auto pb-1 text-sm lg:order-none lg:w-auto lg:flex-1 lg:pb-0">
           <Strip label="24h change" value={percent(coin.h24)} tone={TONE[direction(coin.h24)]} />
           <Strip label="24h high" value={usd(coin.high24h)} />

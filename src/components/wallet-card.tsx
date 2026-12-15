@@ -6,7 +6,7 @@ import { useWallet } from "./wallet-provider";
 import { StillTrying, useLoad } from "./use-load";
 import { useLocalMoney } from "./local-money";
 
-/** Home screen summary of the active wallet. Managing wallets happens in Profile. */
+/** Home screen summary of the active wallet. Managing wallets happens on the Wallet page. */
 export function WalletCard({ heading: Heading = "h1" }: { heading?: "h1" | "h2" }) {
   const { ready, active } = useWallet();
   const money = useLocalMoney();

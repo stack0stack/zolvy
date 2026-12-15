@@ -820,7 +820,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
         <p className="mt-4 rounded-xl bg-raised p-3 text-sm">
           A wallet saved on this device is locked.{" "}
           <Link href="/profile#wallets" className="font-semibold text-brand-text underline underline-offset-2">
-            Unlock it in Profile
+            Unlock it on the Wallet page
           </Link>
           , then come back.
         </p>

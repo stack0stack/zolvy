@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
-import { usd } from "@/lib/format";
 import { CURRENCIES, isCurrency, money, moneyPrice, type CurrencyCode } from "@/lib/pay";
 import { useStoredText } from "@/lib/store";
 import { useLoad } from "./use-load";
@@ -18,11 +17,15 @@ export function useLocalMoney() {
   const rates = useLoad<Rates>(cur === "USD" ? null : "/api/pay/rates", 120_000);
   const per = cur === "USD" ? 1 : rates.data?.rates[cur] && rates.data.rates.USD ? rates.data.rates[cur]! / rates.data.rates.USD! : null;
   const setCur = useCallback((c: CurrencyCode) => save(c), [save]);
+  // An amount of money (worth, profit, a buy), not a token price: whole cents, the minus sign in front ("-$0.20"),
+  // and a loss too small to show as a cent reads as zero instead of "-$0.00".
   const fmt = useCallback(
     (value: number | null | undefined) => {
       if (value == null || !Number.isFinite(value)) return "No price";
-      if (cur === "USD" || per == null) return usd(value).replace("-", "-");
-      return money(value * per, cur).replace("-", "-");
+      const code = cur === "USD" || per == null ? "USD" : cur;
+      const amount = code === "USD" ? value : value * per!;
+      const text = money(amount, code);
+      return /[1-9]/.test(text) ? text : money(0, code);
     },
     [cur, per],
   );

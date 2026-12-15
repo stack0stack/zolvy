@@ -210,8 +210,8 @@ export function LimitPanel({ token, price }: { token: Token; price: number | nul
                 : `If ${token.symbol} rises to ${usd(level)}, ${sellingUnits.toLocaleString("en-US", { maximumSignificantDigits: 6 })} ${token.symbol} sells for about ${usd(worth)} of USDC.`}
             </p>
           )}
-          {!address && <p className="mt-2 text-sm text-muted">Add a wallet in Profile to place an order.</p>}
-          {locked && <p className="mt-2 text-sm text-caution">Unlock your saved wallet in Profile first.</p>}
+          {!address && <p className="mt-2 text-sm text-muted">Add a wallet on the Wallet page to place an order.</p>}
+          {locked && <p className="mt-2 text-sm text-caution">Unlock your saved wallet on the Wallet page first.</p>}
           {wrongSide && <p className="mt-2 text-sm text-caution">{side === "buy" ? "That is not below the price now, so the order would fill straight away." : "That is not above the price now, so the order would fill straight away."}</p>}
           {level > 0 && worth > 0 && worth < 5 && <p className="mt-2 text-sm text-caution">Jupiter takes orders worth $5 or more.</p>}
           {short && <p className="mt-2 text-sm text-down">{side === "buy" ? "This wallet does not hold that much USDC. Limit buys are paid in USDC." : `This wallet holds no ${token.symbol} to sell.`}</p>}

@@ -37,12 +37,15 @@ is easy to get out of.
 
 - **Unbounded** (500, 700) for the balance, screen titles and the wordmark. **Figtree** (400 to 700) for everything else.
 - Scale: 12, 14, 16, 20, 28, 40. Tabular numerals on every number. Inputs never below 16.
-- USD with units always shown. Tiny prices use compact zeros (`$0.0₅1876`). Real minus sign (`−2.95%`).
+- USD with units always shown. Tiny prices are written out in full with four significant digits (`$0.000001876`), never a
+  small subscript count of zeros. Amounts of money (worth, profit) are whole cents. A plain minus sign, in front of the
+  dollar sign (`-$0.20`, `-2.95%`).
 
 ## Space, shape, motion
 
 - 4 px scale. Screen padding 16. Section gap 24. Touch targets at least 48 px.
 - Radius: 14 cards, 14 inputs, full for buttons, chips and search. Cards sit on the canvas with no border or shadow.
+- Selects have no system look: the field's own shape with a chevron in the muted colour, drawn by globals.css.
 - Motion 150 to 260 ms, `cubic-bezier(.2,.8,.2,1)`, transform and opacity. Reduced motion turns all of it off.
 - Named motion, all CSS only so nothing waits on a script to appear: rows settle in with a short stagger (`anim-in`), a price that
   changed glows in its direction for 700 ms (`flash-up`, `flash-down`), bars fill from the left (`grow-x`), live boards carry a
@@ -125,13 +128,13 @@ a key or a password, and it only reads Zolvy's own API.
   frame instead.
 
 - On any site, every Solana address gets a small button right after it: the Zolvy logo as a 16px square, then the answer
-  ("✓ Clear 6") or, before it is known, "Check". Shortened addresses such as HXC3...pump get one too when the full address
+  ("Clear 6" after a drawn tick) or, before it is known, "Check". Shortened addresses such as HXC3...pump get one too when the full address
   is in the link or attributes around them. Addresses that come into view are checked by themselves when they are likely
   tokens (a vanity ending such as pump, a post on X or Telegram, a link to a token page, or a page with few addresses);
   others say "Check" until tapped. Wallets, programs and token accounts are named as such ("Wallet") from one RPC call,
   without spending CoinGecko calls.
 - On a token page of pump.fun, GMGN, DEX Screener, Birdeye, Axiom, Photon, BullX, Jupiter, CoinGecko, GeckoTerminal,
-  Solscan and others, a pill sits at the bottom right with the answer ("✓ Clear · Risk 6") in the answer's colour, a
+  Solscan and others, a pill sits at the bottom right with the answer ("Clear, risk 6" after a drawn tick) in the answer's colour, a
   skeleton and "Checking" until it arrives, "Offline, tap to retry" when Zolvy does not answer. Pool addresses in the
   address bar are turned into the token they trade.
 - Selecting text that holds an address shows a "Check on Zolvy" button; right click offers "Check on Zolvy" too.
@@ -140,10 +143,10 @@ a key or a password, and it only reads Zolvy's own API.
   matched strictly by its exact symbol: the address CoinGecko lists for the coin first; a coin ranked in the top 300
   elsewhere says "Not on Solana"; otherwise the Solana token with that symbol and the most pool money (at least $5K);
   else "No token". A matched ticker's panel says at the top how it was matched and how many other tokens share it.
-- Panels stay open until the reader closes them with × (or Escape while working in one). A tap outside does not close
+- Panels stay open until the reader closes them with the drawn close button (or Escape while working in one). A tap outside does not close
   them, so several tokens can be open side by side (up to eight; a ninth closes the oldest). Each panel moves by its top bar
   (a grip at the top shows where to hold), keeps that bar on screen, and minimizes to the bar with the answer in it
-  ("✓ Clear 4"). Tapping a panel brings it to the front; tapping an address whose panel is open brings that panel back.
+  ("Clear 4" after a drawn tick). Tapping a panel brings it to the front; tapping an address whose panel is open brings that panel back.
 - A tap opens the panel, with tabs: Check (answer, meter, six numbers, every check grouped by question, each opening to
   why it matters and what to do), Chart (All, the token's whole price record, then 5m to 1d, a price line with a
   crosshair and the dates it covers, price moves, buys and sells), Trade (Buy or
@@ -275,7 +278,8 @@ alternative that says the same thing.
 
 ## Switches, alerts and errors
 
-A choice that takes effect at once is a switch (a 48 by 28 track, Brand fill when on), not a checkbox with a Save button.
+A choice that takes effect at once is a switch (a 48 by 28 track inside a 44 tall button, Brand fill when on), not a checkbox
+with a Save button.
 An alert that fires, and a change in a watched token's check result, show as a card at the top right (top of the screen on a
 phone) with a bell on Brand fill, a link to the token and a dismiss button. Trader notices keep their place at the bottom.
 A page that fails to render keeps the menu and search, says what most likely happened, tries again once on its own, and offers

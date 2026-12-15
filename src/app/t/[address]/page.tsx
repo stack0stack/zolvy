@@ -127,7 +127,9 @@ async function TokenView({ params }: { params: Props["params"] }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-card px-4 py-3">
         <div>
-          <LivePrice address={token.address} initial={token.price} className={`font-display text-[32px] leading-none font-bold tracking-tight ${TONE[dir]}`} />
+          {/* The price itself stays in the text colour: red here would read as danger next to a Clear answer. Only the changes are
+              coloured. It shrinks a little on a narrow phone, and a very long tiny price may wrap rather than run off the card. */}
+          <LivePrice address={token.address} initial={token.price} className="font-display text-[clamp(24px,8vw,32px)] leading-none font-bold tracking-tight [overflow-wrap:anywhere]" />
           <LocalPrice usd={token.price} className="mt-1" />
         </div>
         {/* Six facts: three across on a phone, one row from a tablet up. Nothing is cut off at the edge. */}
@@ -173,8 +175,8 @@ async function TokenView({ params }: { params: Props["params"] }) {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
               <CheckTally checks={checks} />
-              <a href="#checks" className="text-sm font-semibold text-brand-text underline underline-offset-2">Read all {checks.length} checks</a>
-              <Link href={`/ask?q=${encodeURIComponent(`Explain the check result for ${token.symbol} (${token.address}) in plain words.`)}`} className="text-sm font-semibold text-brand-text underline underline-offset-2">Ask Zolvy about it</Link>
+              <a href="#checks" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline underline-offset-2">Read all {checks.length} checks</a>
+              <Link href={`/ask?q=${encodeURIComponent(`Explain the check result for ${token.symbol} (${token.address}) in plain words.`)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline underline-offset-2">Ask Zolvy about it</Link>
               <ShareCheck
                 card={{
                   title: `${token.symbol}: ${verdict.label}`,
