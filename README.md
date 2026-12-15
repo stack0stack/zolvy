@@ -54,7 +54,7 @@ The narration is a synthesized voice. Music: "Futuristic View" by SergePavkinMus
 
 | A token that gets a warning | Ask Zolvy, in plain words |
 | --- | --- |
-| ![The token page for LDR: the answer Slow down, a risk score of 28 of 100, the reason in plain words and the box to buy or sell](docs/screens/token-check.png) | ![Ask Zolvy answers whether BONK is safe to buy: the step it took, a short answer that says Clear and names the points worth a second look, and the token's card with Buy and Watch](docs/screens/ask.png) |
+| ![The token page for LDR: the answer Walk away, a risk score of 35 of 100, only $26.41K in its pools, the reason in plain words and the box to buy or sell](docs/screens/token-check.png) | ![Ask Zolvy answers whether BONK is safe to buy: the step it took, a short answer that says Clear and names the points worth a second look, and the token's card with Buy and Watch](docs/screens/ask.png) |
 | **Zolvy Check on a real GeckoTerminal page (by CoinGecko)** | **The extension's own page** |
 | ![On the GeckoTerminal page of dogwifhat (WIF), the Zolvy Check panel open on the Check tab: Clear, no problems found, 2 points worth a second look, risk 7 of 100](docs/screens/extension.png) | ![The Browser extension page: Download Zolvy Check, version 0.4.2, with GIFs of the button and its panel](docs/screens/extension-page.png) |
 
