@@ -165,7 +165,12 @@ export const CHECK_INFO: Record<string, CheckInfo> = {
 
 const pct = (v: number) => `${v.toFixed(1)}%`;
 
-/** The money a sale can be routed through: the larger of the main pool and all pools together. */
+/**
+ * The money a sale can be routed through: the larger of the main pool's own figure (reserve_in_usd) and
+ * CoinGecko's token-wide figure (total_reserve_in_usd). The two can differ a lot: a token with one big pool
+ * often has a token-wide figure well below that pool's. Every screen that says "pool money" for a token
+ * shows this number, so it always matches the checks.
+ */
 export function sellable(token: TokenDetail): number | null {
   const main = token.pool?.liquidity ?? null;
   const all = token.liquidity ?? null;

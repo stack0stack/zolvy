@@ -17,7 +17,7 @@ export type TokenDetail = {
   marketCap: number | null;
   fdv: number | null;
   volume24h: number | null;
-  /** Money in all pools, USD */
+  /** CoinGecko's token-wide pool money (total_reserve_in_usd), USD. Screens show sellable() from checks.ts, which the checks judge. */
   liquidity: number | null;
   totalSupply: number | null;
   /** Set for tokens that started on a launchpad such as pump.fun: how full the bonding curve is */
@@ -302,11 +302,27 @@ export async function getNews(): Promise<NewsItem[]> {
   return listOf<Raw>(rows).filter((r) => typeof r.url === "string" && r.url.startsWith("https://")).map((r) => ({ title: r.title, url: r.url, image: img(r.image), source: r.source_name, postedAt: r.posted_at }));
 }
 
-/** Live prices for several Solana tokens in one call (watchlist). */
+/**
+ * Live prices for several Solana tokens in one call (watchlist, alerts). The pool money is worked out
+ * as sellable() in checks.ts does it, from the token-wide figure and the top pool, so a pool alert and
+ * the watchlist read the same number as the token page.
+ */
 export async function getPrices(addresses: string[]): Promise<Record<string, { price: number | null; liquidity: number | null }>> {
-  type Raw = { attributes: { address: string; price_usd: string | null; total_reserve_in_usd: string | null } };
-  const data = await cg<{ data: Raw[] }>(`${NET}/tokens/multi/${addresses.slice(0, 30).join(",")}`);
-  return Object.fromEntries(rowsOf<Raw>(data).map((t) => [t.attributes.address, { price: num(t.attributes.price_usd), liquidity: num(t.attributes.total_reserve_in_usd) }]));
+  type Raw = {
+    attributes: { address: string; price_usd: string | null; total_reserve_in_usd: string | null };
+    relationships?: { top_pools?: { data?: { id: string }[] } };
+  };
+  type Pool = { id: string; attributes?: { reserve_in_usd?: string | null } };
+  const data = await cg<{ data: Raw[]; included?: Pool[] }>(`${NET}/tokens/multi/${addresses.slice(0, 30).join(",")}?include=top_pools`);
+  const pools = new Map((data?.included ?? []).map((p) => [p.id, num(p.attributes?.reserve_in_usd)]));
+  return Object.fromEntries(
+    rowsOf<Raw>(data).map((t) => {
+      const all = num(t.attributes.total_reserve_in_usd);
+      const top = t.relationships?.top_pools?.data?.[0]?.id;
+      const main = top ? pools.get(top) ?? null : null;
+      return [t.attributes.address, { price: num(t.attributes.price_usd), liquidity: all == null && main == null ? null : Math.max(all ?? 0, main ?? 0) }];
+    }),
+  );
 }
 
 export type TokenCard = { symbol: string; name: string; image: string | null; price: number | null };

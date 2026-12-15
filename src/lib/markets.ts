@@ -280,7 +280,7 @@ export async function getCoinMarkets(id: string): Promise<ExchangeMarket[]> {
     cost_to_move_up_usd?: number | null; cost_to_move_down_usd?: number | null; converted_volume?: { usd?: number }; trade_url: string | null;
   };
   const data = await cg<{ tickers: Ticker[] }>(`/coins/${encodeURIComponent(id)}/tickers?order=volume_desc&depth=true`);
-  const short = (v: string) => (v.length > 10 ? `${v.slice(0, 4)}…${v.slice(-4)}` : v);
+  const short = (v: string) => (v.length > 10 ? `${v.slice(0, 4)}...${v.slice(-4)}` : v);
   return (data?.tickers ?? []).slice(0, 20).map((t) => ({
     exchange: t.market.name, pair: `${short(t.base)}/${short(t.target)}`, price: t.converted_last?.usd ?? null, spreadPct: t.bid_ask_spread_percentage,
     depthUp: t.cost_to_move_up_usd ?? null, depthDown: t.cost_to_move_down_usd ?? null, volumeUsd: t.converted_volume?.usd ?? null,

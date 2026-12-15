@@ -137,7 +137,7 @@ const ROWS: Row[] = [
   { label: "Market cap", token: (i) => usdCompact(i.token.marketCap ?? i.token.fdv), coin: (i) => usdCompact(i.coin.marketCap) },
   { label: "Traded in 24h", token: (i) => usdCompact(i.token.volume24h), coin: (i) => usdCompact(i.coin.volume) },
   { label: "From its all-time high", coin: (i) => change(i.coin.athChange) },
-  { label: "Pool money", token: (i) => usdCompact(i.token.liquidity) },
+  { label: "Pool money", token: (i) => usdCompact(sellable(i.token)) },
   { label: "Selling again", token: (i) => exitLevel(sellable(i.token))?.label ?? "No data" },
   { label: "Holders", token: (i) => i.token.info?.holderCount?.toLocaleString("en-US") ?? "No data" },
   { label: "Top 10 wallets hold", token: (i) => (i.token.info?.top10Pct != null ? `${i.token.info.top10Pct.toFixed(1)}%` : "No data") },
@@ -273,6 +273,7 @@ function Trend({ data }: { data: Loaded }) {
   const moved = points && points.length > 1 && points[0] > 0 ? ((points[points.length - 1] - points[0]) / points[0]) * 100 : null;
   return (
     <section aria-labelledby="conv-trend" className="rounded-card bg-card p-5">
+      {/* avoid-ai-design-ignore: SD5 (the week's move is green or red by its direction) */}
       <h2 id="conv-trend" className="flex items-baseline justify-between gap-3 font-semibold">
         {symbol} over the last 7 days
         {moved != null && <span className={`text-sm ${TONE[direction(moved)]}`}>{percent(moved)}</span>}
@@ -534,7 +535,7 @@ export function RadarView() {
 const KEYS = [
   { what: "Jump to search from any page", keys: ["Ctrl", "K"] },
   { what: "Jump to search, when not typing", keys: ["/"] },
-  { what: "Move through a list of matches", keys: ["↑", "↓"] },
+  { what: "Move through a list of matches", keys: ["Up", "Down"] },
   { what: "Open the highlighted match", keys: ["Enter"] },
   { what: "Close a list or a sheet", keys: ["Esc"] },
 ];

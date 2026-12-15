@@ -1,5 +1,7 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (Star is the watchlist's icon in the menu too)
+import { Star, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { exitLevel } from "@/lib/exit";
@@ -59,8 +61,9 @@ export function WatchButton({ token }: { token: Watched }) {
   // Until the watchlist has been read, the button cannot know which way it points.
   if (!ready) return <span aria-hidden="true" className="skeleton block min-h-11 min-w-[112px] shrink-0 rounded-full" />;
   return (
-    <button type="button" data-key="watch" aria-pressed={on} onClick={() => toggle(token)} className="press min-h-11 shrink-0 rounded-full bg-raised px-4 font-semibold whitespace-nowrap">
-      {on ? "★ Watching" : "☆ Watch"}
+    <button type="button" data-key="watch" aria-pressed={on} onClick={() => toggle(token)} className="press inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-raised px-4 font-semibold whitespace-nowrap">
+      <Star aria-hidden="true" className="size-4" fill={on ? "currentColor" : "none"} />
+      {on ? "Watching" : "Watch"}
     </button>
   );
 }
@@ -132,7 +135,7 @@ export function WatchlistView() {
                 <span className="font-semibold">{prices ? usd(live?.price) : <span className="skeleton block h-4 w-16" />}</span>
               </Link>
               <button type="button" onClick={() => toggle(t)} aria-label={`Remove ${t.symbol} from watchlist`} className="press grid size-11 place-items-center rounded-full bg-raised">
-                ✕
+                <X aria-hidden="true" className="size-4" />
               </button>
             </li>
           );
@@ -165,8 +168,9 @@ function Starters({ onAdd }: { onAdd: (token: Watched) => void }) {
     <ul className="mt-3 flex flex-wrap gap-2">
       {rows.map((r) => (
         <li key={r.address}>
-          <button type="button" onClick={() => onAdd({ address: r.address, symbol: r.symbol, name: r.name, image: r.image })} className="press min-h-11 rounded-full bg-raised px-4 font-semibold">
-            ☆ {r.symbol}
+          <button type="button" onClick={() => onAdd({ address: r.address, symbol: r.symbol, name: r.name, image: r.image })} className="press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-raised px-4 font-semibold">
+            <Star aria-hidden="true" className="size-4" />
+            {r.symbol}
           </button>
         </li>
       ))}
@@ -199,9 +203,9 @@ export function FavoritesStrip() {
         {list.map((t) => (
           <li key={t.address} className="shrink-0">
             <Link href={`/t/${t.address}`} className="press flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm">
-              <span aria-hidden="true" className="text-caution">★</span>
+              <Star aria-hidden="true" className="size-3.5 shrink-0 text-caution" fill="currentColor" />
               <span className="font-semibold">{t.symbol}</span>
-              <span className="text-muted">{prices ? usd(prices[t.address]?.price) : "…"}</span>
+              <span className="text-muted">{prices ? usd(prices[t.address]?.price) : "..."}</span>
             </Link>
           </li>
         ))}

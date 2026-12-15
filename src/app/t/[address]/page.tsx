@@ -93,7 +93,9 @@ async function TokenView({ params }: { params: Props["params"] }) {
   const [solPrice, view] = await Promise.all([getSolPrice().catch(() => null), getView()]);
   const full = view === "full";
   const { checks, verdict } = runChecks(token);
-  const exit = exitLevel(sellable(token));
+  // One pool money figure for the whole page: the one the checks judge, so the strip, the answer and the numbers agree.
+  const money = sellable(token);
+  const exit = exitLevel(money);
   const dir = direction(token.pool?.change.h24);
   const pool = token.pool;
 
@@ -113,7 +115,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
         <CopyText value={token.address} label={shortAddress(token.address)} className="shrink-0 font-mono" />
         <div className="grid w-full grid-cols-[1.2fr_1fr_1fr] gap-2 sm:flex sm:w-auto sm:items-center">
           <WatchButton token={{ address: token.address, symbol: token.symbol, name: token.name, image: token.image }} />
-          <AlertButton address={token.address} symbol={token.symbol} price={token.price} liquidity={sellable(token)} />
+          <AlertButton address={token.address} symbol={token.symbol} price={token.price} liquidity={money} />
           <ShareButton title={`${token.symbol} on Zolvy`} />
           {full && <TapeToggle />}
         </div>
@@ -134,7 +136,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
           <Strip label="24h change" value={percent(pool?.change.h24)} tone={TONE[dir]} />
           <Strip label="1h change" value={percent(pool?.change.h1)} tone={TONE[direction(pool?.change.h1)]} />
           <Strip label="Market cap" value={usdCompact(token.marketCap ?? token.fdv)} />
-          <Strip label="Pool money" value={usdCompact(token.liquidity)} />
+          <Strip label="Pool money" value={usdCompact(money)} />
           <Strip label="24h volume" value={usdCompact(token.volume24h)} />
           <Strip label="Holders" value={token.info?.holderCount != null ? token.info.holderCount.toLocaleString("en-US") : "No data"} />
         </dl>
@@ -147,6 +149,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
           <section id="verdict" aria-labelledby="verdict-title" className="rounded-card bg-card p-5">
             <div className="flex items-center justify-between gap-3">
+              {/* avoid-ai-design-ignore: SD5 (the answer is coloured by what it says, as DESIGN.md sets out) */}
               <h2 id="verdict-title" className={`text-lg font-bold ${VERDICT_TONE[verdict.level]}`}>
                 <span aria-hidden="true">{VERDICT_MARK[verdict.level]} </span>
                 {verdict.label}
@@ -236,7 +239,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
               </div>
               <div className="rounded-xl bg-raised px-3 py-2">
                 <dt className="text-[12px] text-muted">Money in pools</dt>
-                <dd className="font-semibold">{usdCompact(sellable(token))}</dd>
+                <dd className="font-semibold">{usdCompact(money)}</dd>
               </div>
               <div className="rounded-xl bg-raised px-3 py-2">
                 <dt className="text-[12px] text-muted">Holders</dt>
@@ -269,7 +272,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label="Market cap" value={usdCompact(token.marketCap)} />
               <Stat label="If every token existed" value={usdCompact(token.fdv)} />
-              <Stat label="Pool money, all pools" value={usdCompact(token.liquidity)} />
+              <Stat label="Pool money" value={usdCompact(money)} />
               <Stat label="Holders" value={token.info?.holderCount != null ? token.info.holderCount.toLocaleString("en-US") : "No data"} />
               <Stat label="Price, 5 minutes" value={percent(pool?.change.m5)} tone={TONE[direction(pool?.change.m5)]} />
               <Stat label="Price, 1 hour" value={percent(pool?.change.h1)} tone={TONE[direction(pool?.change.h1)]} />

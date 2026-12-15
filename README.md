@@ -277,7 +277,7 @@ CoinGecko is the only source of market, token, pool, holder, trade and wallet da
 | Who made money on this token, and whether they still hold it | `tokens/{address}/top_traders` |
 | Search that lists matches from the first letter | `coins/markets`, `onchain/pools/megafilter`, `trending_pools`, `search`, `search/trending` |
 | Your wallet in dollars, profit per token, PnL calendar (the last 30 days) | `onchain/wallets/{address}/balances`, `onchain/wallets/{address}/pnl`, `onchain/networks/solana/wallets/{address}/trades?from=&to=` |
-| Watchlist and alert prices | `onchain/networks/solana/tokens/multi/{addresses}` |
+| Watchlist and alert prices (pool money worked out as on the token page) | `onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` |
 | Pulse, Launchpad, Trade ideas (full view) | `onchain/pools/megafilter`, `new_pools`, `trending_pools`, `dexes/{dex}/pools` |
 | Top traders, smart money, copy trade feed (full view) | `tokens/{address}/top_traders`, `wallets/{address}/trades`, `pools/{pool}/trades` |
 | Ask Zolvy: market today, converting between money and crypto (USD, EUR, IDR and more), a wallet's last 7 days | `global`, `coins/markets`, `exchange_rates`, `simple/price`, plus every token and wallet endpoint above |
@@ -346,6 +346,13 @@ Stated plainly, so nothing here reads as more than it is:
 - The extension was tested in Brave with stand-in pages that carry the markup of X, pump.fun, CoinGecko and DEX Screener plus a plain blog, and on the real GeckoTerminal, Birdeye, CoinGecko, pump.fun, DEX Screener and Solscan pages (75 checks: buttons, the panel's five tabs, trading with a real wallet's balance read by its public address, a wallet report, selection, right click, the popup, the side panel page and switching a site off). An earlier version was tested on the real pump.fun and GeckoTerminal pages; X needs a login and CoinGecko, Solscan and GMGN show a bot check to automated browsers, so those were not driven for real.
 - Ask Zolvy runs on Groq's free tier, which allows about 8,000 tokens a minute per model, roughly three questions a minute. When the first model is out of allowance the second answers; when both are, the reader is told to wait a few seconds.
 - The answer describes what the data shows. It is not advice, and a token that reads Clear can still lose its value.
+
+## Versions
+
+The app's version is in `package.json`. Zolvy Check has its own, in `extension/manifest.json`.
+
+- **0.1.1** (December 15, 2026): one figure for the money in a token's pools. The token page showed two amounts for the same thing (for LDR, $14.16K at the top and $25.51K in the answer) because they came from two different CoinGecko figures. The top strip, the Numbers section, the compare tool, the token card widget, the watchlist and pool alerts now all use the figure the checks judge, so a pool alert is checked against the same number it was set from. Short addresses are written with three dots (63SE...pump), the coin table's sort direction is drawn as an icon, and the keyboard list says Up and Down. The first GIF on the Browser extension page was recorded again on CoinGecko with the new Clear wording.
+- **0.1.0** (December 12 to 15, 2026): the first version and its updates, with Zolvy Check 0.4.0.
 
 ## Where things are
 

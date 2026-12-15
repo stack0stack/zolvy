@@ -41,5 +41,5 @@ export function percent(pct: number | null | undefined): string {
 }
 
 export function shortAddress(address: string): string {
-  return address.length > 10 ? `${address.slice(0, 4)}…${address.slice(-4)}` : address;
+  return address.length > 10 ? `${address.slice(0, 4)}...${address.slice(-4)}` : address;
 }

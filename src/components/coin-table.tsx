@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowDown, ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { getJson } from "@/lib/get-json";
 import { useState } from "react";
@@ -77,7 +78,9 @@ export function CoinTable({ tabs, limit, moreHref }: { tabs: CoinTab[]; limit?: 
   if (limit) rows = rows.slice(0, limit);
 
   const toggle = (key: SortKey) => setSort((prev) => (prev?.key === key ? (prev.dir === -1 ? { key, dir: 1 } : null) : { key, dir: -1 }));
-  const mark = (key: SortKey) => (sort?.key === key ? (sort.dir === -1 ? " ↓" : " ↑") : "");
+  // The direction is drawn as an icon; aria-sort on the header already tells a screen reader.
+  const mark = (key: SortKey) =>
+    sort?.key === key ? sort.dir === -1 ? <ArrowDown aria-hidden="true" className="ml-0.5 inline size-3 align-[-1px]" /> : <ArrowUp aria-hidden="true" className="ml-0.5 inline size-3 align-[-1px]" /> : null;
 
   return (
     <div>
