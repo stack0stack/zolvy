@@ -149,7 +149,7 @@ export function PnlBoard({ wallets, names = {}, single = false }: { wallets: Wal
         big: signed(total),
         tone: toneOf(total),
         lines: [
-          `${picked.length} wallet${picked.length === 1 ? "" : "s"} · ${trades} trades · ${greenDays} of ${active.length} days in profit`,
+          `${picked.length} wallet${picked.length === 1 ? "" : "s"}, ${trades} trades, ${greenDays} of ${active.length} days in profit`,
           best ? `Best day ${best.date.slice(5)}: ${signed(best.realizedUsd)}` : "",
         ].filter(Boolean),
       });
@@ -167,6 +167,7 @@ export function PnlBoard({ wallets, names = {}, single = false }: { wallets: Wal
           <button type="button" aria-label="Previous month" disabled={shown <= earliest} onClick={() => setMonth(shift(shown, -1))} className="press grid size-11 place-items-center rounded-full bg-raised disabled:opacity-40">
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
+          {/* avoid-ai-design-ignore: SD5 (a small label above the month, not an accent) */}
           <h2 id="cal-title" className="text-center font-display text-lg font-bold tracking-tight">
             {single && <span className="block font-sans text-[12px] font-medium tracking-normal text-muted">PnL calendar</span>}
             {monthName(shown)}
@@ -234,8 +235,8 @@ export function PnlBoard({ wallets, names = {}, single = false }: { wallets: Wal
           <p className={`mt-1 font-display text-[34px] leading-none font-bold tracking-tight ${TEXT[toneOf(total)]}`}>{active.length ? signed(total) : "No trades"}</p>
           <dl className="mt-3 space-y-1.5 text-sm">
             <Row label="Days in profit" value={active.length ? `${greenDays} of ${active.length}` : "0"} />
-            <Row label="Best day" value={best ? `${best.date.slice(5)} · ${signed(best.realizedUsd)}` : "None"} />
-            <Row label="Worst day" value={worst ? `${worst.date.slice(5)} · ${signed(worst.realizedUsd)}` : "None"} />
+            <Row label="Best day" value={best ? `${best.date.slice(5)}: ${signed(best.realizedUsd)}` : "None"} />
+            <Row label="Worst day" value={worst ? `${worst.date.slice(5)}: ${signed(worst.realizedUsd)}` : "None"} />
             <Row label="Trades" value={String(trades)} />
             <Row label="Bought" value={usdCompact(active.reduce((s, d) => s + d.boughtUsd, 0))} />
             <Row label="Sold" value={usdCompact(active.reduce((s, d) => s + d.soldUsd, 0))} />

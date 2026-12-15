@@ -31,7 +31,7 @@ export async function SmartCard({ rows = 5 }: { rows?: number }) {
                 <span className="block truncate font-semibold">{b.symbol}</span>
                 <span className="block truncate text-[12px] text-muted">
                   {b.buyers.length} {b.buyers.length === 1 ? "wallet" : "wallets"}
-                  {b.sellers > 0 ? ` · ${b.sellers} already sold` : ""}
+                  {b.sellers > 0 ? `, ${b.sellers} already sold` : ""}
                 </span>
               </span>
               <span className="shrink-0 text-sm font-semibold text-up">{usdCompact(b.boughtUsd)}</span>

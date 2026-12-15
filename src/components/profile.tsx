@@ -1,7 +1,7 @@
 "use client";
 
 // avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set; a check mark is the receipt's confirmed state)
-import { ArrowLeftRight, CalendarDays, Check, Copy, QrCode, Send as SendIcon, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Check, Copy, QrCode, Send as SendIcon, Wallet, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import qrcode from "qrcode-generator";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -83,12 +83,12 @@ export function Profile() {
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{entry.name}</span>
                       <span className="block text-[13px] text-muted">
-                        <span className="font-mono">{shortAddress(entry.address)}</span> · {entry.kind === "app" ? "Signs in your wallet app" : vault === "open" ? "Saved on this device" : "Saved on this device, locked"}
+                        <span className="font-mono">{shortAddress(entry.address)}</span>, {entry.kind === "app" ? "Signs in your wallet app" : vault === "open" ? "Saved on this device" : "Saved on this device, locked"}
                       </span>
                     </span>
                   </button>
                   <button type="button" onClick={() => setConfirmRemove(entry.id)} aria-label={`Remove ${entry.name}`} className="press grid size-11 shrink-0 place-items-center rounded-full bg-raised">
-                    ✕
+                    <X aria-hidden="true" className="size-4" />
                   </button>
                 </div>
                 {entry.kind === "local" && <ShowKey entry={entry} />}
@@ -414,7 +414,7 @@ function Tokens({ portfolio }: { portfolio: Load<Portfolio> }) {
             ))}
           </div>
           <p className="mt-1 text-[13px] text-muted">
-            {slices.slice(0, 3).map((h) => `${h.symbol} ${Math.round(((h.value ?? 0) / total) * 100)}%`).join(" · ")}
+            {slices.slice(0, 3).map((h) => `${h.symbol} ${Math.round(((h.value ?? 0) / total) * 100)}%`).join(", ")}
           </p>
         </div>
       )}
@@ -631,7 +631,10 @@ function History({ address }: { address: string }) {
                 <span className="block font-mono text-[12px] text-muted">{shortAddress(item.signature)}</span>
               </span>
               <span className="shrink-0 text-right">
-                <span className={`block ${item.ok ? "text-up" : "text-down"}`}>{item.ok ? "✓ Went through" : "✕ Failed"}</span>
+                <span className={`flex items-center justify-end gap-1 ${item.ok ? "text-up" : "text-down"}`}>
+                  {item.ok ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}
+                  {item.ok ? "Went through" : "Failed"}
+                </span>
                 <span className="block text-[12px] text-muted">{item.time ? new Date(item.time * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "Time unknown"}</span>
               </span>
             </a>
@@ -679,7 +682,7 @@ function Profit({ address }: { address: string }) {
                 <Link href={`/t/${d.address}#swap`} className="flex min-h-10 items-center justify-between gap-3">
                   <span className="font-semibold">{d.symbol}</span>
                   <span className="text-muted">
-                    {usd(d.valueUsd)} now · <span className="font-semibold text-up">{d.multiple.toFixed(1)}x</span>
+                    {usd(d.valueUsd)} now, <span className="font-semibold text-up">{d.multiple.toFixed(1)}x</span>
                   </span>
                 </Link>
               </li>
@@ -695,7 +698,7 @@ function Profit({ address }: { address: string }) {
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{t.symbol}</span>
                 <span className="block truncate text-[12px] text-muted">
-                  Bought {t.boughtUsd != null ? usd(t.boughtUsd) : "n/a"} · sold {t.soldUsd != null ? usd(t.soldUsd) : "n/a"}
+                  Bought {t.boughtUsd != null ? usd(t.boughtUsd) : "not known"}, sold {t.soldUsd != null ? usd(t.soldUsd) : "not known"}
                 </span>
               </span>
               <span className="shrink-0 text-right">

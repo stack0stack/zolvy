@@ -69,7 +69,7 @@ async function Coin({ params }: { params: Props["params"] }) {
           </span>
           <div className="min-w-0">
             <h1 className="truncate font-display text-lg font-bold tracking-tight">{coin.symbol}/USD</h1>
-            <p className="truncate text-[13px] text-muted">{coin.name}{coin.rank ? ` · rank ${coin.rank}` : ""}</p>
+            <p className="truncate text-[13px] text-muted">{coin.name}{coin.rank ? `, rank ${coin.rank}` : ""}</p>
           </div>
         </div>
         <p className={`font-display text-2xl font-bold tracking-tight ${TONE[direction(coin.h24)]}`}>{usd(coin.price)}</p>
@@ -168,7 +168,7 @@ async function Markets({ id }: { id: string }) {
               <span className="text-up">+2% {usdCompact(r.depthUp)}</span>
             </div>
             <p className="text-[12px] text-muted">
-              Spread {r.spreadPct != null ? `${r.spreadPct.toFixed(2)}%` : "not known"} · {usdCompact(r.volumeUsd)} traded in 24h
+              Spread {r.spreadPct != null ? `${r.spreadPct.toFixed(2)}%` : "not known"}, {usdCompact(r.volumeUsd)} traded in 24h
             </p>
           </li>
         ))}

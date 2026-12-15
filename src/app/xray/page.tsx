@@ -78,7 +78,7 @@ async function Top() {
               <span className="min-w-0 flex-1">
                 <span className={`block truncate font-semibold ${t.name ? "" : "font-mono text-[15px]"}`}>{t.name ?? shortAddress(t.wallet)}</span>
                 <span className="block truncate text-[13px] text-muted">
-                  {t.trades.toLocaleString("en-US")} trades · {t.tokens.map((k) => k.symbol).slice(0, 3).join(", ")}
+                  {t.trades.toLocaleString("en-US")} trades: {t.tokens.map((k) => k.symbol).slice(0, 3).join(", ")}
                 </span>
               </span>
               <span className="shrink-0 font-semibold text-up">+{usdCompact(t.realizedUsd)}</span>

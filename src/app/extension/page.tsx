@@ -124,7 +124,7 @@ function DownloadButton({ version, size }: { version: string | null; size: strin
         Download Zolvy Check
       </a>
       <p className="mt-2 text-[13px] text-muted">
-        {[version && `Version ${version}`, size, "Chrome, Edge and Brave on a computer"].filter(Boolean).join(" · ")}
+        {[version && `Version ${version}`, size, "Chrome, Edge and Brave on a computer"].filter(Boolean).join(", ")}
       </p>
     </div>
   );

@@ -142,7 +142,7 @@
     let list = false;
     for (const raw of lines) {
       const line = raw.trim();
-      const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      const item = line.match(/^(?:[-*\u2022]|\d+[.)])\s+(.*)$/);
       if (item) {
         if (!list) html += "<ul>";
         list = true;
@@ -157,7 +157,11 @@
   }
 
   // ---------------------------------------------------------------- look
-  const MARK = { clear: "✓", slow: "!", walk: "✕" };
+  // A drawn tick and cross at the size of the text around them; "!" and "?" stay text. Hidden from screen readers, as the word beside them says the same.
+  const mark = (d) => `<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;width:.9em;height:.9em;vertical-align:-.1em">${d}</svg>`;
+  const TICK = mark(`<path d="M5 12.5l4.5 4.5L19 7.5"/>`);
+  const CROSS = mark(`<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>`);
+  const MARK = { clear: TICK, slow: "!", walk: CROSS };
   const LOGO = `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#2B3FE0"/><path d="M16.5 17.5h15L16.5 30.5h15" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
   const ICON = {
@@ -379,7 +383,7 @@
   function pillLabel(item) {
     if (!item) return `<span class="wait" aria-label="Checking"></span><span class="none" style="font-weight:600">Checking</span>`;
     if (item.error) return `<span class="none">Offline, tap to retry</span>`;
-    if (item.found) return `<span class="${item.verdict.level}">${MARK[item.verdict.level]} ${esc(item.verdict.label)}</span> <span class="none">· Risk ${item.verdict.score}</span>`;
+    if (item.found) return `<span class="${item.verdict.level}">${MARK[item.verdict.level]} ${esc(item.verdict.label)}</span><span class="none">, risk ${item.verdict.score}</span>`;
     return `<span class="none">${esc((KIND[item.kind] || KIND.unknown)[0])}</span>`;
   }
 
@@ -403,15 +407,15 @@
     const input = form.querySelector("input");
 
     function card(c) {
-      if (c.kind === "token") return `<li><button class="lr" type="button" data-token="${esc(c.address)}">${c.image ? `<img class="av" src="${esc(c.image)}" alt="">` : `<span class="av"></span>`}<span class="grow"><b>${esc(c.symbol)}</b><span class="sub">${usd(c.price)} · <span class="${tone(c.change24h)}">${pct(c.change24h)}</span></span></span><span class="r ${c.verdict.level}">${MARK[c.verdict.level]} ${esc(c.verdict.label)}<span class="sub" style="display:block">Risk ${c.verdict.score}</span></span></button></li>`;
+      if (c.kind === "token") return `<li><button class="lr" type="button" data-token="${esc(c.address)}">${c.image ? `<img class="av" src="${esc(c.image)}" alt="">` : `<span class="av"></span>`}<span class="grow"><b>${esc(c.symbol)}</b><span class="sub">${usd(c.price)} <span class="${tone(c.change24h)}">${pct(c.change24h)}</span></span></span><span class="r ${c.verdict.level}">${MARK[c.verdict.level]} ${esc(c.verdict.label)}<span class="sub" style="display:block">Risk ${c.verdict.score}</span></span></button></li>`;
       if (c.kind === "quote") return `<li><button class="lr" type="button" data-open="/t/${esc(c.address)}?usd=${esc(c.usd)}#swap"><span class="grow"><b>${amount(c.tokens)} ${esc(c.symbol)} for $${esc(c.usd)}</b><span class="sub">Quote from Jupiter, not a trade</span></span>${ICON.out}</button></li>`;
-      if (c.kind === "wallet") return `<li><button class="lr" type="button" data-open="/w/${esc(c.address)}"><span class="grow"><b>Wallet ${esc(short(c.address))}</b><span class="sub">Worth ${money(c.valueUsd)} · this week ${signed(c.weekUsd)}</span></span>${ICON.out}</button></li>`;
+      if (c.kind === "wallet") return `<li><button class="lr" type="button" data-open="/w/${esc(c.address)}"><span class="grow"><b>Wallet ${esc(short(c.address))}</b><span class="sub">Worth ${money(c.valueUsd)}, this week ${signed(c.weekUsd)}</span></span>${ICON.out}</button></li>`;
       return "";
     }
     function draw() {
       list.innerHTML = shown
         .map((e) => `<div class="q">${esc(e.q)}</div><div class="a">
-          ${e.steps.length ? `<ul class="steps">${e.steps.map((s) => `<li>${s.done ? `<span class="${s.ok ? "up" : "err"}">${s.ok ? "✓" : "!"}</span>` : `<span class="spin" aria-hidden="true"></span>`}${esc(s.text)}</li>`).join("")}</ul>` : ""}
+          ${e.steps.length ? `<ul class="steps">${e.steps.map((s) => `<li>${s.done ? `<span class="${s.ok ? "up" : "err"}">${s.ok ? TICK : "!"}</span>` : `<span class="spin" aria-hidden="true"></span>`}${esc(s.text)}</li>`).join("")}</ul>` : ""}
           ${e.answer ? prose(e.answer) : e.error ? `<p class="err">${esc(e.error)}</p>` : `<p class="muted" style="display:flex;align-items:center;gap:6px"><span class="spin" aria-hidden="true"></span>${e.steps.length && e.steps.every((x) => x.done) ? "Writing the answer" : "Thinking"}</p>`}
           ${e.cards?.length ? `<ul class="list cards">${e.cards.map(card).join("")}</ul>` : ""}
         </div>`)
@@ -540,7 +544,7 @@
   // ---------------------------------------------------------------- the view for one address
   const GROUPS = [["exit", "Can you get out?"], ["control", "Who controls it?"], ["crowd", "Is anyone there?"], ["price", "What is the price doing?"], ["project", "Who is behind it?"]];
   const BANDS = [["var(--up)", 12, "Low"], ["var(--caution)", 23, "Moderate"], ["var(--down)", 30, "High"], ["var(--down)", 35, "Severe"]];
-  const STATUS = { ok: "✓", warn: "!", bad: "✕", nodata: "?" };
+  const STATUS = { ok: TICK, warn: "!", bad: CROSS, nodata: "?" };
   // "all" is the token's whole price record, from its first candle to now. The rest are candle sizes.
   const TFS = ["all", "5m", "15m", "1h", "4h", "1d"];
   const TF_NAME = { all: "All" };
@@ -651,9 +655,9 @@
       return `${note ? `<p class="box small" style="margin:0 0 12px">${esc(note)}</p>` : ""}<div class="verdict ${v.level}">${MARK[v.level]} ${esc(v.label)}</div>
         <p class="sum">${esc(v.summary)}</p>
         <div class="meter" aria-hidden="true">${BANDS.map(([c, w, n]) => `<i class="${n === v.band ? "on" : ""}" style="flex:${w};background:${c}"></i>`).join("")}<span class="dot" style="left:${Math.min(98, Math.max(2, v.score))}%"></span></div>
-        <div class="score">Risk ${v.score} of 100, ${esc(String(v.band).toLowerCase())}${v.total ? ` · ${v.counted} of ${v.total} checks had data` : ""}</div>
+        <div class="score">Risk ${v.score} of 100, ${esc(String(v.band).toLowerCase())}${v.total ? `; ${v.counted} of ${v.total} checks had data` : ""}</div>
         <dl class="grid">${cells.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join("")}</dl>
-        <h3 class="sec">What was checked${s.full?.checks ? ` <span class="muted" style="font-weight:600">· tap one for why it matters</span>` : ""}</h3>
+        <h3 class="sec">What was checked${s.full?.checks ? ` <span class="muted" style="font-weight:600">(tap one for why it matters)</span>` : ""}</h3>
         ${list}
         <div class="acts"><button class="btn main" type="button" data-open="/t/${esc(it.address)}">Open the full check ${ICON.out}</button><button class="btn alt" type="button" data-tab="trade">Trade</button></div>`;
     }
@@ -760,7 +764,7 @@
       const shares = T.side === "buy" ? [["Min", "min"], ["25%", 25], ["50%", 50], ["75%", 75], ["Max", 100]] : [["Min", "min"], ["Max", 100]];
       return `<div class="bal"><span>Available: <b>${left}</b></span></div>
         <div class="pills" role="group" aria-label="Amount from the balance">${shares.map(([l, v]) => `<button class="pp" type="button" data-share="${v}">${l}</button>`).join("")}</div>
-        <p class="note" style="margin-top:6px">Min is ${inUnit(n.minUnit, T.unit)}.${T.side === "buy" ? " Max keeps 0.01 SOL back for network fees." : ""} Wallet ${esc(short(T.wallet))} · <button class="linkb" type="button" data-act="change-wallet">Change</button> · <button class="linkb" type="button" data-act="refresh-bal">Read again</button></p>`;
+        <p class="note" style="margin-top:6px">Min is ${inUnit(n.minUnit, T.unit)}.${T.side === "buy" ? " Max keeps 0.01 SOL back for network fees." : ""} Wallet ${esc(short(T.wallet))} <button class="linkb" type="button" data-act="change-wallet" style="margin-left:6px">Change</button><button class="linkb" type="button" data-act="refresh-bal" style="margin-left:12px">Read again</button></p>`;
     }
 
     function quoteHtml() {

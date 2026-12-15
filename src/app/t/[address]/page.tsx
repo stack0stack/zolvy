@@ -16,7 +16,7 @@ import { AlertButton } from "@/components/alerts";
 import { Ring } from "@/components/charts";
 import { LimitPanel } from "@/components/limit-panel";
 import { FullViewCard } from "@/components/mode";
-import { CheckList, CheckTally, RiskMeter, ScoreNote } from "@/components/risk";
+import { CheckList, CheckTally, LEVEL_STATUS, Mark, RiskMeter, ScoreNote } from "@/components/risk";
 import { RiskChange } from "@/components/risk-history";
 import { StickySide } from "@/components/sticky-side";
 import { TokenSkeleton } from "@/components/page-loading";
@@ -59,7 +59,6 @@ export default function Page({ params }: Props) {
 
 const TONE = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
 const VERDICT_TONE: Record<Verdict["level"], string> = { clear: "text-up", slow: "text-caution", walk: "text-down" };
-const VERDICT_MARK: Record<Verdict["level"], string> = { clear: "✓", slow: "!", walk: "✕" };
 /** The jump links. Sections marked full are the detail that only the full view shows. */
 const SECTIONS = [
   { id: "verdict", label: "Check result" },
@@ -151,8 +150,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
             <div className="flex items-center justify-between gap-3">
               {/* avoid-ai-design-ignore: SD5 (the answer is coloured by what it says, as DESIGN.md sets out) */}
               <h2 id="verdict-title" className={`text-lg font-bold ${VERDICT_TONE[verdict.level]}`}>
-                <span aria-hidden="true">{VERDICT_MARK[verdict.level]} </span>
-                {verdict.label}
+                <Mark status={LEVEL_STATUS[verdict.level]} /> {verdict.label}
               </h2>
               {exit && (
                 <p className="flex items-center gap-1.5 text-sm text-muted">
@@ -182,7 +180,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
                   title: `${token.symbol}: ${verdict.label}`,
                   big: `Risk ${verdict.score} of 100`,
                   tone: verdict.level === "clear" ? "up" : verdict.level === "walk" ? "down" : "flat",
-                  lines: [verdict.summary.slice(0, 92), `${checks.filter((c) => c.status === "bad").length} problems · ${checks.filter((c) => c.status === "warn").length} to look at twice · ${verdict.counted} checks with data`],
+                  lines: [verdict.summary.slice(0, 92), `${checks.filter((c) => c.status === "bad").length} problems, ${checks.filter((c) => c.status === "warn").length} to look at twice, ${verdict.counted} checks with data`],
                 }}
               />
             </div>
@@ -344,9 +342,9 @@ async function TokenView({ params }: { params: Props["params"] }) {
                   <p className="flex flex-wrap justify-between gap-x-3 text-[12px] text-muted">
                     <span className="whitespace-nowrap">
                       <span className="font-mono">{shortAddress(p.address)}</span>
-                      {p.createdAt ? ` · since ${p.createdAt.slice(0, 10)}` : ""}
+                      {p.createdAt ? `, since ${p.createdAt.slice(0, 10)}` : ""}
                     </span>
-                    <span className="whitespace-nowrap">{usdCompact(p.volume24h)} traded in 24h · {exitLevel(p.liquidity)?.label ?? "No data"}</span>
+                    <span className="whitespace-nowrap">{usdCompact(p.volume24h)} traded in 24h, {(exitLevel(p.liquidity)?.label ?? "no data").toLowerCase()}</span>
                   </p>
                 </li>
               ))}
@@ -418,8 +416,8 @@ async function WinnersList({ address, symbol }: { address: string; symbol: strin
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-sm ${w.name ? "font-semibold" : "font-mono"}`}>{w.name ?? shortAddress(w.wallet)}</span>
                     <span className="block text-[12px] text-muted">
-                      <span className="whitespace-nowrap">{w.buys} {w.buys === 1 ? "buy" : "buys"}, {w.sells} {w.sells === 1 ? "sell" : "sells"}</span>{" "}
-                      <span className="whitespace-nowrap">· {w.heldPct == null ? "holding not known" : w.heldPct < 5 ? "sold out" : `still holds ${Math.round(w.heldPct)}%`}</span>
+                      <span className="whitespace-nowrap">{w.buys} {w.buys === 1 ? "buy" : "buys"}, {w.sells} {w.sells === 1 ? "sell" : "sells"},</span>{" "}
+                      <span className="whitespace-nowrap">{w.heldPct == null ? "holding not known" : w.heldPct < 5 ? "sold out" : `still holds ${Math.round(w.heldPct)}%`}</span>
                     </span>
                   </span>
                   <span className={`shrink-0 text-sm font-semibold ${w.realizedUsd >= 0 ? "text-up" : "text-down"}`}>{signed(w.realizedUsd)}</span>
@@ -457,9 +455,9 @@ async function People({ token }: { token: TokenDetail }) {
                 <span className="block font-mono text-sm text-brand-text underline underline-offset-2">{shortAddress(t.wallet)}</span>
                 {/* Each figure stays whole. On a narrow screen the line breaks between figures instead of cutting one off. */}
                 <span className="block text-[13px]">
-                  <span className="whitespace-nowrap text-up">Bought {usdCompact(t.boughtUsd)}</span>{" "}
-                  <span className="whitespace-nowrap"><span className="text-muted">· </span><span className="text-down">Sold {usdCompact(t.soldUsd)}</span></span>{" "}
-                  <span className="whitespace-nowrap text-muted">· {t.trades} {t.trades === 1 ? "trade" : "trades"}</span>
+                  <span className="whitespace-nowrap"><span className="text-up">Bought {usdCompact(t.boughtUsd)}</span><span className="text-muted">,</span></span>{" "}
+                  <span className="whitespace-nowrap"><span className="text-down">sold {usdCompact(t.soldUsd)}</span><span className="text-muted">,</span></span>{" "}
+                  <span className="whitespace-nowrap text-muted">{t.trades} {t.trades === 1 ? "trade" : "trades"}</span>
                 </span>
               </Link>
               <FollowButton address={t.wallet} small />
@@ -485,7 +483,7 @@ async function People({ token }: { token: TokenDetail }) {
               <i className="h-full bg-up" style={{ width: `${split.rest}%` }} />
             </div>
             <p className="mt-1 text-[13px] text-muted">
-              Top 10 hold {split.top10.toFixed(1)}% · next 10 hold {split.next10.toFixed(1)}% · next 20 hold {split.next20.toFixed(1)}% · everyone else {split.rest.toFixed(1)}%
+              The top 10 hold {split.top10.toFixed(1)}%, the next 10 hold {split.next10.toFixed(1)}%, the next 20 hold {split.next20.toFixed(1)}% and everyone else holds {split.rest.toFixed(1)}%.
             </p>
           </div>
         )}
@@ -525,7 +523,7 @@ async function Lookalikes({ token }: { token: TokenDetail }) {
   return (
     <section aria-labelledby="same-title" className="rounded-card bg-card p-5">
       <h2 id="same-title" className={`font-bold ${bigger.length ? "text-down" : ""}`}>
-        {bigger.length ? `✕ A much bigger token is also called ${token.symbol}` : `Other tokens are also called ${token.symbol}`}
+        {bigger.length ? <><Mark status="bad" /> A much bigger token is also called {token.symbol}</> : `Other tokens are also called ${token.symbol}`}
       </h2>
       <p className="mt-1 text-[15px] text-muted">
         {bigger.length

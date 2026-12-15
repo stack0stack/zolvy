@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { Activity, CalendarDays, ChartLine, Sunrise, ChartPie, Copy, Fish, Flame, Grid3x3, Layers, Lightbulb, Newspaper, Radar, Radio, Rocket, Scale, ScanLine, Smile, Users, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -294,7 +295,7 @@ async function MoodCard() {
     <section aria-labelledby="mood-title" className="rounded-card bg-card p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="mood-title" className="font-semibold">Market mood</h2>
-        <p className={`font-semibold ${tone}`}>{mood.label} · {mood.value} of 100</p>
+        <p className={`font-semibold ${tone}`}>{mood.label}, {mood.value} of 100</p>
       </div>
       <div aria-hidden="true" className="relative mt-3 h-2 rounded-full bg-raised">
         <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-text" style={{ left: `${Math.min(98, Math.max(2, mood.value))}%` }} />
@@ -480,7 +481,7 @@ async function Traders() {
           <WalletAvatar address={t.wallet} size={32} />
           <Link href={`/w/${t.wallet}`} className="min-w-0 flex-1">
             <span className="block font-mono text-sm">{shortAddress(t.wallet)}</span>
-            <span className="block truncate text-[12px] text-muted">{usdCompact(t.volumeUsd)} in {t.trades} trades · {t.tokens.slice(0, 2).join(", ")}</span>
+            <span className="block truncate text-[12px] text-muted">{usdCompact(t.volumeUsd)} in {t.trades} trades: {t.tokens.slice(0, 2).join(", ")}</span>
           </Link>
           <FollowButton address={t.wallet} small />
         </li>
@@ -525,7 +526,7 @@ async function News() {
         <li key={item.url} className="border-b border-line last:border-b-0">
           <a href={item.url} target="_blank" rel="noopener" className="block py-2.5">
             <span className="block font-semibold">{item.title}</span>
-            <span className="block text-[13px] text-muted">{item.source} · {item.postedAt.slice(0, 10)}</span>
+            <span className="block text-[13px] text-muted">{item.source}, {item.postedAt.slice(0, 10)}</span>
           </a>
         </li>
       ))}

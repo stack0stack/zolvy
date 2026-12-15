@@ -150,7 +150,7 @@ export function TokenInput({ id, label, placeholder = "Type a name or paste an a
                   <Logo image={s.image} letter={s.symbol.slice(0, 1)} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{s.symbol}</span>
-                    <span className="block truncate text-[12px] text-muted">{s.kind === "token" ? `${s.name} · ${shortAddress(s.address)}` : s.name}</span>
+                    <span className="block truncate text-[12px] text-muted">{s.kind === "token" ? `${s.name}, ${shortAddress(s.address)}` : s.name}</span>
                   </span>
                   <span className="shrink-0 text-right text-sm">
                     {s.kind === "token" ? (

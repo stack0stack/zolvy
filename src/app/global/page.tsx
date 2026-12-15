@@ -39,7 +39,7 @@ async function Stats() {
         <Stat label="Change in 24 hours" value={percent(global.change24h)} tone={TONE[direction(global.change24h)]} />
         <Stat label="Traded in 24 hours" value={usdCompact(global.volume)} />
         <Stat label="Coins tracked" value={global.coins?.toLocaleString("en-US") ?? "No data"} />
-        <Stat label="Market mood" value={mood ? `${mood.label} · ${mood.value}` : "No data"} />
+        <Stat label="Market mood" value={mood ? `${mood.label}, ${mood.value} of 100` : "No data"} />
       </dl>
 
       <section id="share" aria-labelledby="share-title" className="rounded-card bg-card p-5">

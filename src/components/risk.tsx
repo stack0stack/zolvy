@@ -1,13 +1,26 @@
-import { ChevronDown } from "lucide-react";
+import { Check as Tick, ChevronDown, X } from "lucide-react";
 import { GROUPS, type Check, type CheckStatus, type RiskBand, type Verdict } from "@/lib/checks";
 
 export const BAND_TONE: Record<RiskBand, string> = { Low: "text-up", Moderate: "text-caution", High: "text-down", Severe: "text-down" };
-export const STATUS: Record<CheckStatus, { mark: string; tone: string; word: string }> = {
-  ok: { mark: "✓", tone: "text-up", word: "Fine" },
-  warn: { mark: "!", tone: "text-caution", word: "Look twice" },
-  bad: { mark: "✕", tone: "text-down", word: "Problem" },
-  nodata: { mark: "?", tone: "text-muted", word: "No data" },
+export const STATUS: Record<CheckStatus, { tone: string; word: string }> = {
+  ok: { tone: "text-up", word: "Fine" },
+  warn: { tone: "text-caution", word: "Look twice" },
+  bad: { tone: "text-down", word: "Problem" },
+  nodata: { tone: "text-muted", word: "No data" },
 };
+/** The check result that each answer is marked like: Clear with a tick, Slow down with !, Walk away with a cross. */
+export const LEVEL_STATUS: Record<Verdict["level"], CheckStatus> = { clear: "ok", slow: "warn", walk: "bad" };
+
+/**
+ * The sign before an answer or a check: a drawn tick or cross, or ! and ? as text, at the size of the
+ * text around it. Hidden from screen readers, as the word beside it says the same.
+ */
+export function Mark({ status, className = "" }: { status: CheckStatus; className?: string }) {
+  const icon = `inline-block size-[0.95em] shrink-0 align-[-0.12em] ${className}`;
+  if (status === "ok") return <Tick aria-hidden="true" strokeWidth={3} className={icon} />;
+  if (status === "bad") return <X aria-hidden="true" strokeWidth={3} className={icon} />;
+  return <span aria-hidden="true" className={className}>{status === "warn" ? "!" : "?"}</span>;
+}
 
 /** The four bands of the score, as shares of the track. They match the limits in lib/checks. */
 const BANDS: { band: RiskBand; width: number; fill: string }[] = [
@@ -25,8 +38,8 @@ export function RiskMeter({ verdict, small = false }: { verdict: Verdict; small?
         <p className={small ? "text-sm text-muted" : "text-sm font-medium text-muted"}>Risk score</p>
         <p className="whitespace-nowrap">
           <span className={`font-display font-bold tracking-tight ${small ? "text-lg" : "text-[28px] leading-none"} ${BAND_TONE[verdict.band]}`}>{verdict.score}</span>
-          <span className="text-sm text-muted"> of 100 · </span>
-          <span className={`text-sm font-semibold ${BAND_TONE[verdict.band]}`}>{verdict.band}</span>
+          <span className="text-sm text-muted"> of 100, </span>
+          <span className={`text-sm font-semibold ${BAND_TONE[verdict.band]}`}>{verdict.band.toLowerCase()}</span>
         </p>
       </div>
       <div role="meter" aria-label="Risk score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={verdict.score} aria-valuetext={`${verdict.score} of 100, ${verdict.band}`} className="relative mt-2">
@@ -59,7 +72,7 @@ export function CheckTally({ checks }: { checks: Check[] }) {
     <ul className="flex flex-wrap gap-2 text-[13px]">
       {(["bad", "warn", "ok", "nodata"] as const).map((s) => (
         <li key={s} className="flex items-center gap-1.5 rounded-full bg-raised px-2.5 py-1">
-          <span aria-hidden="true" className={`font-bold ${STATUS[s].tone}`}>{STATUS[s].mark}</span>
+          <Mark status={s} className={`font-bold ${STATUS[s].tone}`} />
           <span className="font-semibold">{count(s)}</span>
           <span className="text-muted">{s === "bad" && count(s) !== 1 ? "problems" : STATUS[s].word.toLowerCase()}</span>
         </li>
@@ -88,7 +101,7 @@ export function CheckList({ checks }: { checks: Check[] }) {
                 <li key={c.id} className="border-b border-line last:border-b-0">
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-start gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                      <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold ${STATUS[c.status].tone}`}>{STATUS[c.status].mark}</span>
+                      <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold ${STATUS[c.status].tone}`}><Mark status={c.status} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2 font-semibold">
                           <span>{c.title}</span>

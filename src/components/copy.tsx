@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { Check, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -139,15 +140,18 @@ function TradeRow({ trade, showWallet, follow, names, now, index, tag }: { trade
             <>
               <Link href={`/w/${trade.wallet}`} className="underline-offset-2 hover:underline">
                 {names.get(trade.wallet) ?? <span className="font-mono">{shortAddress(trade.wallet)}</span>}
-              </Link>{" "}
-              ·{" "}
+              </Link>
+              ,{" "}
             </>
           )}
           <time dateTime={trade.at}>{now ? ago(trade.at, now) : trade.at.slice(11, 16) + " UTC"}</time>
           {lag != null && (
-            <span title="How far the price has moved since this trade" className={`ml-1.5 whitespace-nowrap ${Math.abs(lag) < 0.05 ? "" : lag > 0 ? "text-up" : "text-down"}`}>
-              · {percent(lag)} since
-            </span>
+            <>
+              ,{" "}
+              <span title="How far the price has moved since this trade" className={`whitespace-nowrap ${Math.abs(lag) < 0.05 ? "" : lag > 0 ? "text-up" : "text-down"}`}>
+                {percent(lag)} since
+              </span>
+            </>
           )}
         </p>
       </div>
@@ -314,7 +318,7 @@ function Suggestions() {
           <Link href={`/w/${t.wallet}`} className="min-w-0 flex-1">
             <span className="block font-mono text-sm">{shortAddress(t.wallet)}</span>
             <span className="block truncate text-[12px] text-muted">
-              {usdCompact(t.volumeUsd)} in {t.trades} trades · {t.tokens.slice(0, 2).join(", ")}
+              {usdCompact(t.volumeUsd)} in {t.trades} trades: {t.tokens.slice(0, 2).join(", ")}
             </span>
           </Link>
           <FollowButton address={t.wallet} small />
@@ -431,7 +435,7 @@ function InCommon({ follows, trades }: { follows: Followed[]; trades: WalletTrad
                   {faces(r.wallets)}
                   <span className="min-w-0 flex-1 truncate font-semibold">{r.symbol}</span>
                   <span className="shrink-0 text-muted">
-                    {r.wallets.length} wallets · {usdCompact(r.usd)}
+                    {r.wallets.length} wallets, {usdCompact(r.usd)}
                   </span>
                 </Link>
               </li>
@@ -456,7 +460,7 @@ function InCommon({ follows, trades }: { follows: Followed[]; trades: WalletTrad
                   {faces(r.holders.map((h) => h.wallet))}
                   <span className="min-w-0 flex-1 truncate font-semibold">{r.symbol}</span>
                   <span className="shrink-0 text-muted">
-                    {r.holders.length} wallets · {usdCompact(r.totalUsd)}
+                    {r.holders.length} wallets, {usdCompact(r.totalUsd)}
                   </span>
                 </Link>
               </li>

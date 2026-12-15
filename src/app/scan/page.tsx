@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { QuickBuy } from "@/components/quick-buy";
-import { BAND_TONE } from "@/components/risk";
+import { BAND_TONE, Mark } from "@/components/risk";
 import { RecentTokens } from "@/components/small";
 import { TokenSearch } from "@/components/token-search";
 import { CHECK_INFO, GROUPS, type RiskBand } from "@/lib/checks";
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 
 const TONE = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
 const ANSWERS = [
-  { label: "Clear", tone: "text-up", mark: "✓", text: "No problems were found. Prices can still fall." },
-  { label: "Slow down", tone: "text-caution", mark: "!", text: "Something needs a second look before you put money in." },
-  { label: "Walk away", tone: "text-down", mark: "✕", text: "A serious problem was found, or it would be hard to sell again." },
+  { label: "Clear", tone: "text-up", status: "ok" as const, text: "No problems were found. Prices can still fall." },
+  { label: "Slow down", tone: "text-caution", status: "warn" as const, text: "Something needs a second look before you put money in." },
+  { label: "Walk away", tone: "text-down", status: "bad" as const, text: "A serious problem was found, or it would be hard to sell again." },
 ];
 const BANDS: { band: RiskBand; range: string }[] = [
   { band: "Low", range: "0 to 11" },
@@ -57,7 +57,7 @@ export default function Page() {
             <ul className="mt-1">
               {ANSWERS.map((a) => (
                 <li key={a.label} className="flex gap-3 border-b border-line py-2.5 last:border-b-0">
-                  <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold ${a.tone}`}>{a.mark}</span>
+                  <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold ${a.tone}`}><Mark status={a.status} /></span>
                   <p>
                     <span className={`font-semibold ${a.tone}`}>{a.label}</span>
                     <span className="block text-sm text-muted">{a.text}</span>
@@ -129,7 +129,7 @@ async function Trending() {
                       ))}
                     </span>
                   )}
-                  {exit?.label ?? "No pool data"} · pool {usdCompact(r.liquidity)}
+                  {exit?.label ?? "No pool data"}, pool {usdCompact(r.liquidity)}
                 </span>
               </span>
               <span className="shrink-0 text-right">

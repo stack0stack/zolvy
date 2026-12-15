@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zolvy Check",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Check any Solana token before you buy. A small Zolvy button sits next to every token address, on any site.",
   "minimum_chrome_version": "116",
   "action": {

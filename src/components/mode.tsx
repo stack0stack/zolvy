@@ -1,6 +1,7 @@
 "use client";
 
-import { Layers, LayoutDashboard, ShieldCheck } from "lucide-react";
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
+import { Check, Layers, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { chooseView } from "@/app/actions/view";
@@ -214,7 +215,7 @@ export function ViewChooser() {
               <span className="mt-3 block w-full space-y-1.5 text-sm">
                 {c.points.map((p) => (
                   <span key={p} className="flex gap-2">
-                    <span aria-hidden="true" className="text-brand-text">✓</span>
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-text" />
                     <span>{p}</span>
                   </span>
                 ))}

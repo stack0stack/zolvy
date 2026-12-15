@@ -85,7 +85,7 @@ async function Smart() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{b.symbol}</span>
                         <span className="block truncate text-[13px] text-muted">
-                          {usd(b.price)} · last buy {b.lastBuyAt.slice(5, 16).replace("T", " ")} UTC
+                          {usd(b.price)}, last buy {b.lastBuyAt.slice(5, 16).replace("T", " ")} UTC
                         </span>
                       </span>
                       <span className="shrink-0 text-right">

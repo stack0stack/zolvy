@@ -55,7 +55,7 @@ async function Popular() {
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{r.symbol}</span>
               <span className="block truncate text-[12px] text-muted">
-                {usd(r.price)} <span className={TONE[direction(r.h24)]}>{percent(r.h24)}</span> · {exitLevel(r.liquidity)?.label ?? "No pool data"}
+                {usd(r.price)} <span className={TONE[direction(r.h24)]}>{percent(r.h24)}</span>, {(exitLevel(r.liquidity)?.label ?? "No pool data").toLowerCase()}
               </span>
             </span>
           </Link>

@@ -56,7 +56,7 @@ The narration is a synthesized voice. Music: "Futuristic View" by SergePavkinMus
 | --- | --- |
 | ![The token page for LDR: the answer Slow down, a risk score of 28 of 100, the reason in plain words and the box to buy or sell](docs/screens/token-check.png) | ![Ask Zolvy answers whether BONK is safe to buy: the step it took, a short answer that says Clear and names the points worth a second look, and the token's card with Buy and Watch](docs/screens/ask.png) |
 | **Zolvy Check on a real GeckoTerminal page (by CoinGecko)** | **The extension's own page** |
-| ![On the GeckoTerminal page of dogwifhat (WIF), the Zolvy Check panel open on the Check tab: Clear, no problems found, 2 points worth a second look, risk 7 of 100](docs/screens/extension.png) | ![The Browser extension page: Download Zolvy Check, version 0.4.0, with GIFs of the button and its panel](docs/screens/extension-page.png) |
+| ![On the GeckoTerminal page of dogwifhat (WIF), the Zolvy Check panel open on the Check tab: Clear, no problems found, 2 points worth a second look, risk 7 of 100](docs/screens/extension.png) | ![The Browser extension page: Download Zolvy Check, version 0.4.1, with GIFs of the button and its panel](docs/screens/extension-page.png) |
 
 | A button next to every address and ticker | Buy or sell with your own wallet | On a phone |
 | --- | --- | --- |
@@ -351,6 +351,7 @@ Stated plainly, so nothing here reads as more than it is:
 
 The app's version is in `package.json`. Zolvy Check has its own, in `extension/manifest.json`.
 
+- **0.1.2** (December 15, 2026): keyboard characters only. Raised dots between short facts are now commas or semicolons, and the tick and cross next to Clear and Walk away are drawn icons, in the app and in Zolvy Check 0.4.1.
 - **0.1.1** (December 15, 2026): one figure for the money in a token's pools. The token page showed two amounts for the same thing (for LDR, $14.16K at the top and $25.51K in the answer) because they came from two different CoinGecko figures. The top strip, the Numbers section, the compare tool, the token card widget, the watchlist and pool alerts now all use the figure the checks judge, so a pool alert is checked against the same number it was set from. Short addresses are written with three dots (63SE...pump), the coin table's sort direction is drawn as an icon, and the keyboard list says Up and Down. The first GIF on the Browser extension page was recorded again on CoinGecko with the new Clear wording.
 - **0.1.0** (December 12 to 15, 2026): the first version and its updates, with Zolvy Check 0.4.0.
 

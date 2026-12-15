@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { Crown, Globe, GraduationCap, ListFilter, Moon, Pause, PieChart, Play, Rocket, Sprout, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -178,7 +179,7 @@ export function LaunchBoard({ initial }: { initial: Launchpad }) {
               <i className="block h-full rounded-full bg-caution transition-[width] duration-500" style={{ width: `${Math.min(100, king.graduation ?? 0)}%` }} />
             </span>
             <p className="mt-1.5 text-sm">
-              <span className="font-semibold">{(king.graduation ?? 0).toFixed(0)}%</span> of the curve · cap <span className="font-semibold">{usdCompact(king.marketCap)}</span> ·{" "}
+              <span className="font-semibold">{(king.graduation ?? 0).toFixed(0)}%</span> of the curve, cap <span className="font-semibold">{usdCompact(king.marketCap)}</span>,{" "}
               <span className="whitespace-nowrap">
                 <span className="text-up">{king.buysH1} buys</span> / <span className="text-down">{king.sellsH1} sells</span> this hour
               </span>
@@ -272,6 +273,7 @@ export function LaunchBoard({ initial }: { initial: Launchpad }) {
         {COLUMNS.map((c) => (
           <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`} className={`min-w-0 rounded-card bg-card ${tab === c.id ? "" : "hidden xl:block"}`}>
             <div className="px-4 pt-4 pb-2">
+              {/* avoid-ai-design-ignore: SD5 (the count of tokens in the column) */}
               <h2 id={`${c.id}-title`} className="flex items-center gap-2 font-semibold">
                 {ICON[c.id]}
                 {c.title}
@@ -291,6 +293,7 @@ export function LaunchBoard({ initial }: { initial: Launchpad }) {
 
       {data.quiet.length > 0 && (
         <section id="quiet" aria-labelledby="quiet-title" className="rounded-card bg-card px-4 py-4">
+          {/* avoid-ai-design-ignore: SD5 (the count of quiet tokens) */}
           <h2 id="quiet-title" className="flex items-center gap-2 font-semibold">
             <Moon aria-hidden="true" className="size-5 text-muted" />
             Graduated, then went quiet
@@ -308,7 +311,7 @@ export function LaunchBoard({ initial }: { initial: Launchpad }) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{r.symbol}</span>
                     <span className="block truncate text-[12px] text-muted">
-                      {age(r.createdAt, now) || "age unknown"} · traded {usdCompact(r.volume24h)}
+                      {age(r.createdAt, now) || "age unknown"}, traded {usdCompact(r.volume24h)}
                     </span>
                   </span>
                   <span className={`shrink-0 text-[12px] whitespace-nowrap ${TONE[direction(r.h24)]}`}>{percent(r.h24)}</span>
@@ -350,7 +353,7 @@ function Card({ row: r, column, index, now, fresh, moved, stamp }: { row: Launch
               {fresh && <span className="pop-in shrink-0 rounded-md bg-brand px-1.5 py-0.5 text-[11px] font-semibold text-white">New here</span>}
             </span>
             <span className="block truncate text-[12px] text-muted">
-              {old ? `${old} · ` : ""}cap {usdCompact(r.marketCap)} · vol {usdCompact(r.volume24h)}
+              {old ? `${old}, ` : ""}cap {usdCompact(r.marketCap)}, vol {usdCompact(r.volume24h)}
             </span>
           </span>
           <span className="shrink-0 text-right">
@@ -373,7 +376,7 @@ function Card({ row: r, column, index, now, fresh, moved, stamp }: { row: Launch
               <i className="block h-full bg-up" style={{ width: `${(r.buysH1 / trades) * 100}%` }} />
             </span>
             <span>
-              <span className="text-up">{r.buysH1} buys</span> / <span className="text-down">{r.sellsH1} sells</span> this hour · {r.buyersH1} buyers
+              <span className="text-up">{r.buysH1} buys</span> / <span className="text-down">{r.sellsH1} sells</span> this hour, {r.buyersH1} buyers
             </span>
           </>
         ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { Star } from "lucide-react";
 import type { NewsItem } from "@/lib/onchain";
 import { useWatchlist } from "./watchlist";
@@ -32,7 +33,7 @@ export function YourNews({ items }: { items: NewsItem[] }) {
               <a href={item.url} target="_blank" rel="noopener" className="block py-3">
                 <span className="block font-semibold">{item.title}</span>
                 <span className="mt-0.5 block text-[13px] text-muted">
-                  Mentions <span className="font-semibold uppercase text-text">{word}</span> · {item.source} · {item.postedAt.slice(0, 10)}
+                  Mentions <span className="font-semibold uppercase text-text">{word}</span>; {item.source}, {item.postedAt.slice(0, 10)}
                 </span>
               </a>
             </li>

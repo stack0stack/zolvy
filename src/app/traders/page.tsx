@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { BadgeCheck, ChartNoAxesColumn, Check, Flame, Hand, Radio, Trophy, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -225,7 +226,7 @@ async function Source() {
               <span className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate font-semibold">{r.symbol}</span>
                 <span className="shrink-0 whitespace-nowrap">
-                  <span className="font-semibold text-up">{signed(r.usd)}</span> <span className="text-muted">· {r.wallets} {r.wallets === 1 ? "wallet" : "wallets"}</span>
+                  <span className="font-semibold text-up">{signed(r.usd)}</span><span className="text-muted">, {r.wallets} {r.wallets === 1 ? "wallet" : "wallets"}</span>
                 </span>
               </span>
               <span aria-hidden="true" className="mt-1 block h-1.5 overflow-hidden rounded-full bg-raised">
@@ -259,7 +260,7 @@ async function WorthCopying() {
             <Link href={`/w/${t.wallet}`} className="min-w-0 flex-1">
               <span className={`block truncate font-semibold ${t.name ? "" : "font-mono text-[15px]"}`}>{t.name ?? shortAddress(t.wallet)}</span>
               <span className="block truncate text-[13px] text-muted">
-                Won on {t.wins} of today&apos;s tokens · <span className="text-up">{signed(t.realizedUsd)}</span> on them
+                Won on {t.wins} of today&apos;s tokens, <span className="text-up">{signed(t.realizedUsd)}</span> on them
               </span>
             </Link>
             <FollowButton address={t.wallet} name={t.name ?? undefined} small />
@@ -303,8 +304,8 @@ async function Buys() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{b.symbol}</span>
                 <span className="block truncate text-[13px] text-muted">
-                  {b.buyers.length} of {smart.watched.length} wallets · bought {usdCompact(b.boughtUsd)}
-                  {b.sellers > 0 ? ` · ${b.sellers} already sold` : ""}
+                  {b.buyers.length} of {smart.watched.length} wallets bought {usdCompact(b.boughtUsd)}
+                  {b.sellers > 0 ? `, ${b.sellers} already sold` : ""}
                 </span>
               </span>
             </Link>
@@ -353,7 +354,7 @@ async function Hot() {
               {t.busy && <span className="ml-2 rounded-md bg-raised px-1.5 py-0.5 text-[12px] text-muted">Trades like a bot</span>}
             </span>
             <span className="block truncate text-[13px] text-muted">
-              {usdCompact(t.volumeUsd)} in {t.trades} trades · {t.tokens.slice(0, 3).join(", ")}
+              {usdCompact(t.volumeUsd)} in {t.trades} trades: {t.tokens.slice(0, 3).join(", ")}
             </span>
           </Link>
           <FollowButton address={t.wallet} small />

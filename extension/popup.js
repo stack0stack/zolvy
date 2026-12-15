@@ -132,7 +132,7 @@ async function drawCheck() {
       const r = await api("check", { addresses: addresses.slice(0, 12) });
       if (!r.ok || !document.getElementById("here")) return;
       box.querySelector("ul").innerHTML = r.items
-        .map((it, i) => (it.found ? row({ address: addresses[i], symbol: it.symbol, image: it.image, sub: `${usd(it.price)} · <span class="${tone(it.change24h)}">${pct(it.change24h)}</span>` }, verdictTag(it.verdict)) : row({ address: addresses[i], sub: esc((UI.KIND[it.kind] || UI.KIND.unknown)[0]) }, "")))
+        .map((it, i) => (it.found ? row({ address: addresses[i], symbol: it.symbol, image: it.image, sub: `${usd(it.price)} <span class="${tone(it.change24h)}">${pct(it.change24h)}</span>` }, verdictTag(it.verdict)) : row({ address: addresses[i], sub: esc((UI.KIND[it.kind] || UI.KIND.unknown)[0]) }, "")))
         .join("");
     });
   }
@@ -160,7 +160,7 @@ async function drawWatch() {
       .map((w) => {
         const it = items?.find((i) => (i.query || i.address) === w.address);
         const alerts = [w.above != null ? `above ${fiat(w.above, w.cur || "USD")}` : "", w.below != null ? `below ${fiat(w.below, w.cur || "USD")}` : ""].filter(Boolean).join(", ");
-        const sub = it?.found ? `${usd(it.price)} · <span class="${tone(it.change24h)}">${pct(it.change24h)}</span>${alerts ? ` · ${esc(alerts)}` : ""}` : alerts ? esc(`Alert ${alerts}`) : "";
+        const sub = it?.found ? `${usd(it.price)} <span class="${tone(it.change24h)}">${pct(it.change24h)}</span>${alerts ? `, ${esc(alerts)}` : ""}` : alerts ? esc(`Alert ${alerts}`) : "";
         return row({ address: w.address, symbol: w.symbol, image: w.image, sub }, verdictTag(it?.found ? it.verdict : w.level ? { level: w.level, label: w.label, score: w.score } : null));
       })
       .join("")}</ul><p class="note">Alerts work while the browser is open. Tap a token to change its alerts.</p>`;
@@ -200,7 +200,7 @@ function paintTrend() {
   for (const b of document.querySelectorAll("[data-only]")) b.setAttribute("aria-pressed", String((b.dataset.only === "1") === only));
   const settled = trend.checked >= trend.rows.length;
   const shown = trend.rows.filter((x) => !only || trend.verdicts.get(x.address)?.level === "clear");
-  const list = shown.map((x) => row({ ...x, sub: `${usd(x.price)} · <span class="${tone(x.h24)}">${pct(x.h24)}</span> · ${money(x.liquidity)} in pools` }, verdictTag(trend.verdicts.get(x.address)))).join("");
+  const list = shown.map((x) => row({ ...x, sub: `${usd(x.price)} <span class="${tone(x.h24)}">${pct(x.h24)}</span>, ${money(x.liquidity)} in pools` }, verdictTag(trend.verdicts.get(x.address)))).join("");
   if (only && !shown.length) {
     box.innerHTML = settled ? `<p class="empty">None of the trending tokens got Clear right now.</p>` : `<span class="sk" style="height:44px"></span><span class="sk" style="height:44px"></span>`;
     return;

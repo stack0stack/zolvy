@@ -86,7 +86,7 @@ async function Holders({ coin, symbol }: { coin: (typeof COINS)[number]["id"]; s
               </span>
               <span className="mt-1 flex justify-between gap-3 text-[12px] text-muted">
                 <span>
-                  {usdCompact(c.valueUsd)} now{c.supplyPct != null ? ` · ${c.supplyPct.toFixed(c.supplyPct < 0.1 ? 3 : 2)}% of supply` : ""}
+                  {usdCompact(c.valueUsd)} now{c.supplyPct != null ? `, ${c.supplyPct.toFixed(c.supplyPct < 0.1 ? 3 : 2)}% of supply` : ""}
                 </span>
                 {gain != null && <span className={gain >= 0 ? "text-up" : "text-down"}>{gain >= 0 ? "+" : "−"}{Math.abs(gain).toFixed(0)}% on what it paid</span>}
               </span>

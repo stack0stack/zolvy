@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Ring } from "@/components/charts";
+import { Mark } from "@/components/risk";
 import { RadarView } from "@/components/tools";
 import { WatchButton } from "@/components/watchlist";
 import { direction, percent, usd, usdCompact } from "@/lib/format";
@@ -62,7 +63,7 @@ async function Trending() {
                 <span className={`shrink-0 text-sm font-bold ${VERDICT[r.verdict.level]}`}>{r.verdict.label}</span>
               </span>
               <span className="block truncate text-[13px] text-muted">
-                {usd(r.price)} <span className={TONE[direction(r.change24h)]}>{percent(r.change24h)}</span> · pools {usdCompact(r.liquidity)}
+                {usd(r.price)} <span className={TONE[direction(r.change24h)]}>{percent(r.change24h)}</span>, pools {usdCompact(r.liquidity)}
               </span>
             </Link>
             <WatchButton token={{ address: r.address, symbol: r.symbol, name: r.name, image: r.image }} />
@@ -71,7 +72,7 @@ async function Trending() {
             <ul className="mt-2 space-y-1 border-t border-line pt-2 text-sm">
               {r.flagged.map((c) => (
                 <li key={c.id} className="flex gap-2">
-                  <span aria-hidden="true" className={`font-bold ${c.status === "bad" ? "text-down" : "text-caution"}`}>{c.status === "bad" ? "✕" : "!"}</span>
+                  <span aria-hidden="true" className={`font-bold ${c.status === "bad" ? "text-down" : "text-caution"}`}><Mark status={c.status} /></span>
                   <span className="text-muted">
                     <span className="font-semibold text-text">{c.title}.</span> {c.text}
                   </span>

@@ -36,7 +36,7 @@ async function Feed() {
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{item.title}</span>
                 <span className="mt-1 block text-[13px] text-muted">
-                  {item.source} · <time dateTime={item.postedAt}>{item.postedAt.slice(0, 10)} {item.postedAt.slice(11, 16)} UTC</time>
+                  {item.source}, <time dateTime={item.postedAt}>{item.postedAt.slice(0, 10)} {item.postedAt.slice(11, 16)} UTC</time>
                 </span>
               </span>
               {item.image && (

@@ -1,5 +1,6 @@
 "use client";
 
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { ArrowUp, Check, Sparkles, Square, Wallet, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,13 +12,13 @@ import { PoweredBy } from "./powered-by";
 import { WalletAvatar } from "./wallet-avatar";
 import { useWallet } from "./wallet-provider";
 import { WatchButton } from "./watchlist";
+import { LEVEL_STATUS, Mark } from "./risk";
 
 type Step = { id: string; text: string; state: "working" | "done" | "failed" };
 type Reply = { steps: Step[]; cards: Card[]; text: string; error: string | null; status: "working" | "done" | "stopped" | "failed"; model: string | null };
 type Item = { id: number; question: string; reply: Reply };
 
 const TONE = { clear: "text-up", slow: "text-caution", walk: "text-down" } as const;
-const MARK = { clear: "✓", slow: "!", walk: "✕" } as const;
 
 /** Bold text inside a line: **like this**. Everything else is shown as plain text. */
 function inline(line: string) {
@@ -30,8 +31,9 @@ function AnswerText({ text }: { text: string }) {
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) continue;
-    const bullet = /^[-*•]\s+/.test(line);
-    const clean = line.replace(/^[-*•]\s+/, "").replace(/^#+\s*/, "");
+    // The model may start a list line with a dash, a star or a bullet; the line is shown without it.
+    const bullet = /^[-*\u2022]\s+/.test(line);
+    const clean = line.replace(/^[-*\u2022]\s+/, "").replace(/^#+\s*/, "");
     const last = blocks[blocks.length - 1];
     if (bullet && last?.kind === "ul") last.lines.push(clean);
     else blocks.push({ kind: bullet ? "ul" : "p", lines: [clean] });
@@ -71,8 +73,7 @@ function TokenAnswer({ card, buyUsd }: { card: TokenCardData; buyUsd: number }) 
         </span>
         <span className="shrink-0 text-right">
           <span className={`block font-bold ${TONE[v.level]}`}>
-            <span aria-hidden="true">{MARK[v.level]} </span>
-            {v.label}
+            <Mark status={LEVEL_STATUS[v.level]} /> {v.label}
           </span>
           <span className="block text-[12px] text-muted">Risk {v.score} of 100</span>
         </span>

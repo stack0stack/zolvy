@@ -486,7 +486,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
                       <span className="block truncate font-semibold">{entry.name}</span>
                       <span className="block truncate text-[12px] text-muted">
                         <span className="font-mono">{shortAddress(entry.address)}</span>
-                        {on && raw !== undefined && ` · holds ${units(raw, token.decimals)} ${token.symbol}`}
+                        {on && raw !== undefined && `, holds ${units(raw, token.decimals)} ${token.symbol}`}
                       </span>
                     </span>
                   </label>
@@ -682,7 +682,7 @@ function SwapForm({ token, solPrice, price, copy, startSide, startUnit, startAmo
 
       <button type="button" aria-expanded={showOptions} aria-controls="swap-options" onClick={() => setShowOptions((v) => !v)} className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-muted">
         <SlidersHorizontal aria-hidden="true" className="size-4" />
-        {side === "buy" ? "Pay with" : "Paid in"} {money} · slippage {slippage / 100}% · {PRIORITIES.find((p) => p.id === priority)?.label?.toLowerCase()} speed
+        {side === "buy" ? "Pay with" : "Paid in"} {money}, slippage {slippage / 100}%, {PRIORITIES.find((p) => p.id === priority)?.label?.toLowerCase()} speed
       </button>
       {showOptions && (
         <div id="swap-options" className="pop-in rounded-2xl bg-raised p-3 text-sm">

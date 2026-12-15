@@ -15,7 +15,7 @@ import { useFollows } from "./copy";
 import { DeviceData } from "./device-data";
 import { Prefs } from "./prefs";
 import { Sparkline } from "./charts";
-import { BAND_TONE } from "./risk";
+import { BAND_TONE, Mark } from "./risk";
 import { Logo, TokenInput, type Picked } from "./token-input";
 import { WalletAvatar } from "./wallet-avatar";
 import { useWallet } from "./wallet-provider";
@@ -127,7 +127,7 @@ const count = (v: number | null | undefined) => (v != null ? v.toLocaleString("e
 
 const ROWS: Row[] = [
   { label: "Check result", token: (i) => <span className={`font-semibold ${VERDICT_TONE[i.verdict.level]}`}>{i.verdict.label}</span> },
-  { label: "Risk score", token: (i) => <span className={BAND_TONE[i.verdict.band]}>{i.verdict.score} of 100 · {i.verdict.band}</span> },
+  { label: "Risk score", token: (i) => <span className={BAND_TONE[i.verdict.band]}>{i.verdict.score} of 100, {i.verdict.band.toLowerCase()}</span> },
   { label: "Rank by market cap", coin: (i) => (i.coin.rank ? `#${i.coin.rank}` : "No data") },
   { label: "Price", token: (i) => usd(i.token.price), coin: (i) => usd(i.coin.price) },
   { label: "24 hours", token: (i) => change(i.token.pool?.change.h24), coin: (i) => change(i.coin.h24) },
@@ -499,7 +499,7 @@ export function RadarView() {
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{item.symbol}</span>
                 <span className="block text-[13px] text-muted">
-                  {usd(item.price)} <span className={TONE[direction(item.change24h)]}>{percent(item.change24h)}</span> · {exitLevel(item.liquidity)?.label ?? "No pool data"}
+                  {usd(item.price)} <span className={TONE[direction(item.change24h)]}>{percent(item.change24h)}</span>, {(exitLevel(item.liquidity)?.label ?? "No pool data").toLowerCase()}
                 </span>
               </span>
               <span className={`shrink-0 text-right font-bold ${VERDICT_TONE[item.verdict.level]}`}>
@@ -513,7 +513,7 @@ export function RadarView() {
               <ul className="mt-2 space-y-1 text-sm">
                 {item.flagged.map((c) => (
                   <li key={c.id} className="flex gap-2">
-                    <span aria-hidden="true" className={c.status === "bad" ? "text-down" : "text-caution"}>{c.status === "bad" ? "✕" : "!"}</span>
+                    <span aria-hidden="true" className={c.status === "bad" ? "text-down" : "text-caution"}><Mark status={c.status} /></span>
                     <span>
                       <span className="font-semibold">{c.title}.</span> {c.text}
                     </span>

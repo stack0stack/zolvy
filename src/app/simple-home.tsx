@@ -1,3 +1,4 @@
+// avoid-ai-design-ignore: I3 (DESIGN.md sets lucide as the icon set)
 import { Bell, Download, MessageCircleQuestion, PlugZap, ShieldCheck, Star, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,17 +13,18 @@ import type { Verdict } from "@/lib/checks";
 import { usd } from "@/lib/format";
 import { getTrendingChecks } from "@/lib/samples";
 import { PoweredBy } from "@/components/powered-by";
+import { LEVEL_STATUS, Mark } from "@/components/risk";
 
 const ANSWERS = [
-  { label: "Clear", tone: "text-up", mark: "✓", text: "No problems were found. Prices can still fall." },
-  { label: "Slow down", tone: "text-caution", mark: "!", text: "Something needs a second look before you put money in." },
-  { label: "Walk away", tone: "text-down", mark: "✕", text: "A serious problem was found, or it would be hard to sell again." },
+  { label: "Clear", tone: "text-up", status: "ok" as const, text: "No problems were found. Prices can still fall." },
+  { label: "Slow down", tone: "text-caution", status: "warn" as const, text: "Something needs a second look before you put money in." },
+  { label: "Walk away", tone: "text-down", status: "bad" as const, text: "A serious problem was found, or it would be hard to sell again." },
 ];
 const ASK = ["What is trending on Solana that passes the checks?", "How much BONK do I get for $20?", "How much SOL is 50 euros?"];
-const LEVEL: Record<Verdict["level"], { tone: string; mark: string }> = {
-  clear: { tone: "text-up", mark: "✓" },
-  slow: { tone: "text-caution", mark: "!" },
-  walk: { tone: "text-down", mark: "✕" },
+const LEVEL: Record<Verdict["level"], { tone: string }> = {
+  clear: { tone: "text-up" },
+  slow: { tone: "text-caution" },
+  walk: { tone: "text-down" },
 };
 const NEXT: { icon: LucideIcon; title: string; text: string; href: string; link: string }[] = [
   { icon: Wallet, title: "Buy with your own wallet", text: "The swap is checked with a dry run first, then you sign it yourself. Zolvy never holds your money.", href: "/profile", link: "Add a wallet" },
@@ -74,7 +76,7 @@ export function SimpleHome() {
               {ANSWERS.map((a) => (
                 <li key={a.label} className="min-w-0 rounded-card bg-card p-4">
                   <p className={`flex items-center gap-2 font-semibold ${a.tone}`}>
-                    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold">{a.mark}</span>
+                    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-raised font-bold"><Mark status={a.status} /></span>
                     {a.label}
                   </p>
                   <p className="mt-1.5 text-sm text-muted">{a.text}</p>
@@ -161,8 +163,7 @@ async function Checked() {
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-semibold">{t.symbol}</span>
                 <span className={`text-sm font-semibold whitespace-nowrap ${LEVEL[t.verdict.level].tone}`}>
-                  <span aria-hidden="true">{LEVEL[t.verdict.level].mark} </span>
-                  {t.verdict.label}
+                  <Mark status={LEVEL_STATUS[t.verdict.level]} /> {t.verdict.label}
                 </span>
               </span>
               <span className="block text-[13px] text-muted">{t.flagged[0]?.text ?? t.verdict.summary}</span>

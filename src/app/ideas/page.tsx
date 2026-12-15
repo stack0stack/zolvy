@@ -37,6 +37,7 @@ async function Ideas() {
     <div className="gap-4 md:columns-2 xl:columns-3">
       {ideas.map((idea) => (
         <section key={idea.id} aria-labelledby={`idea-${idea.id}`} className="mb-4 break-inside-avoid rounded-card bg-card px-5 py-4">
+          {/* avoid-ai-design-ignore: SD5 (the count of tokens that pass the rule) */}
           <h2 id={`idea-${idea.id}`} className="flex items-center justify-between gap-2 font-semibold">
             {idea.title}
             <span className="rounded-full bg-raised px-2 py-0.5 text-[13px]">{idea.rows.length}</span>
@@ -58,7 +59,7 @@ async function Ideas() {
                     <span className="block text-[13px]">{r.why}</span>
                     <span className="block text-[13px] text-muted">
                       Pool money {usdCompact(r.liquidity)}
-                      {exit ? ` · ${exit.label}` : ""}
+                      {exit ? `, ${exit.label.toLowerCase()}` : ""}
                     </span>
                   </Link>
                 </li>

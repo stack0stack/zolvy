@@ -70,7 +70,7 @@ async function Trader({ params }: { params: Props["params"] }) {
               big: signed(report.realizedUsd),
               tone: report.realizedUsd > 0 ? "up" : report.realizedUsd < 0 ? "down" : "flat",
               lines: [
-                report.winRate != null ? `Winning tokens ${Math.round(report.winRate)}% · holds ${usdCompact(report.valueUsd)}` : `Holds ${usdCompact(report.valueUsd)}`,
+                report.winRate != null ? `Winning tokens ${Math.round(report.winRate)}%, holds ${usdCompact(report.valueUsd)}` : `Holds ${usdCompact(report.valueUsd)}`,
               ],
             }}
           />

@@ -101,7 +101,7 @@ export function TraderRow({ trader: t, rank }: { trader: MemeTrader; rank?: numb
               )}
             </span>
             <span className="block truncate text-[13px] text-muted">
-              {t.name ? `${shortAddress(t.wallet)} · ` : ""}won on {t.wins} of {t.tokens.length} · {t.trades.toLocaleString("en-US")} trades · put in {usdCompact(t.boughtUsd)}
+              {t.name ? `${shortAddress(t.wallet)}; ` : ""}won on {t.wins} of {t.tokens.length}; {t.trades.toLocaleString("en-US")} trades; put in {usdCompact(t.boughtUsd)}
             </span>
           </Link>
           <span className={`shrink-0 pt-0.5 font-display font-bold tracking-tight ${t.realizedUsd > 0 ? "text-up" : t.realizedUsd < 0 ? "text-down" : ""}`}>{signed(t.realizedUsd)}</span>

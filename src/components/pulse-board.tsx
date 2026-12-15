@@ -321,7 +321,7 @@ export function PulseBoard({ initial = "new", limit }: { initial?: BoardKind; li
                           <span className="min-w-0">
                             <span className="block max-w-[92px] truncate font-semibold sm:max-w-[150px]">{r.symbol}</span>
                             <span className="block max-w-[92px] truncate text-[12px] text-muted sm:max-w-[150px]">
-                              {now ? age(r.createdAt, now) : "..."} old{exit ? ` · ${exit.label}` : ""}
+                              {now ? age(r.createdAt, now) : "..."} old{exit ? `, ${exit.label.toLowerCase()}` : ""}
                             </span>
                           </span>
                         </Link>
