@@ -14,9 +14,9 @@ import { StillTrying, useLoad } from "./use-load";
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`;
-/** The same figure in as few characters as it takes, for a day square on a phone: +343, −2.8K, +1.1M. */
-const tiny = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toLocaleString("en-US", { notation: "compact", maximumFractionDigits: Math.abs(v) >= 1000 ? 1 : 0 })}`;
+const signed = (v: number) => `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`;
+/** The same figure in as few characters as it takes, for a day square on a phone: +343, -2.8K, +1.1M. */
+const tiny = (v: number) => `${v >= 0 ? "+" : "-"}${Math.abs(v).toLocaleString("en-US", { notation: "compact", maximumFractionDigits: Math.abs(v) >= 1000 ? 1 : 0 })}`;
 const toneOf = (v: number) => (v > 0 ? "up" : v < 0 ? "down" : "flat") as "up" | "down" | "flat";
 const TEXT = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
 const monthName = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });

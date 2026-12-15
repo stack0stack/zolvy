@@ -21,8 +21,8 @@ export function useLocalMoney() {
   const fmt = useCallback(
     (value: number | null | undefined) => {
       if (value == null || !Number.isFinite(value)) return "No price";
-      if (cur === "USD" || per == null) return usd(value).replace("-", "\u2212");
-      return money(value * per, cur).replace("-", "\u2212");
+      if (cur === "USD" || per == null) return usd(value).replace("-", "-");
+      return money(value * per, cur).replace("-", "-");
     },
     [cur, per],
   );

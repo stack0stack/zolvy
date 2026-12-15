@@ -66,7 +66,7 @@ async function drawYou() {
   const cur = m.ok && m.cur && m.per ? m.cur : "USD";
   const per = cur === "USD" ? 1 : m.per;
   const change = dg.valueUsd != null && dg.weekAgoUsd ? dg.valueUsd - dg.weekAgoUsd : null;
-  const changeText = change == null ? "" : `${change >= 0 ? "+" : "\u2212"}${fiat(Math.abs(change) * per, cur)} (${pct((change / dg.weekAgoUsd) * 100)}) in 7 days`;
+  const changeText = change == null ? "" : `${change >= 0 ? "+" : "-"}${fiat(Math.abs(change) * per, cur)} (${pct((change / dg.weekAgoUsd) * 100)}) in 7 days`;
   const trades = dg.week ? dg.week.buys + dg.week.sells : 0;
   const perm = p.ok && p.found ? p.found.rows.length : null;
   box.innerHTML = `<div class="box">

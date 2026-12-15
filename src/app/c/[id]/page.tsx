@@ -164,7 +164,7 @@ async function Markets({ id }: { id: string }) {
               </span>
             </div>
             <div className="mt-1 flex justify-between gap-2 text-[12px]">
-              <span className="text-down">−2% {usdCompact(r.depthDown)}</span>
+              <span className="text-down">-2% {usdCompact(r.depthDown)}</span>
               <span className="text-up">+2% {usdCompact(r.depthUp)}</span>
             </div>
             <p className="text-[12px] text-muted">

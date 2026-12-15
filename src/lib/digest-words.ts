@@ -1,6 +1,6 @@
 import type { Digest } from "./digest";
 
-const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}%`;
+const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(1)}%`;
 
 /** The week in plain sentences, worked out from the numbers. No model writes them, so they never say more than the data. */
 export function digestWords(d: Digest, fmt: (usd: number) => string): string[] {

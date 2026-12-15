@@ -394,7 +394,7 @@ async function TokenView({ params }: { params: Props["params"] }) {
 async function WinnersList({ address, symbol }: { address: string; symbol: string }) {
   const data = await getTokenWinners(address).catch(() => null);
   if (!data) return null;
-  const signed = (v: number) => `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`;
+  const signed = (v: number) => `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`;
   return (
     <section id="winners" aria-labelledby="winners-title" className="rounded-card bg-card px-5 py-4">
       <h2 id="winners-title" className="font-semibold">Who made money on {symbol}</h2>

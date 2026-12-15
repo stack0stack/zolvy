@@ -30,7 +30,7 @@ export default function Page({ params }: Props) {
 }
 
 const TONE = { up: "text-up", down: "text-down", flat: "text-muted" } as const;
-const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`);
+const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`);
 const tone = (v: number | null) => (v == null || v === 0 ? "" : v > 0 ? "text-up" : "text-down");
 
 async function Trader({ params }: { params: Props["params"] }) {

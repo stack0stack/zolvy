@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, { params }: Context) {
     const change = token.pool?.change.h24 ?? null;
     const dir = change == null || Math.abs(change) < 0.005 ? "flat" : change > 0 ? "up" : "down";
     const arrow = dir === "flat" ? "" : `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${dir === "up" ? "M6 2l4 6H2z" : "M6 10L2 4h8z"}" fill="currentColor"/></svg>`;
-    const pct = change == null ? "No 24h move" : `${change > 0 ? "+" : change < 0 ? "\u2212" : ""}${Math.abs(change).toFixed(2)}% 24h`;
+    const pct = change == null ? "No 24h move" : `${change > 0 ? "+" : change < 0 ? "-" : ""}${Math.abs(change).toFixed(2)}% 24h`;
     const tone = verdict.level === "clear" ? "up" : verdict.level === "slow" ? "caution" : "down";
     const exit = exitLevel(sellable(token));
     const logo = token.image ? `<img src="${esc(token.image)}" alt="" width="36" height="36">` : `<span class="letter">${esc(token.symbol.slice(0, 1))}</span>`;

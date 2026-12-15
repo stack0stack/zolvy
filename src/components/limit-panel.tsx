@@ -176,7 +176,7 @@ export function LimitPanel({ token, price }: { token: Token; price: number | nul
             <div className="mt-2 flex gap-1.5">
               {steps.map((s) => (
                 <button key={s} type="button" onClick={() => setTarget(String(Number((price * s).toPrecision(4))))} className="press min-h-9 flex-1 rounded-full bg-raised text-[13px] font-semibold">
-                  {s >= 2 ? `${s}x` : `${s > 1 ? "+" : "−"}${Math.round(Math.abs(s - 1) * 100)}%`}
+                  {s >= 2 ? `${s}x` : `${s > 1 ? "+" : "-"}${Math.round(Math.abs(s - 1) * 100)}%`}
                 </button>
               ))}
             </div>

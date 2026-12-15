@@ -23,7 +23,7 @@ type Sort = (typeof SORTS)[number]["id"];
 const STEP = 15;
 const FIRST = 20;
 
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`;
+const signed = (v: number) => `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`;
 
 /** The ranked list of memecoin traders, with a choice of who to include and what to rank by. */
 export function TraderBoard({ board }: { board: MemeBoard }) {

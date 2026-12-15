@@ -65,7 +65,7 @@ export function SavePlan() {
   const name = SAVE_COINS.find((c) => c.id === coin)?.label ?? coin;
   const gain = plan ? plan.worth - plan.invested : 0;
   const pct = plan && plan.invested > 0 ? (gain / plan.invested) * 100 : 0;
-  const m = (v: number) => money(v, cur).replace("-", "−");
+  const m = (v: number) => money(v, cur).replace("-", "-");
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
@@ -119,7 +119,7 @@ export function SavePlan() {
             </h2>
             <p className="mt-1 font-display text-[40px] leading-tight font-bold tabular-nums">{m(plan.worth)}</p>
             <p className={`font-semibold tabular-nums ${gain > 0 ? "text-up" : gain < 0 ? "text-down" : "text-muted"}`}>
-              {gain >= 0 ? "+" : "−"}{m(Math.abs(gain)).replace("−", "")} ({gain >= 0 ? "+" : "−"}{Math.abs(pct).toFixed(1)}%) on {m(plan.invested)} put in
+              {gain >= 0 ? "+" : "-"}{m(Math.abs(gain)).replace("-", "")} ({gain >= 0 ? "+" : "-"}{Math.abs(pct).toFixed(1)}%) on {m(plan.invested)} put in
             </p>
             <PlanChart path={plan.path} cur={cur} />
             <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">

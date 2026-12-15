@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Trader vs trader: two Solana wallets
 
 type Props = PageProps<"/versus">;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`);
+const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`);
 const span = (minutes: number | null) => (minutes == null ? "No data" : minutes < 1 ? "Under a minute" : minutes < 90 ? `${Math.round(minutes)} minutes` : minutes < 2880 ? `${Math.round(minutes / 60)} hours` : `${Math.round(minutes / 1440)} days`);
 
 export default function Page({ searchParams }: Props) {

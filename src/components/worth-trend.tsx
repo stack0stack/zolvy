@@ -68,7 +68,7 @@ export function WorthTrend({ addresses }: { addresses: string[] }) {
             <span className="text-muted">
               {first.day}: <span className="font-semibold text-text">{usd(first.total)}</span>
             </span>
-            {moved != null && <span className={moved > 0 ? "font-semibold text-up" : moved < 0 ? "font-semibold text-down" : "text-muted"}>{moved >= 0 ? "+" : "−"}{Math.abs(moved).toFixed(1)}% over {list.length} recorded days</span>}
+            {moved != null && <span className={moved > 0 ? "font-semibold text-up" : moved < 0 ? "font-semibold text-down" : "text-muted"}>{moved >= 0 ? "+" : "-"}{Math.abs(moved).toFixed(1)}% over {list.length} recorded days</span>}
             <span className="text-muted">
               {last.day}: <span className="font-semibold text-text">{usd(last.total)}</span>
             </span>

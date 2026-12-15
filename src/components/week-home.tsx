@@ -40,8 +40,8 @@ function Change({ d, fmt }: { d: Digest; fmt: (v: number) => string }) {
   return (
     <p className={`flex items-center gap-1.5 font-semibold tabular-nums ${tone}`}>
       {change >= 0 ? <TrendingUp aria-hidden="true" className="size-4" /> : <TrendingDown aria-hidden="true" className="size-4" />}
-      {change >= 0 ? "+" : "−"}
-      {fmt(Math.abs(change)).replace("−", "")} ({pct >= 0 ? "+" : "−"}
+      {change >= 0 ? "+" : "-"}
+      {fmt(Math.abs(change)).replace("-", "")} ({pct >= 0 ? "+" : "-"}
       {Math.abs(pct).toFixed(1)}%) in 7 days
     </p>
   );

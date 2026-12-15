@@ -15,7 +15,7 @@ import { useWallet } from "./wallet-provider";
 import { useDigestSeen } from "./week-home";
 
 const BTN = "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-raised px-4 font-semibold whitespace-nowrap";
-const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}%`;
+const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(1)}%`;
 const day = (s: number) => new Date(s * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** A calendar file with a weekly event that opens this digest, so the reminder lives in the reader's own calendar. */
@@ -107,7 +107,7 @@ export function WeeklyDigest({ initial }: { initial?: string }) {
             {change != null && d.weekAgoUsd ? (
               <p className={`mt-1 flex items-center gap-1.5 font-semibold tabular-nums ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted"}`}>
                 {change >= 0 ? <TrendingUp aria-hidden="true" className="size-4" /> : <TrendingDown aria-hidden="true" className="size-4" />}
-                {change >= 0 ? "+" : "−"}
+                {change >= 0 ? "+" : "-"}
                 {money.fmt(Math.abs(change))} ({pct((change / d.weekAgoUsd) * 100)}) in 7 days
               </p>
             ) : null}
@@ -151,7 +151,7 @@ export function WeeklyDigest({ initial }: { initial?: string }) {
                           <span className="block text-[13px] text-muted tabular-nums">{money.fmt(h.valueUsd)} now</span>
                         </Link>
                         <span className={`shrink-0 text-right font-semibold tabular-nums ${delta == null ? "text-muted" : delta > 0 ? "text-up" : delta < 0 ? "text-down" : "text-muted"}`}>
-                          {delta == null ? "No price a week ago" : `${delta >= 0 ? "+" : "−"}${money.fmt(Math.abs(delta))}`}
+                          {delta == null ? "No price a week ago" : `${delta >= 0 ? "+" : "-"}${money.fmt(Math.abs(delta))}`}
                           {h.changePct != null && <span className="block text-[13px] font-normal">{pct(h.changePct)}</span>}
                         </span>
                       </li>

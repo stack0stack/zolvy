@@ -49,7 +49,7 @@ export function TaxReport({ initial }: { initial?: string }) {
   }, [d, method, year]);
 
   const sym = (mint: string) => d?.symbols[mint] ?? shortAddress(mint);
-  const m = (v: number | null) => (v == null ? "Not known" : money(v, cur).replace("-", "−"));
+  const m = (v: number | null) => (v == null ? "Not known" : money(v, cur).replace("-", "-"));
 
   function gainsCsv() {
     if (!d || !report) return;

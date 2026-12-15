@@ -651,7 +651,7 @@ function History({ address }: { address: string }) {
   );
 }
 
-const moneySigned = (v: number) => `${v >= 0 ? "+" : "−"}${usd(Math.abs(v))}`;
+const moneySigned = (v: number) => `${v >= 0 ? "+" : "-"}${usd(Math.abs(v))}`;
 const moneyTone = (v: number | null) => (v == null || v === 0 ? "text-muted" : v > 0 ? "text-up" : "text-down");
 
 /** Profit and loss per token for one wallet. */

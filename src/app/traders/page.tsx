@@ -30,7 +30,7 @@ const SECTIONS = [
   { id: "hot", label: "Hot right now" },
   { id: "careful", label: "Before you copy" },
 ];
-const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`);
+const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`);
 
 export default function Page() {
   return (

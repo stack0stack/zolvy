@@ -128,7 +128,7 @@ export function Remit() {
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     {money(r.rates[c.code]!, c.code)}
-                    <span className={`ml-2 ${tone}`}>{ch == null ? "" : `${ch > 0 ? "+" : ch < 0 ? "−" : ""}${Math.abs(ch).toFixed(2)}%`}</span>
+                    <span className={`ml-2 ${tone}`}>{ch == null ? "" : `${ch > 0 ? "+" : ch < 0 ? "-" : ""}${Math.abs(ch).toFixed(2)}%`}</span>
                   </span>
                 </li>
               );

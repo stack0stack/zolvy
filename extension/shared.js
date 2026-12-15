@@ -81,7 +81,7 @@
   function usd(v) {
     if (!fin(v)) return "No data";
     const n = Number(v);
-    const sign = n < 0 ? "−" : "";
+    const sign = n < 0 ? "-" : "";
     const a = Math.abs(n);
     if (a === 0) return "$0";
     if (a >= 1000) return `${sign}$${a.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -96,7 +96,7 @@
   function money(v) {
     if (!fin(v)) return "No data";
     const n = Number(v);
-    const sign = n < 0 ? "−" : "";
+    const sign = n < 0 ? "-" : "";
     const a = Math.abs(n);
     if (a >= 1e9) return `${sign}$${(a / 1e9).toFixed(2)}B`;
     if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
@@ -119,7 +119,7 @@
     }
   }
   const signed = (v) => (!fin(v) ? "No data" : Number(v) > 0 ? `+${money(v)}` : money(v));
-  const pct = (v, d = 1) => (!fin(v) ? "No data" : `${Number(v) > 0 ? "+" : Number(v) < 0 ? "−" : ""}${Math.abs(Number(v)).toFixed(d)}%`);
+  const pct = (v, d = 1) => (!fin(v) ? "No data" : `${Number(v) > 0 ? "+" : Number(v) < 0 ? "-" : ""}${Math.abs(Number(v)).toFixed(d)}%`);
   const tone = (v) => (!fin(v) ? "" : Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "");
   const count = (v) => (!fin(v) ? "No data" : Number(v).toLocaleString("en-US"));
   const amount = (v) => (!fin(v) ? "No data" : Number(v) >= 1000 ? Math.round(Number(v)).toLocaleString("en-US") : Number(v).toLocaleString("en-US", { maximumFractionDigits: 4 }));
@@ -923,7 +923,7 @@
         <div class="pills">${[["+10%", 1.1], ["+25%", 1.25], ["+50%", 1.5], ["×2", 2]].map(([n, f]) => `<button class="pp" type="button" data-set="zab" data-f="${f}">${n}</button>`).join("")}</div>
         <label class="lab" for="zbe">When the price goes below${c !== "USD" ? `, in ${c}` : ""}</label>
         <div class="row"><input class="in" id="zbe" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(fiat(price, c))}" value="${same && fin(w.below) ? esc(w.below) : ""}"></div>
-        <div class="pills">${[["−10%", 0.9], ["−25%", 0.75], ["−50%", 0.5]].map(([n, f]) => `<button class="pp" type="button" data-set="zbe" data-f="${f}">${n}</button>`).join("")}</div>
+        <div class="pills">${[["-10%", 0.9], ["-25%", 0.75], ["-50%", 0.5]].map(([n, f]) => `<button class="pp" type="button" data-set="zbe" data-f="${f}">${n}</button>`).join("")}</div>
         <div class="sw" style="margin-top:8px"><span id="zchg">When the answer changes, for example from Clear to Slow down</span><button class="switch" type="button" role="switch" aria-labelledby="zchg" aria-checked="${s.watch ? w.changes !== false : true}" data-act="changes"><i></i></button></div>
         <div class="acts"><button class="btn main" type="button" data-act="alert">Save alerts</button>${s.watch && (fin(w.above) || fin(w.below)) ? `<button class="btn alt" type="button" data-act="clear-alerts">Remove price alerts</button>` : ""}</div>
         <p class="note" data-alert-note>${c !== "USD" ? `Prices in ${c} at CoinGecko's rate, checked every minute. Change the money in Settings.` : ""}</p>

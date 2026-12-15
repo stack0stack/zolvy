@@ -14,7 +14,7 @@ export function usd(value: number | null | undefined): string {
   const zeros = Math.max(0, -Math.floor(Math.log10(abs)) - 1);
   const digits = Math.round(abs * 10 ** (zeros + 4)).toString().padStart(4, "0").slice(0, 4);
   const sub = String(zeros).split("").map((d) => SUB[Number(d)]).join("");
-  return `${value < 0 ? "−" : ""}$0.0${sub}${digits}`;
+  return `${value < 0 ? "-" : ""}$0.0${sub}${digits}`;
 }
 
 /** Compact USD for summaries: $1.24M */
@@ -30,14 +30,14 @@ export function direction(pct: number | null | undefined): Direction {
   return pct > 0 ? "up" : "down";
 }
 
-/** Signed percent with a real minus and an arrow: ▲ +2.14% / ▼ −0.83% */
+/** Signed percent with a plain sign: +2.14% / -0.83%. The colour shows the direction; no triangle glyphs. */
 export function percent(pct: number | null | undefined): string {
   if (pct == null || !Number.isFinite(pct)) return "No data";
   const d = direction(pct);
   const abs = Math.abs(pct);
   const body = abs >= 1000 ? abs.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 }) : abs.toFixed(2);
   if (d === "flat") return "0.00%";
-  return d === "up" ? `▲ +${body}%` : `▼ −${body}%`;
+  return d === "up" ? `+${body}%` : `-${body}%`;
 }
 
 export function shortAddress(address: string): string {

@@ -119,7 +119,7 @@ export function AlertButton({ address, symbol, price, liquidity }: { address: st
             <div className="mt-2 flex gap-1.5">
               {steps.map((s) => (
                 <button key={s} type="button" onClick={() => setText(String(Number((base * s).toPrecision(4))))} className="press min-h-9 flex-1 rounded-full bg-raised text-[13px] font-semibold">
-                  {s === 2 ? "2x" : `${s > 1 ? "+" : "−"}${Math.round(Math.abs(s - 1) * 100)}%`}
+                  {s === 2 ? "2x" : `${s > 1 ? "+" : "-"}${Math.round(Math.abs(s - 1) * 100)}%`}
                 </button>
               ))}
             </div>

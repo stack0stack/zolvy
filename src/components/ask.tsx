@@ -106,7 +106,7 @@ function TokenAnswer({ card, buyUsd }: { card: TokenCardData; buyUsd: number }) 
 }
 
 function WalletAnswer({ card }: { card: WalletCardData }) {
-  const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "−"}${usdCompact(Math.abs(v))}`);
+  const signed = (v: number | null) => (v == null ? "No data" : `${v >= 0 ? "+" : "-"}${usdCompact(Math.abs(v))}`);
   const tone = (v: number | null) => (v == null || v === 0 ? "" : v > 0 ? "text-up" : "text-down");
   return (
     <div className="anim-in rounded-xl border border-line p-3">
