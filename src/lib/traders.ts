@@ -53,7 +53,7 @@ export async function getWalletTrades(address: string): Promise<WalletTrade[]> {
     });
   const mints = [...new Set(rows.map((r) => r.token))].slice(0, 30);
   const cards = mints.length ? await getTokenCards(mints).catch(() => ({}) as Awaited<ReturnType<typeof getTokenCards>>) : {};
-  return rows.map((r) => ({ ...r, symbol: cards[r.token]?.symbol ?? (r.token === SOL_MINT ? "SOL" : "Unknown"), image: cards[r.token]?.image ?? null, priceNow: cards[r.token]?.price ?? null }));
+  return rows.map((r) => ({ ...r, symbol: plain(cards[r.token]?.symbol ?? (r.token === SOL_MINT ? "SOL" : "Unknown")), image: cards[r.token]?.image ?? null, priceNow: cards[r.token]?.price ?? null }));
 }
 
 export type WalletReport = {
@@ -119,19 +119,19 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
     empty: balances.length === 0 && stats.length === 0,
     winRate: sold.length >= 5 ? (sold.filter((s) => (num(s.realized_pnl_usd) ?? 0) > 0).length / sold.length) * 100 : null,
     hardToSellPct: total > 0 ? (thin / total) * 100 : null,
-    holdings: balances.slice(0, 8).map((b) => ({ address: b.address, symbol: b.symbol, valueUsd: num(b.value_usd), change24h: num(b.h24_price_change_percentage) })),
+    holdings: balances.slice(0, 8).map((b) => ({ address: b.address, symbol: plain(b.symbol), valueUsd: num(b.value_usd), change24h: num(b.h24_price_change_percentage) })),
     held: balances
-      .map((b) => ({ address: b.address, symbol: b.symbol, valueUsd: num(b.value_usd) ?? 0 }))
+      .map((b) => ({ address: b.address, symbol: plain(b.symbol), valueUsd: num(b.value_usd) ?? 0 }))
       .filter((b) => b.valueUsd >= 1 && !MONEY.has(b.address))
       .sort((a, b) => b.valueUsd - a.valueUsd)
       .slice(0, 40),
     best: stats
-      .map((s) => ({ address: s.address, symbol: s.symbol, realizedUsd: num(s.realized_pnl_usd) ?? 0 }))
+      .map((s) => ({ address: s.address, symbol: plain(s.symbol), realizedUsd: num(s.realized_pnl_usd) ?? 0 }))
       .sort((a, b) => b.realizedUsd - a.realizedUsd)
       .slice(0, 5),
     tokens: stats
       .map((t) => ({
-        address: t.address, symbol: t.symbol, realizedUsd: num(t.realized_pnl_usd) ?? 0, unrealizedUsd: num(t.unrealized_pnl_usd),
+        address: t.address, symbol: plain(t.symbol), realizedUsd: num(t.realized_pnl_usd) ?? 0, unrealizedUsd: num(t.unrealized_pnl_usd),
         boughtUsd: num(t.total_buy_usd), soldUsd: num(t.total_sell_usd),
       }))
       .sort((a, b) => Math.abs(b.realizedUsd + (b.unrealizedUsd ?? 0)) - Math.abs(a.realizedUsd + (a.unrealizedUsd ?? 0)))
@@ -142,7 +142,7 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
         const value = num(b.value_usd) ?? 0;
         const open = num(stats.find((s) => s.address === b.address)?.unrealized_pnl_usd);
         const cost = open != null ? value - open : null;
-        return { address: b.address, symbol: b.symbol, valueUsd: value, multiple: cost != null && cost > 1 ? value / cost : 0 };
+        return { address: b.address, symbol: plain(b.symbol), valueUsd: value, multiple: cost != null && cost > 1 ? value / cost : 0 };
       })
       .filter((b) => b.multiple >= 2 && b.valueUsd >= 5 && !MONEY.has(b.address))
       .sort((a, b) => b.multiple - a.multiple)
@@ -165,7 +165,7 @@ async function trendingTrades(): Promise<PoolTrades[]> {
     rowsOf<Pool>(data).slice(0, 6).map(async (p) => {
       const token = tokens.get(p.relationships?.base_token?.data?.id);
       const trades = await cg<{ data: RawTrade[] }>(`${NET}/pools/${p.attributes.address}/trades`).then((d) => rowsOf<RawTrade>(d)).catch(() => [] as RawTrade[]);
-      return { token: token?.address ?? "", symbol: token?.symbol ?? "Unknown", image: token?.image_url?.startsWith("http") ? token.image_url : null, trades };
+      return { token: token?.address ?? "", symbol: plain(token?.symbol ?? "Unknown"), image: token?.image_url?.startsWith("http") ? token.image_url : null, trades };
     }),
   );
 }
@@ -665,7 +665,7 @@ export async function getMemeTraders(): Promise<MemeBoard> {
   const everyone = [...byWallet.values()].map((t) => ({ ...t, tokens: t.tokens.sort((a, b) => b.realizedUsd - a.realizedUsd).slice(0, 5) }));
   const ranked = everyone.filter((t) => t.realizedUsd > 0).sort((a, b) => b.realizedUsd - a.realizedUsd);
   return {
-    tokens: tokens.map((t) => ({ address: t.address, symbol: t.symbol, image: t.image })),
+    tokens: tokens.map((t) => ({ address: t.address, symbol: plain(t.symbol), image: t.image })),
     rows,
     wallets: everyone.length,
     handCount: everyone.filter((t) => t.byHand).length,

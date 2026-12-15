@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { cg, num } from "./coingecko";
+import { cg, num, plain } from "./coingecko";
 import { associatedTokenAddress, buildTokenTransfer, toBase64 } from "./keys";
 import { steadyFetch } from "./net";
 import { CURRENCY_CODES, judgePay, TOKEN_PROGRAM, USDC_MINT, usdcRaw, type CurrencyCode, type PayCheck, type PayLink } from "./pay";
@@ -59,7 +59,7 @@ async function tokenInfo(token: string): Promise<TokenInfo | null> {
   const data = await cg<Raw>(`/onchain/networks/solana/tokens/${token}`).catch(() => null);
   const a = data?.data?.attributes;
   if (!a || typeof a.decimals !== "number") return null;
-  return { symbol: a.symbol ?? "token", decimals: a.decimals, price: num(a.price_usd), liquidity: num(a.total_reserve_in_usd) };
+  return { symbol: plain(a.symbol ?? "token"), decimals: a.decimals, price: num(a.price_usd), liquidity: num(a.total_reserve_in_usd) };
 }
 
 export type PayQuote = {

@@ -332,7 +332,7 @@ export async function getTokenCards(addresses: string[]): Promise<Record<string,
   type Raw = { attributes: { address: string; symbol: string; name: string; image_url: string | null; price_usd: string | null } };
   const data = await cg<{ data: Raw[] }>(`${NET}/tokens/multi/${addresses.slice(0, 30).join(",")}`);
   return Object.fromEntries(
-    rowsOf<Raw>(data).map((t) => [t.attributes.address, { symbol: t.attributes.symbol, name: t.attributes.name, image: img(t.attributes.image_url), price: num(t.attributes.price_usd) }]),
+    rowsOf<Raw>(data).map((t) => [t.attributes.address, { symbol: plain(t.attributes.symbol), name: plain(t.attributes.name), image: img(t.attributes.image_url), price: num(t.attributes.price_usd) }]),
   );
 }
 
