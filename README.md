@@ -48,15 +48,15 @@ The answer comes three ways: the **app**, **Ask Zolvy** (ask in your own words; 
 
 The narration is a synthesized voice. Music: "Futuristic View" by SergePavkinMusic, [Pixabay Content License](https://pixabay.com/music/corporate-futuristic-view-198436/).
 
-![Home in the simple view: one box to check a token, and live examples of the answer](docs/screens/home.png)
+![Home in the simple view: one box to check a token, what Clear, Slow down and Walk away mean, and the tokens trading most today with their answers](docs/screens/home.png)
 
 ## See it
 
 | A token that gets a warning | Ask Zolvy, in plain words |
 | --- | --- |
-| ![The token page: the answer Slow down with its risk score, the chart and the checks](docs/screens/token-check.png) | ![Ask Zolvy shows the step it took, a short answer and the token's card with Buy and Watch](docs/screens/ask.png) |
-| **Zolvy Check on a real CoinGecko page** | **The extension's own page** |
-| ![On CoinGecko, the Zolvy button next to dogwifhat and its panel open on the Check tab](docs/screens/extension.png) | ![The Extension page: Download Zolvy Check, with a GIF of the button and its panel](docs/screens/extension-page.png) |
+| ![The token page for LDR: the answer Slow down, a risk score of 28 of 100, the reason in plain words and the box to buy or sell](docs/screens/token-check.png) | ![Ask Zolvy answers whether BONK is safe to buy: the step it took, a short answer that says Clear and names the points worth a second look, and the token's card with Buy and Watch](docs/screens/ask.png) |
+| **Zolvy Check on a real GeckoTerminal page (by CoinGecko)** | **The extension's own page** |
+| ![On the GeckoTerminal page of dogwifhat (WIF), the Zolvy Check panel open on the Check tab: Clear, no problems found, 2 points worth a second look, risk 7 of 100](docs/screens/extension.png) | ![The Browser extension page: Download Zolvy Check, version 0.4.0, with GIFs of the button and its panel](docs/screens/extension-page.png) |
 
 | A button next to every address and ticker | Buy or sell with your own wallet | On a phone |
 | --- | --- | --- |
@@ -101,11 +101,11 @@ The **full view** is for people who trade every day. It adds live boards of new 
 
 ## The full view
 
-Switch **Simple** to **Full** at the bottom of the side menu (or in the phone menu, or Settings) and the menu grows from 9 pages to 32, in five groups. The token page gains order flow, top traders, the latest trades, holders, who made money and limit orders. Every screenshot below is the live app; tap one to see it full size.
+Switch **Simple** to **Full** at the bottom of the side menu (or in the phone menu, or Settings) and the menu grows from 12 pages to 39, in five groups. The token page gains order flow, top traders, the latest trades, holders, who made money and limit orders. Every screenshot below is the live app; tap one to see it full size.
 
 | **Spot coins** | **Memecoins** | **Stocks and RWA** |
 | --- | --- | --- |
-| [![Spot coins: the top coins with price, 1 hour, 24 hour and 7 day moves, market cap, volume and a 7 day line](docs/screens/full/markets.jpg)](docs/screens/full/markets.jpg) | [![Memecoins: Solana memes, pump.fun and AI memes, with your favorites on top](docs/screens/full/memes.jpg)](docs/screens/full/memes.jpg) | [![Stocks and real world assets: tokenized shares such as NVDAx and SPYx, with price and volume](docs/screens/full/stocks.jpg)](docs/screens/full/stocks.jpg) |
+| [![Spot coins: the top coins with price, 1 hour, 24 hour and 7 day moves, market cap, volume and a 7 day line](docs/screens/full/markets.jpg)](docs/screens/full/markets.jpg) | [![Memecoins: Solana memes, pump.fun and AI memes, with your favorites on top](docs/screens/full/memes.jpg)](docs/screens/full/memes.jpg) | [![Stocks and real world assets: gold tokens against the metal's price, and tokenized shares such as NVDAX against other issuers, with how easily each sells again on Solana](docs/screens/full/stocks.jpg)](docs/screens/full/stocks.jpg) |
 | **Heatmap** | **Global stats** | **Company treasuries** |
 | [![Heatmap: coins as tiles sized by market cap and coloured by their move today](docs/screens/full/heatmap.jpg)](docs/screens/full/heatmap.jpg) | [![Global stats: total market cap, 24 hour change and volume, market mood and each coin's share](docs/screens/full/global.jpg)](docs/screens/full/global.jpg) | [![Company treasuries: listed companies holding BTC, ETH and SOL, with what they paid and what it is worth](docs/screens/full/treasuries.jpg)](docs/screens/full/treasuries.jpg) |
 | **Trade ideas** | **Whale trades** | **Top traders** |
@@ -135,6 +135,7 @@ Every page, and which ones the simple view keeps:
 |  | Ask Zolvy | Questions in your own words, answered from the checks | Yes |
 |  | Compare | Two tokens side by side | Full only |
 |  | Converter | Any token to dollars and SOL | Full only |
+|  | Savings plan | What a little every week would have done | Full only |
 |  | Wallet X-ray | Look inside any wallet | Full only |
 |  | Trader vs trader | Two wallets side by side | Full only |
 |  | Risk radar | Your watchlist, checked again | Full only |
@@ -146,9 +147,15 @@ Every page, and which ones the simple view keeps:
 |  | Alerts | Told when a price or pool level is reached | Yes |
 |  | News | The latest crypto headlines | Full only |
 | You | Wallet (Profile and wallets) | Connect, create, import, send, receive | Yes |
+|  | Get paid | Price in your money, paid in any token, received as USDC | Yes |
+|  | Send money home | What they receive abroad, sent as USDC on Solana | Yes |
+|  | Your week (Weekly digest) | Your wallet's week in plain words | Yes |
 |  | PnL calendar | Realised profit day by day, all wallets | Full only |
+|  | Tax report | Every swap priced in your money, with a CSV | Full only |
+|  | Token permissions | Apps that can still move your tokens | Full only |
 |  | Settings | Lock time, buy amount, backup | Yes |
 |  | Browser extension | The answer next to every token address, on any site | Yes |
+|  | Widgets | A token card or pay button for your website | Full only |
 |  | Solana apps | Well known apps and their addresses | Full only |
 |  | Learn the words | Every term in one sentence | Yes |
 
@@ -332,8 +339,8 @@ The Blink was asked for a $5 buy of a Clear token and built the transaction (not
 
 Stated plainly, so nothing here reads as more than it is:
 
-- Swaps, limit orders and closing empty accounts were verified with network dry runs against real wallets. No transaction has been sent with real funds from this build yet.
-- The Blink answers to the Actions spec. It has not been registered or seen unfurled on X, which needs a deployed domain.
+- Buying, selling, sending, closing an empty account and a Get paid payment were sent with real SOL on 14 December 2026 (see [Tested on mainnet](#tested-on-mainnet)). Limit orders were only run as dry runs: the test wallet held less than Jupiter's $5 minimum.
+- The Blink answers to the Actions spec. It has not been registered or seen unfurled on X yet.
 - Alerts and the re-check of watched tokens run while Zolvy is open in a tab. They do not reach you when it is closed.
 - Tested in Brave (Chromium) at desktop and phone sizes, with a full run of browser tests before each release: the simple and full views, the first visit, every page loading without errors at 1440 and 390 wide, Ask Zolvy, swaps up to the dry run, and the extension. Not yet tested on a physical phone or in Safari.
 - The extension was tested in Brave with stand-in pages that carry the markup of X, pump.fun, CoinGecko and DEX Screener plus a plain blog, and on the real GeckoTerminal, Birdeye, CoinGecko, pump.fun, DEX Screener and Solscan pages (75 checks: buttons, the panel's five tabs, trading with a real wallet's balance read by its public address, a wallet report, selection, right click, the popup, the side panel page and switching a site off). An earlier version was tested on the real pump.fun and GeckoTerminal pages; X needs a login and CoinGecko, Solscan and GMGN show a bot check to automated browsers, so those were not driven for real.
