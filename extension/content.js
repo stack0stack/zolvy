@@ -10,7 +10,7 @@
 
   const B58 = "1-9A-HJ-NP-Za-km-z";
   const KEY_G = new RegExp(`(?<![${B58}])[${B58}]{32,44}(?![${B58}])`, "g");
-  const SHORT = new RegExp(`(?<![${B58}])([${B58}]{3,8})(?:\\.{2,3}|…)([${B58}]{3,8})(?![${B58}])`);
+  const SHORT = new RegExp(`(?<![${B58}])([${B58}]{3,8})(?:\\.{2,3}|\\u2026)([${B58}]{3,8})(?![${B58}])`); // slop-ignore: other sites shorten addresses with the ellipsis character
   const TOKEN_ENDING = /(pump|bonk|moon|boop|bags|daos)$/i;
   const TOKEN_LINK = new RegExp(`(?:pump\\.fun/(?:coin/)?|gmgn\\.ai/sol/token/(?:[a-z0-9]+_)?|/tokens?/|dexscreener\\.com/solana/|jup\\.ag/(?:swap/[^/-]+-|tokens/)|/meme/|/lp/)([${B58}]{32,44})`, "i");
   const MAX_CHIPS = 300;
@@ -155,7 +155,7 @@
   }
 
   // ---------------------------------------------------------------- panels: as many as the reader opens
-  // A panel stays until the reader closes it with its × (or Escape while using it). It moves by its top
+  // A panel stays until the reader closes it with its close button (or Escape while using it). It moves by its top
   // bar, minimizes to that bar, and a tap on any part brings it to the front.
   const panels = []; // { el, address, view, min }
   const MAX_PANELS = 8;
@@ -574,7 +574,7 @@
     for (const a of list) {
       const text = (a.textContent || "").trim();
       if (!text || text.length > 90) continue;
-      // Links written out as an address, like pump.fun/coin/7jHG… on X, where the address is split over
+      // Links written out as an address, like pump.fun/coin/7jHG... on X, where the address is split over
       // several pieces of text. Rows of a table, with long text, are left alone.
       if (!/^(https?:\/\/)?[\w.-]+\.[a-z]{2,}\//i.test(text) && !SHORT.test(text) && !UI.keysIn(text).length) continue;
       let hay = `${a.getAttribute("href") || ""} ${text} ${a.title || ""}`;
@@ -701,7 +701,7 @@
   }
 
   /**
-   * A name cut short with dots (GeckoTerminal's "PREDICT…") hides anything placed inside its box, so the button goes
+   * A name cut short with dots (GeckoTerminal's "PREDICT" and an ellipsis) hides anything placed inside its box, so the button goes
    * right after the nearest box that cuts it. Only boxes that hold little more than the name are looked at.
    */
   function outsideClip(spot) {

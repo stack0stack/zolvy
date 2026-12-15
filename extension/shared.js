@@ -920,7 +920,7 @@
         ${kept ? `<p class="note">${esc(kept)}</p>` : ""}
         <label class="lab" for="zab">When the price goes above${c !== "USD" ? `, in ${c}` : ""}</label>
         <div class="row"><input class="in" id="zab" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(fiat(price, c))}" value="${same && fin(w.above) ? esc(w.above) : ""}"></div>
-        <div class="pills">${[["+10%", 1.1], ["+25%", 1.25], ["+50%", 1.5], ["×2", 2]].map(([n, f]) => `<button class="pp" type="button" data-set="zab" data-f="${f}">${n}</button>`).join("")}</div>
+        <div class="pills">${[["+10%", 1.1], ["+25%", 1.25], ["+50%", 1.5], ["2x", 2]].map(([n, f]) => `<button class="pp" type="button" data-set="zab" data-f="${f}">${n}</button>`).join("")}</div>
         <label class="lab" for="zbe">When the price goes below${c !== "USD" ? `, in ${c}` : ""}</label>
         <div class="row"><input class="in" id="zbe" inputmode="decimal" autocomplete="off" placeholder="Now ${esc(fiat(price, c))}" value="${same && fin(w.below) ? esc(w.below) : ""}"></div>
         <div class="pills">${[["-10%", 0.9], ["-25%", 0.75], ["-50%", 0.5]].map(([n, f]) => `<button class="pp" type="button" data-set="zbe" data-f="${f}">${n}</button>`).join("")}</div>
